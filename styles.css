@@ -645,10 +645,20 @@ button {
 .login-box p {
   color:var(--muted);
 }
-.login-box button {
-  width:100%;
-  margin-top:10px;
-}
+ .login-box button { width:100%; margin-top:10px; }
+.login-box form { display:flex; flex-direction:column; gap:7px; margin-top:12px; }
+.login-box label { color:#dce5eb; font-size:12px; font-weight:650; margin-top:5px; }
+.login-box input:not([type="hidden"]) { width:100%; box-sizing:border-box; border:1px solid #354957; border-radius:8px; padding:12px; background:#101f29; color:#f4f7f9; font:inherit; }
+.login-box input:focus { outline:2px solid var(--red); outline-offset:1px; }
+.login-box small { min-height:14px; color:var(--muted); }
+.google-auth-button { display:flex; align-items:center; justify-content:center; gap:10px; background:#f7f8fa; color:#18232b; border:1px solid #d5dce1; border-radius:8px; padding:12px; font-weight:700; cursor:pointer; }
+.google-g { color:#4285f4; font-size:20px; font-weight:800; }
+.auth-divider { display:flex; align-items:center; gap:12px; color:#84939d; font-size:10px; letter-spacing:1.5px; margin:17px 0 8px; }
+.auth-divider:before,.auth-divider:after { content:""; height:1px; background:#2b3d4b; flex:1; }
+.auth-text-button { background:transparent; color:#d4e0e8; border:0; padding:7px; font-size:12px; cursor:pointer; }
+.auth-text-button:hover { color:#fff; text-decoration:underline; }
+.login-box #loginStatus { min-height:18px; font-size:12px; overflow-wrap:anywhere; }
+@media(max-width:520px){ .login-overlay{padding:12px}.login-box{padding:22px 18px;max-height:92vh;overflow:auto} }
 .error {
   color:#ff929b!important;
 }

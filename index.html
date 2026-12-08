@@ -8,7 +8,7 @@
   <title>
    APEX &mdash; F1 Tipp 2026
   </title>
-  <link href="./styles.css?v=20261022-02" rel="stylesheet"/>
+  <link href="./styles.css?v=20261208-auth01" rel="stylesheet"/>
   <meta content="APEX F1 Tipp 2026 &ndash; versenyadatok, id&odblac;j&aacute;r&aacute;s &eacute;s profil." name="description"/>
    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png"/>
   <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png"/>
@@ -808,32 +808,30 @@
    </div>
   </div>
   <div class="login-overlay hidden" id="loginOverlay">
-   <div class="login-box">
-    <div class="brand-logo">
-     <span class="brand-mark">
-      ▰
-     </span>
-     APEX
-    </div>
-    <h2>
-     Bel&eacute;p&eacute;s a tippj&aacute;t&eacute;kba
-    </h2>
-    <p>
-     Google-fi&oacute;kkal jelentkezz be. A megl&eacute;v&odblac; Firebase Authentication &eacute;s Firestore-profilod haszn&aacute;ljuk.
-    </p>
-    <button class="primary" id="loginButton">
-     Bel&eacute;p&eacute;s Google-fi&oacute;kkal
-    </button>
-    <button class="secondary" id="loginCancel">
-     M&eacute;gse
-    </button>
-    <p id="loginStatus" role="status">
-    </p>
+   <div class="login-box" role="dialog" aria-modal="true" aria-labelledby="authModeTitle">
+    <div class="brand-logo"><span class="brand-mark">▰</span> APEX</div>
+    <h2 id="authModeTitle">Belépés a tippjátékba</h2>
+    <p id="authModeDescription">Lépj be Google-fiókkal vagy e-mail-címmel.</p>
+    <button class="google-auth-button" id="loginButton" type="button"><span class="google-g" aria-hidden="true">G</span> Folytatás Google-fiókkal</button>
+    <div class="auth-divider"><span>VAGY</span></div>
+    <form id="emailAuthForm">
+     <input type="hidden" id="authMode" value="login">
+     <label for="authEmail">E-mail-cím</label>
+     <input id="authEmail" type="email" autocomplete="email" placeholder="pelda@email.com" required>
+     <label for="authPassword">Jelszó</label>
+     <input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Legalább 8 karakter" required>
+     <small id="passwordHint"></small>
+     <button class="primary" id="emailAuthSubmit" type="submit">Bejelentkezés</button>
+    </form>
+    <button class="auth-text-button" id="passwordResetButton" type="button">Elfelejtetted a jelszavad?</button>
+    <button class="auth-text-button" id="authModeToggle" type="button">Még nincs fiókod? Regisztráció</button>
+    <button class="secondary" id="loginCancel" type="button">Mégse</button>
+    <p id="loginStatus" role="status" aria-live="polite"></p>
    </div>
   </div>
   <div class="toast hidden" id="toast" role="status"></div>
   <div id="appUpdateBanner" class="app-update-banner hidden" role="status"><span>Új APEX-verzió érhető el.</span><button id="applyAppUpdate" type="button">Frissítés most</button></div>
-  <script src="./app.js?v=20261022-02" type="module">
+  <script src="./app.js?v=20261208-auth01" type="module">
   </script>
  </body>
 </html>

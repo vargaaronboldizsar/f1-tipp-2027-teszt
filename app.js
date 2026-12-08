@@ -2,7 +2,7 @@
 // 1. Firebase inicializálása és közös segédfüggvények
 // -----------------------------------------------------------------------------
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, setPersistence, browserLocalPersistence, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, setPersistence, browserLocalPersistence, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, linkWithCredential } from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js';
 import {
   getFirestore,
   doc,
@@ -29,6 +29,7 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app), provider = new GoogleAuthProvider();
 let currentUser = null;
+let pendingGoogleCredential = null;
 // A ranglista/statisztika állapotváltozói a navigációs események előtt inicializálódjanak.
 let statsSnapshotData = { users: [], scores: [], leaderboard: [], events: [], components: [], officialEvents: null, tipsByEvent: {} };
 let statsGroupMode = 'personal';
@@ -213,31 +214,99 @@ $('loginOpen')?.addEventListener('click', () => { $('loginOverlay').classList.re
 $('headerAvatar')?.addEventListener('click', () => openSection('profile'));
 $('headerAvatar')?.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSection('profile'); } });
 $('loginCancel')?.addEventListener('click', () => $('loginOverlay').classList.add('hidden'));
-// GitHub Pages alatt a redirectes Google-belépés iOS-en a külső auth domain
-// miatt nem mindig állítja vissza a munkamenetet. Popup-alapú belépést használunk,
-// amely a GitHub Pages domainről is vissza tud térni az alkalmazásba.
 
+function setAuthMode(mode) {
+  const registering = mode === 'register';
+  $('authModeTitle').textContent = registering ? 'Fiók létrehozása' : 'Belépés a tippjátékba';
+  $('authModeDescription').textContent = registering
+    ? 'Regisztrálj e-mail-címmel. A címedre megerősítő levelet küldünk.'
+    : 'Lépj be Google-fiókkal vagy e-mail-címmel.';
+  $('emailAuthSubmit').textContent = registering ? 'Regisztráció' : 'Bejelentkezés';
+  $('authModeToggle').textContent = registering ? 'Már van fiókod? Bejelentkezés' : 'Még nincs fiókod? Regisztráció';
+  $('passwordHint').textContent = registering ? 'Legalább 8 karakter' : '';
+  $('authMode').value = mode;
+  $('loginStatus').textContent = '';
+  $('loginStatus').classList.remove('error');
+}
+function authMessage(error) {
+  const messages = {
+    'auth/invalid-email': 'Érvénytelen e-mail-cím.',
+    'auth/missing-password': 'Add meg a jelszavad.',
+    'auth/weak-password': 'A jelszó legalább 8 karakter legyen.',
+    'auth/email-already-in-use': 'Ezzel az e-mail-címmel már létezik fiók. Próbálj belépni vagy használd a Google-belépést.',
+    'auth/invalid-credential': 'Hibás e-mail-cím vagy jelszó.',
+    'auth/user-not-found': 'Nem található ilyen fiók.',
+    'auth/wrong-password': 'Hibás jelszó.',
+    'auth/popup-closed-by-user': 'A Google-belépési ablak bezárult.',
+    'auth/popup-blocked': 'A böngésző blokkolta a felugró ablakot. Engedélyezd a felugró ablakokat, vagy próbáld újra.',
+    'auth/unauthorized-domain': 'Ez a webcím nincs engedélyezve a Firebase Authenticationben.',
+    'auth/account-exists-with-different-credential': 'Ehhez az e-mail-címhez már másik belépési mód tartozik. Lépj be azzal, majd kapcsold össze a fiókokat.',
+    'auth/too-many-requests': 'Túl sok próbálkozás történt. Kérjük, várj néhány percet.',
+    'auth/network-request-failed': 'Hálózati hiba. Ellenőrizd az internetkapcsolatot, majd próbáld újra.'
+  };
+  return messages[error.code] || ('Sikertelen művelet: ' + (error.code || error.message));
+}
+function showAuthStatus(message, isError = false) {
+  $('loginStatus').textContent = message;
+  $('loginStatus').classList.toggle('error', isError);
+}
+
+$('authModeToggle')?.addEventListener('click', () => setAuthMode($('authMode').value === 'register' ? 'login' : 'register'));
 $('loginButton')?.addEventListener('click', async () => {
   const b = $('loginButton');
   b.disabled = true;
-  $('loginStatus').classList.remove('error');
-  $('loginStatus').textContent = 'Kapcsolódás a Google-fiókhoz…';
+  showAuthStatus('Kapcsolódás a Google-fiókhoz…');
   try {
     await setPersistence(auth, browserLocalPersistence);
     await signInWithPopup(auth, provider);
     $('loginOverlay').classList.add('hidden');
   } catch (e) {
-    $('loginStatus').textContent = ({
-      'auth/popup-closed-by-user': 'A belépési ablak bezárult.',
-      'auth/popup-blocked': 'A böngésző blokkolta a belépési ablakot. Próbáld újra, vagy nyisd meg a webappot Safariban.',
-      'auth/unauthorized-domain': 'Ez a domain nincs engedélyezve a Firebase Authentication beállításaiban.',
-      'auth/operation-not-supported-in-this-environment': 'Ebben a böngészőkörnyezetben nem támogatott a belépés. Nyisd meg a webappot Safariban.'
-    })[e.code] || ('Sikertelen belépés: ' + (e.code || e.message));
-    $('loginStatus').classList.add('error');
-  } finally {
-    b.disabled = false;
-  }
+    if (e.code === 'auth/account-exists-with-different-credential') {
+      pendingGoogleCredential = GoogleAuthProvider.credentialFromError(e);
+      showAuthStatus('Ehhez az e-mail-címhez már tartozik fiók. Jelentkezz be azzal az e-mail/jelszó párossal, és a Google-belépést hozzákapcsoljuk.', true);
+      setAuthMode('login');
+    } else {
+      showAuthStatus(authMessage(e), true);
+    }
+  } finally { b.disabled = false; }
 });
+$('emailAuthForm')?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const button = $('emailAuthSubmit');
+  const email = $('authEmail').value.trim();
+  const password = $('authPassword').value;
+  const registering = $('authMode').value === 'register';
+  button.disabled = true;
+  showAuthStatus(registering ? 'Fiók létrehozása…' : 'Bejelentkezés…');
+  try {
+    await setPersistence(auth, browserLocalPersistence);
+    if (registering) {
+      const result = await createUserWithEmailAndPassword(auth, email, password);
+      await sendEmailVerification(result.user);
+      showAuthStatus('A regisztráció sikerült. Küldtünk egy megerősítő e-mailt: ' + email);
+    } else {
+      const result = await signInWithEmailAndPassword(auth, email, password);
+      if (pendingGoogleCredential) {
+        await linkWithCredential(result.user, pendingGoogleCredential);
+        pendingGoogleCredential = null;
+        showAuthStatus('A Google-belépést sikeresen hozzákapcsoltuk a meglévő fiókodhoz.');
+      } else {
+        $('loginOverlay').classList.add('hidden');
+      }
+    }
+  } catch (e) {
+    showAuthStatus(authMessage(e), true);
+  } finally { button.disabled = false; }
+});
+$('passwordResetButton')?.addEventListener('click', async () => {
+  const email = $('authEmail').value.trim();
+  if (!email) { showAuthStatus('Előbb add meg az e-mail-címedet.'); $('authEmail').focus(); return; }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    showAuthStatus('Ha létezik fiók ezzel a címmel, elküldtük a jelszó-visszaállító levelet.');
+  } catch (e) { showAuthStatus(authMessage(e), true); }
+});
+setAuthMode('login');
 $('logoutButton')?.addEventListener('click', async () => {
   try {
     await signOut(auth);
