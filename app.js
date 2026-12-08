@@ -2,7 +2,7 @@
 // 1. Firebase inicializálása és közös segédfüggvények
 // -----------------------------------------------------------------------------
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, linkWithCredential } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, setPersistence, browserLocalPersistence, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, linkWithCredential } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import {
   getFirestore,
   doc,
@@ -134,6 +134,19 @@ function syncNotificationPreferenceUI(){
 ['emailNotificationsEnabled','pushNotificationsEnabled'].forEach(id=>$(id)?.addEventListener('change',syncNotificationPreferenceUI));
 syncNotificationPreferenceUI();
 
+// Mobilos Google-átirányítás eredményének feldolgozása az oldal visszatérésekor.
+getRedirectResult(auth).then((result) => {
+  if (result?.user) {
+    currentUser = result.user;
+    $('loginOverlay')?.classList.add('hidden');
+    $('loginOpen')?.classList.add('hidden');
+    $('logoutButton')?.classList.remove('hidden');
+  }
+}).catch((error) => {
+  console.error('Google redirect belépési hiba:', error);
+  if ($('loginStatus')) showAuthStatus(authMessage(error), true);
+});
+
 onAuthStateChanged(auth, async (user) => {
   currentUser = user;
   $('loginOverlay')?.classList.toggle('hidden', !!user);
@@ -258,11 +271,18 @@ $('loginButton')?.addEventListener('click', async () => {
   b.disabled = true;
   showAuthStatus('Kapcsolódás a Google-fiókhoz…');
   try {
+    // Explicit helyi munkamenet: mobil böngészőkben ne csak az implicit SDK-alapértékre hagyatkozzunk.
+    await setPersistence(auth, browserLocalPersistence);
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (isMobile) {
+      // Mobilon teljes oldalas OAuth-visszairányítás: elkerüli a popup/ablak-visszatérési hibákat.
+      await signInWithRedirect(auth, provider);
+      return;
+    }
     const result = await signInWithPopup(auth, provider);
     if (!result?.user) throw new Error('A Google-belépés nem adott vissza felhasználót.');
-    // A popup eredményét közvetlenül is feldolgozzuk; nem kizárólag az auth-state listenerre hagyatkozunk.
     currentUser = result.user;
-    await result.user.getIdToken();
+    await result.user.getIdToken(true);
     $('loginOverlay').classList.add('hidden');
     $('loginOpen').classList.add('hidden');
     $('logoutButton').classList.remove('hidden');
