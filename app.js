@@ -1,8 +1,8 @@
 // -----------------------------------------------------------------------------
 // 1. Firebase inicializálása és közös segédfüggvények
 // -----------------------------------------------------------------------------
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, setPersistence, browserLocalPersistence, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, linkWithCredential } from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js';
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, linkWithCredential } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import {
   getFirestore,
   doc,
@@ -15,7 +15,7 @@ import {
   query,
   where,
   onSnapshot
-} from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js';
+} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import { buildLeaderboard, getPlayerSeasonStats } from './scoring.js';
 
 const firebaseConfig = {
@@ -136,6 +136,7 @@ syncNotificationPreferenceUI();
 
 onAuthStateChanged(auth, async (user) => {
   currentUser = user;
+  $('loginOverlay')?.classList.toggle('hidden', !!user);
 
   $('loginOpen').classList.toggle('hidden', !!user);
   $('logoutButton').classList.toggle('hidden', !user);
@@ -257,9 +258,16 @@ $('loginButton')?.addEventListener('click', async () => {
   b.disabled = true;
   showAuthStatus('Kapcsolódás a Google-fiókhoz…');
   try {
-    await setPersistence(auth, browserLocalPersistence);
-    await signInWithPopup(auth, provider);
+    const result = await signInWithPopup(auth, provider);
+    if (!result?.user) throw new Error('A Google-belépés nem adott vissza felhasználót.');
+    // A popup eredményét közvetlenül is feldolgozzuk; nem kizárólag az auth-state listenerre hagyatkozunk.
+    currentUser = result.user;
+    await result.user.getIdToken();
     $('loginOverlay').classList.add('hidden');
+    $('loginOpen').classList.add('hidden');
+    $('logoutButton').classList.remove('hidden');
+    $('headerName').textContent = result.user.displayName || result.user.email || 'Versenyző';
+    $('headerTeam').textContent = 'Bejelentkezve';
   } catch (e) {
     if (e.code === 'auth/account-exists-with-different-credential') {
       pendingGoogleCredential = GoogleAuthProvider.credentialFromError(e);
@@ -279,7 +287,6 @@ $('emailAuthForm')?.addEventListener('submit', async (event) => {
   button.disabled = true;
   showAuthStatus(registering ? 'Fiók létrehozása…' : 'Bejelentkezés…');
   try {
-    await setPersistence(auth, browserLocalPersistence);
     if (registering) {
       const result = await createUserWithEmailAndPassword(auth, email, password);
       await sendEmailVerification(result.user);

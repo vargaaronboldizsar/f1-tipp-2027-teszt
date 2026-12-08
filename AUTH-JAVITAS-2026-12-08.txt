@@ -1,0 +1,11 @@
+APEX F1 Tipp – Google Auth javítás
+
+- Firebase SDK frissítve 13.4.0 verzióra az app/auth/firestore CDN importokban.
+- authDomain visszaállítva a projekt alapértelmezett firebaseapp.com címére.
+- Popup indítás előtt nincs külön await setPersistence hívás; a böngészős alapértelmezett local persistence érvényesül.
+- A signInWithPopup visszatérési értékét közvetlenül ellenőrzi és feldolgozza (user + ID token).
+- Az auth state listener a belépési overlay állapotát is szinkronizálja.
+- Service Worker cache verzió frissítve.
+
+A Firestore adatokhoz, felhasználói rekordokhoz és pontokhoz nem nyúltunk.
+A projekt Firebase szerveroldali elérhetőségét ez a csomag önmagában nem tudja garantálni.
