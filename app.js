@@ -149,7 +149,9 @@ getRedirectResult(auth).then((result) => {
 
 onAuthStateChanged(auth, async (user) => {
   currentUser = user;
-  $('loginOverlay')?.classList.toggle('hidden', !!user);
+  // A kijelentkezett állapot ne nyissa meg automatikusan a belépési modalt.
+  // A modal csak a fejléc Belépés gombjára kattintva jelenjen meg.
+  if (user) $('loginOverlay')?.classList.add('hidden');
 
   $('loginOpen').classList.toggle('hidden', !!user);
   $('logoutButton').classList.toggle('hidden', !user);

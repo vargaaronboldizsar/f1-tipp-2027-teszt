@@ -9,3 +9,11 @@ APEX F1 Tipp – Google Auth javítás
 
 A Firestore adatokhoz, felhasználói rekordokhoz és pontokhoz nem nyúltunk.
 A projekt Firebase szerveroldali elérhetőségét ez a csomag önmagában nem tudja garantálni.
+
+
+Kiegészítő javítás (auth04):
+- Az auth-state listener kijelentkezett állapotban eddig eltávolította a 'hidden' osztályt a loginOverlay elemről, ezért a belépési modal minden oldalbetöltéskor automatikusan megjelent.
+- Most csak sikeres bejelentkezéskor zárja be a modalt; kijelentkezve rejtve marad, és kizárólag a fejléc Belépés gombjára kattintva nyílik meg.
+- A Service Worker és a HTML cache-verziója auth04-re változott, hogy a böngésző az új JS-t töltse le.
+- A Google popup továbbra is kizárólag a Google-gomb kattintására indul PC-n; mobilon a Google-gomb redirect folyamatot indít.
+- Firestore-adatot nem módosítottunk.
