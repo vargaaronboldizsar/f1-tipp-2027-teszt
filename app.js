@@ -2,7 +2,7 @@
 // 1. Firebase inicializálása és közös segédfüggvények
 // -----------------------------------------------------------------------------
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, setPersistence, browserLocalPersistence, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, linkWithCredential, EmailAuthProvider } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, linkWithCredential, EmailAuthProvider } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import {
   getFirestore,
   doc,
@@ -374,15 +374,21 @@ $('loginButton')?.addEventListener('click', async () => {
   b.disabled = true;
   showAuthStatus('Kapcsolódás a Google-fiókhoz…');
   try {
-    // Explicit helyi munkamenet: mobil böngészőkben ne csak az implicit SDK-alapértékre hagyatkozzunk.
-    await setPersistence(auth, browserLocalPersistence);
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    if (isMobile) {
-      // Mobilon teljes oldalas OAuth-visszairányítás: elkerüli a popup/ablak-visszatérési hibákat.
-      await signInWithRedirect(auth, provider);
-      return;
+    // A Firebase böngészős alapértelmezett local persistence beállítását használjuk.
+    // Fontos: a popupot közvetlenül a kattintási eseményből indítjuk, előtte nincs await,
+    // mert iOS Safariban az előzetes aszinkron művelet elveszítheti a popup user-gesture jogosultságát.
+    let result;
+    try {
+      result = await signInWithPopup(auth, provider);
+    } catch (popupError) {
+      // Csak ha a böngésző ténylegesen blokkolja a popupot, térünk át teljes oldalas OAuth-ra.
+      if (popupError.code === 'auth/popup-blocked') {
+        showAuthStatus('A böngésző blokkolta a felugró ablakot, átirányítás a Google-belépéshez…');
+        await signInWithRedirect(auth, provider);
+        return;
+      }
+      throw popupError;
     }
-    const result = await signInWithPopup(auth, provider);
     if (!result?.user) throw new Error('A Google-belépés nem adott vissza felhasználót.');
     currentUser = result.user;
     await result.user.getIdToken(true);
