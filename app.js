@@ -2,7 +2,7 @@
 // 1. Firebase inicializálása és közös segédfüggvények
 // -----------------------------------------------------------------------------
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, setPersistence, browserLocalPersistence, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, linkWithCredential, EmailAuthProvider } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, setPersistence, browserLocalPersistence, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, linkWithCredential } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import {
   getFirestore,
   doc,
@@ -66,49 +66,6 @@ $('teamSelect')?.addEventListener('change', applyTeamTheme);
 $('standardTheme')?.addEventListener('change', applyTeamTheme);
 
 applyTeamTheme();
-
-// A világos/sötét megjelenés külön beállítás a meglévő csapatszín-témától.
-const APPEARANCE_STORAGE_KEY = 'apex-appearance-mode';
-let appearanceMode = 'system';
-function resolvedAppearance(mode = appearanceMode) {
-  if (mode === 'light' || mode === 'dark') return mode;
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
-function renderAppearance() {
-  const resolved = resolvedAppearance();
-  document.documentElement.dataset.appearance = resolved;
-  document.documentElement.dataset.appearanceMode = appearanceMode;
-  const icon = $('appearanceToggleIcon');
-  const label = $('appearanceToggleLabel');
-  const modeSelect = $('appearanceModeSelect');
-  if (icon) icon.textContent = resolved === 'dark' ? '☾' : '☀';
-  if (label) label.textContent = appearanceMode === 'system' ? 'Rendszer' : (resolved === 'dark' ? 'Sötét' : 'Világos');
-  if (modeSelect && modeSelect.value !== appearanceMode) modeSelect.value = appearanceMode;
-  const themeColor = resolved === 'dark' ? '#050a0e' : '#f3f6f8';
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor);
-}
-function setAppearanceMode(mode, {persist = false} = {}) {
-  appearanceMode = ['system','light','dark'].includes(mode) ? mode : 'system';
-  renderAppearance();
-  if (currentUser && persist) {
-    setDoc(doc(db, 'users', currentUser.uid), { appearanceMode, updatedAt: serverTimestamp() }, { merge: true })
-      .then(() => toast('Megjelenési beállítás mentve a profilodba.'))
-      .catch(error => toast('A megjelenés nem menthető: ' + error.message));
-  } else if (!currentUser && persist) {
-    try { localStorage.setItem(APPEARANCE_STORAGE_KEY, appearanceMode); } catch (_) {}
-  }
-}
-try {
-  const localAppearance = localStorage.getItem(APPEARANCE_STORAGE_KEY);
-  setAppearanceMode(['light','dark'].includes(localAppearance) ? localAppearance : 'system');
-} catch (_) { setAppearanceMode('system'); }
-$('appearanceToggle')?.addEventListener('click', () => {
-  const next = resolvedAppearance() === 'dark' ? 'light' : 'dark';
-  setAppearanceMode(next, {persist:true});
-});
-$('appearanceModeSelect')?.addEventListener('change', event => setAppearanceMode(event.target.value, {persist:true}));
-const systemAppearanceQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
-systemAppearanceQuery?.addEventListener?.('change', () => { if (appearanceMode === 'system') renderAppearance(); });
 
 function toast(message) { const t = $('toast'); t.textContent = message; t.classList.remove('hidden'); clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 4200); }
 // -----------------------------------------------------------------------------
@@ -213,23 +170,13 @@ onAuthStateChanged(auth, async (user) => {
     av.classList.add('hidden');
   }
 
-  if (!user) {
-    let guestMode = 'system';
-    try { const saved = localStorage.getItem(APPEARANCE_STORAGE_KEY); if (['light','dark'].includes(saved)) guestMode = saved; } catch (_) {}
-    setAppearanceMode(guestMode);
-    $('accountProvidersStatus').textContent = 'A belépési módok megtekintéséhez jelentkezz be.';
-    $('linkedAccountEmail').value = '';
-    return;
-  }
+  if (!user) return;
 
   try {
     const snap = await getDoc(doc(db, 'users', user.uid));
 
     if (snap.exists()) {
       const d = snap.data();
-      setAppearanceMode(['light','dark'].includes(d.appearanceMode) ? d.appearanceMode : 'system');
-      $('linkedAccountEmail').value = user.email || '';
-      updateAccountProviderStatus(user);
 
       $('username').value = d.username || '';
       const np = d.notificationPrefs || {};
@@ -260,16 +207,12 @@ onAuthStateChanged(auth, async (user) => {
         photoURL: user.photoURL || '',
         team: 'ferrari',
         themeMode: 'team',
-        appearanceMode: 'system',
         favoriteDriver: 'leclerc',
         helmetId: 'schumacher-2000',
         notificationPrefs: {emailEnabled:false,emailNewsTeam:true,emailNewsDriver:true,emailRaceReminders:true,pushEnabled:false,pushNewsTeam:true,pushNewsDriver:true,pushRaceReminders:true},
         updatedAt: serverTimestamp()
       }, { merge: true });
 
-      setAppearanceMode('system');
-      $('linkedAccountEmail').value = user.email || '';
-      updateAccountProviderStatus(user);
       $('teamSelect').value = 'ferrari';
       $('driverSelect').value = 'leclerc';
       $('standardTheme').checked = false;
@@ -287,47 +230,6 @@ $('loginOpen')?.addEventListener('click', () => { $('loginOverlay').classList.re
 $('headerAvatar')?.addEventListener('click', () => openSection('profile'));
 $('headerAvatar')?.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSection('profile'); } });
 $('loginCancel')?.addEventListener('click', () => $('loginOverlay').classList.add('hidden'));
-
-function updateAccountProviderStatus(user) {
-  const providers = (user?.providerData || []).map(item => item.providerId);
-  const hasPassword = providers.includes('password');
-  const hasGoogle = providers.includes('google.com');
-  const status = $('accountProvidersStatus');
-  const button = $('linkEmailPasswordButton');
-  const email = $('linkedAccountEmail');
-  if (status) status.textContent = `Kapcsolt belépési módok: ${[hasGoogle ? 'Google' : '', hasPassword ? 'E-mail/jelszó' : ''].filter(Boolean).join(' · ') || 'nincs megjeleníthető szolgáltató'}.`;
-  if (button) button.disabled = hasPassword;
-  if (button) button.textContent = hasPassword ? 'E-mail/jelszó már hozzá van kapcsolva' : 'E-mail/jelszó hozzákapcsolása';
-  if (email && user?.email) email.value = user.email;
-}
-$('linkEmailPasswordButton')?.addEventListener('click', async () => {
-  const status = $('accountLinkStatus');
-  const button = $('linkEmailPasswordButton');
-  if (!currentUser) { if (status) status.textContent = 'A művelethez előbb jelentkezz be.'; return; }
-  if (currentUser.providerData.some(item => item.providerId === 'password')) { if (status) status.textContent = 'Ehhez a fiókhoz már tartozik e-mail/jelszavas belépés.'; return; }
-  const email = currentUser.email || '';
-  const password = $('linkedAccountPassword').value;
-  if (!email) { if (status) status.textContent = 'Ehhez a Google-fiókhoz nem érhető el e-mail-cím.'; return; }
-  if (password.length < 8) { if (status) status.textContent = 'A jelszó legalább 8 karakter legyen.'; $('linkedAccountPassword').focus(); return; }
-  button.disabled = true;
-  if (status) status.textContent = 'Belépési mód hozzákapcsolása…';
-  try {
-    const credential = EmailAuthProvider.credential(email, password);
-    const result = await linkWithCredential(currentUser, credential);
-    currentUser = result.user;
-    $('linkedAccountPassword').value = '';
-    updateAccountProviderStatus(result.user);
-    if (status) status.textContent = 'Sikeresen hozzákapcsoltuk az e-mail/jelszó belépést ehhez az APEX-fiókhoz. A profilod és a korábbi pontjaid ugyanazon a fiókon maradnak.';
-  } catch (error) {
-    const messages = {
-      'auth/email-already-in-use': 'Ez az e-mail-cím már egy másik Firebase-fiókhoz tartozik. Nem vontuk össze automatikusan a fiókokat.',
-      'auth/credential-already-in-use': 'Ez a belépési adat már egy másik fiókhoz van kapcsolva.',
-      'auth/weak-password': 'A jelszó túl gyenge. Legalább 8 karakteres jelszót adj meg.',
-      'auth/requires-recent-login': 'Biztonsági okból jelentkezz ki, majd vissza, és próbáld újra.'
-    };
-    if (status) status.textContent = messages[error.code] || authMessage(error);
-  } finally { button.disabled = false; updateAccountProviderStatus(currentUser); }
-});
 
 function setAuthMode(mode) {
   const registering = mode === 'register';
@@ -576,50 +478,144 @@ async function setTraitRows(profile) {
   }
 }
 function formatRaceDate(race) { const d = new Date(`${race.date}T${race.time || '12:00:00Z'}`); return d.toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }); }
+// A kezdőlapi esemény kiválasztása automatikusan a Jolpica versenynaptárából történik.
+// A Firestore továbbra is használható helyi kiegészítésekhez és API-hiba esetén tartaléknak.
+const BANNER_ASSET_ROOT = './assets/race-banners/';
+const FALLBACK_BANNERS = {
+  preseason: 'preseason.webp',
+  offseason: 'offseason.webp',
+  seasonEnd: 'season-end.webp'
+};
+function setHeroBannerKey(key) {
+  const hero = document.querySelector('.hero');
+  if (!hero) return;
+  hero.dataset.bannerKey = key || 'default';
+  // A fájlok a következő képgenerálási körben kerülnek a projektbe.
+  // Addig a CSS-ben definiált arculati háttér marad látható.
+  const file = key && (FALLBACK_BANNERS[key] || `${key}.webp`);
+  if (!file) return;
+  const image = new Image();
+  image.onload = () => {
+    hero.style.backgroundImage = `linear-gradient(90deg,rgba(5,12,20,.84),rgba(5,12,20,.12)),url("${BANNER_ASSET_ROOT}${file}")`;
+  };
+  image.onerror = () => { /* Banner még nincs feltöltve; marad az alap háttér. */ };
+  image.src = `${BANNER_ASSET_ROOT}${file}`;
+}
+function setCountdownUnavailable() {
+  ['days', 'hours', 'minutes', 'seconds'].forEach(id => { if ($(id)) $(id).textContent = '—'; });
+}
+function setRaceDetailsUnavailable(message) {
+  ['trackLength', 'trackCorners', 'trackLaps', 'raceDistance'].forEach(id => { if ($(id)) $(id).textContent = '—'; });
+  if ($('trackCaption')) $('trackCaption').textContent = 'A következő verseny pályarajza később jelenik meg.';
+  if ($('weatherTemp')) $('weatherTemp').textContent = '—°C';
+  if ($('weatherSummary')) $('weatherSummary').textContent = message || 'A következő verseny időjárása még nem érhető el.';
+  if ($('weatherRain')) $('weatherRain').textContent = '—';
+  if ($('weatherWind')) $('weatherWind').textContent = '—';
+  if ($('interestingFact')) $('interestingFact').textContent = 'ⓘ A szezon eseményei automatikusan frissülnek a versenynaptár alapján.';
+}
+async function fetchJolpicaSeason(year) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+  try {
+    const response = await fetch(`${API_BASE}/${year}/races/?limit=1000&format=json`, { signal: controller.signal, cache: 'no-cache' });
+    if (!response.ok) throw new Error(`Jolpica ${year}: HTTP ${response.status}`);
+    const payload = await response.json();
+    const races = payload?.MRData?.RaceTable?.Races;
+    if (!Array.isArray(races) || !races.length) throw new Error(`A Jolpica ${year}-es naptára üres.`);
+    return races.map(race => ({ ...race, _seasonYear: year, _calendarSource: 'Jolpica API' }));
+  } finally { clearTimeout(timeout); }
+}
+async function getRaceCalendarForYear(year) {
+  try { return await fetchJolpicaSeason(year); }
+  catch (apiError) {
+    console.info(`A Jolpica ${year}-es naptára nem érhető el, Firestore fallback következik.`, apiError);
+    try {
+      const snap = await getDoc(doc(db, 'raceCalendars', String(year)));
+      const events = snap.exists() ? snap.data()?.events : null;
+      if (Array.isArray(events) && events.length) return events.map(race => ({ ...race, _seasonYear: year, _calendarSource: 'Firestore tartalék' }));
+    } catch (firestoreError) { console.warn(`Firestore ${year} naptár fallback hiba:`, firestoreError); }
+    return [];
+  }
+}
+function raceStartTimestamp(race) {
+  const date = race.date;
+  if (!date) return NaN;
+  return new Date(`${date}T${race.time || '14:00:00Z'}`).getTime();
+}
+function bannerKeyForCircuit(race) {
+  const id = String(race.Circuit?.circuitId || '').toLowerCase();
+  const aliases = {
+    albert_park: 'australia', shanghai: 'china', suzuka: 'japan', bahrain: 'bahrain',
+    jeddah: 'saudi-arabia', yas_marina: 'abu-dhabi', monaco: 'monaco', villeneuve: 'canada',
+    catalunya: 'spain', red_bull_ring: 'austria', silverstone: 'great-britain', spa: 'belgium',
+    hungaroring: 'hungary', zandvoort: 'netherlands', monza: 'italy', baku: 'azerbaijan',
+    marina_bay: 'singapore', americas: 'united-states', rodriguez: 'mexico', interlagos: 'brazil',
+    vegas: 'las-vegas', losail: 'qatar', miami: 'miami', madring: 'spain-madrid'
+  };
+  return aliases[id] || id.replace(/[^a-z0-9-]+/g, '-');
+}
 async function loadRace() {
-  let races = [];
-  try {
-    const scheduleSnap = await getDoc(doc(db, 'raceCalendars', '2026'));
-    if (!scheduleSnap.exists()) throw Error('A 2026-os versenynaptár nincs a Firestore-ban. Futtasd az importálót.');
-    const scheduleData = scheduleSnap.data() || {};
-    races = Array.isArray(scheduleData.events) ? scheduleData.events : [];
-    if (!races.length) throw Error('A Firestore versenynaptára üres.');
-  }
-  catch (e) {
-    console.error('Firestore race calendar unavailable', e);
-    $('heroStatus').textContent = 'A Firestore versenynaptára nem érhető el. Ellenőrizd a raceCalendars/2026 dokumentumot.';
-    return;
-  }
+  const currentYear = new Date().getFullYear();
   const now = Date.now();
-  const next = races.find(r => new Date(`${r.date}T${r.time || '12:00:00Z'}`).getTime() > now) || races[races.length - 1];
-  if (!next)
+  let upcoming = null;
+  let chosenYear = currentYear;
+  let source = 'Jolpica API';
+  // A jelenlegi és a következő két szezon vizsgálata: így az év végi átmenet is kezelhető.
+  for (let year = currentYear; year <= currentYear + 2 && !upcoming; year++) {
+    const seasonRaces = await getRaceCalendarForYear(year);
+    const candidate = seasonRaces
+      .filter(race => Number.isFinite(raceStartTimestamp(race)) && raceStartTimestamp(race) > now)
+      .sort((a, b) => raceStartTimestamp(a) - raceStartTimestamp(b))[0];
+    if (candidate) {
+      upcoming = candidate;
+      chosenYear = year;
+      source = candidate._calendarSource || source;
+    }
+  }
+
+  if (!upcoming) {
+    const lastSeason = currentYear;
+    $('heroTitle').textContent = `${lastSeason}-OS SZEZON LEZÁRULT`;
+    $('heroCircuit').textContent = 'Hamarosan érkezik a következő szezon';
+    $('heroDate').textContent = 'A tesztek és az új szezon hírei hamarosan';
+    $('heroStatus').textContent = 'Szezonközi szünet · A versenynaptár automatikusan frissül';
+    if ($('heroTipButton')) { $('heroTipButton').disabled = true; $('heroTipButton').textContent = 'A tippelés jelenleg szünetel'; }
+    setHeroBannerKey('offseason');
+    setCountdownUnavailable();
+    setRaceDetailsUnavailable('A következő verseny időjárása a versenyhétvége közeledtével válik elérhetővé.');
     return;
-  const circuitId = next.Circuit?.circuitId || 'unknown';
-  let race = { name: next.raceName, circuit: next.Circuit?.circuitName || 'F1 pálya', date: `${next.date}T${next.time || '12:00:00Z'}`, lat: Number(next.Circuit?.Location?.lat) || 0, lon: Number(next.Circuit?.Location?.long) || 0, circuitId };
-  const profile = profileFor(next);
-  race = { ...race, ...profile };
-  // Race-specifikus tartalom szerkeszthető a Firestore races/2026-{circuitId} dokumentumban.
+  }
+
+  if ($('heroTipButton')) { $('heroTipButton').disabled = false; $('heroTipButton').textContent = '⚑ Tippjeim megadása　 →'; }
+  const circuitId = upcoming.Circuit?.circuitId || 'unknown';
+  let race = {
+    name: upcoming.raceName,
+    circuit: upcoming.Circuit?.circuitName || 'F1 pálya',
+    date: `${upcoming.date}T${upcoming.time || '14:00:00Z'}`,
+    lat: Number(upcoming.Circuit?.Location?.lat) || 0,
+    lon: Number(upcoming.Circuit?.Location?.long) || 0,
+    circuitId
+  };
+  race = { ...race, ...profileFor(upcoming) };
   try {
-    const snap = await getDoc(doc(db, 'races', `2026-${circuitId}`));
-    if (snap.exists())
-      race = { ...race, ...snap.data() };
-  }
-  catch (e) {
-    console.info('Race override not configured; using API data', e);
-  }
+    const snap = await getDoc(doc(db, 'races', `${chosenYear}-${circuitId}`));
+    if (snap.exists()) race = { ...race, ...snap.data() };
+  } catch (e) { console.info('Race override nem érhető el; API-adatok használata.', e); }
+
+  const daysUntil = (raceStartTimestamp(upcoming) - now) / 86400000;
+  const isNewSeason = chosenYear > currentYear;
+  const isLongBreak = !isNewSeason && daysUntil > 35;
+  const hero = document.querySelector('.hero');
+  if (hero) hero.dataset.seasonYear = String(chosenYear);
   $('heroTitle').textContent = (race.heroTitle || race.name).toUpperCase();
   $('heroCircuit').textContent = race.circuit;
-  $('heroDate').textContent = race.dateLabel || formatRaceDate(next);
-  $('heroStatus').textContent = `2026-os szezon · ${next.round ? 'Forduló ' + next.round : 'Következő futam'} · Firestore`;
+  $('heroDate').textContent = race.dateLabel || formatRaceDate(upcoming);
+  $('heroStatus').textContent = `${chosenYear}-es szezon · ${upcoming.round ? 'Forduló ' + upcoming.round : 'Következő futam'} · ${source}`;
+  setHeroBannerKey(isNewSeason ? 'preseason' : isLongBreak ? 'offseason' : bannerKeyForCircuit(upcoming));
   $('trackLength').textContent = race.length ? Number(race.length).toLocaleString('hu-HU', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' km' : '—';
   $('trackCorners').textContent = race.corners ?? '—';
   $('trackLaps').textContent = race.laps ?? '—';
   $('raceDistance').textContent = (race.length && race.laps) ? (race.length * race.laps).toLocaleString('hu-HU', { maximumFractionDigits: 3 }) + ' km' : '—';
-  if (race.heroImageUrl) {
-    document.querySelector('.hero').style.backgroundImage = `linear-gradient(90deg,#020609 0%,#03090def 27%,#07101870 62%,#050a0e30),linear-gradient(0deg,#050a0e 0%,transparent 35%),url("${race.heroImageUrl}")`;
-  }
-  // A pályarajzok a Firestore circuits kollekcióban teljes SVG-ként vannak tárolva.
-  // A korábbi kód csak egy trackSvgPath mezőt keresett, ezért az importált SVG nem jelent meg.
   loadCircuitSvg(circuitId, race.circuit).catch(error => {
     console.warn('Firestore pályarajz nem tölthető be:', error);
     const caption = document.querySelector('.track-panel .track-caption');
@@ -628,13 +624,14 @@ async function loadRace() {
   setTraitRows(race);
   $('interestingFact').textContent = 'ⓘ ' + (race.fact || 'A pálya forrásolt összefoglalója a Pirelli leírása alapján jelenik meg.');
   renderTyreShowcase(race, circuitId);
-  loadWeather(race, next).catch(e => { console.warn('Weather error', e); $('weatherSummary').textContent = 'Az előrejelzés jelenleg nem érhető el.'; $('weatherSource').textContent = 'Forrás: Open-Meteo · később próbáld újra.'; });
+  loadWeather(race, upcoming).catch(e => { console.warn('Weather error', e); $('weatherSummary').textContent = 'Az előrejelzés jelenleg nem érhető el.'; $('weatherSource').textContent = 'Forrás: Open-Meteo · később próbáld újra.'; });
   updateCountdown(race.date);
-  document.querySelectorAll('[data-category]').forEach(b => {
-    const small = b.querySelector('small'); if (small && b.dataset.category === 'winner')
-      small.textContent = 'Ki nyeri a ' + race.name + '-t?';
+  document.querySelectorAll('[data-category]').forEach(button => {
+    const small = button.querySelector('small');
+    if (small && button.dataset.category === 'winner') small.textContent = 'Ki nyeri a ' + race.name + '-t?';
   });
 }
+
 function renderTyreShowcase(race, circuitId) {
   const entries = [
     ['hard', race.tyres?.hard],
@@ -2807,19 +2804,11 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
     const announce = () => { if (reg.waiting && navigator.serviceWorker.controller) { pendingWorker = reg.waiting; banner?.classList.remove('hidden'); } };
     announce();
-    // Ellenőrzés az alkalmazás megnyitásakor; az új verzió továbbra is csak a felhasználó jóváhagyásával aktiválódik.
-    reg.update().catch(() => {});
-    let updateCheckTimer = null;
-    const scheduleUpdateCheck = () => {
-      if (updateCheckTimer) clearInterval(updateCheckTimer);
-      if (document.visibilityState === 'visible') updateCheckTimer = setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);
-    };
-    scheduleUpdateCheck();
-    document.addEventListener('visibilitychange', scheduleUpdateCheck);
     reg.addEventListener('updatefound', () => {
       const worker = reg.installing; if (!worker) return;
       worker.addEventListener('statechange', () => { if (worker.state === 'installed') announce(); });
     });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(()=>{}); });
   }).catch(err => console.info('PWA frissítéskezelő nem érhető el:', err));
   applyButton?.addEventListener('click', () => { if (pendingWorker) pendingWorker.postMessage({type:'SKIP_WAITING'}); else location.reload(); });
   let reloadingForUpdate = false;
