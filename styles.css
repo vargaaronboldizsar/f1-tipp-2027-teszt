@@ -1,11 +1,22 @@
 :root {
+  /* APEX design tokens: components consume these values; themes only swap tokens. */
+  color-scheme: dark;
   --bg:#050a0e;
-  --panel:#081219eF;
+  --surface:#081219;
+  --surface-raised:#0d1822;
+  --surface-muted:#111e29;
+  --panel:#081219ef;
   --line:#1b2a35;
+  --text:#f6f8fb;
   --muted:#a6b4c4;
+  --text-soft:#c4ced8;
   --red:#f20a24;
   --white:#f6f8fb;
   --accent:#e10600;
+  --team-color:#e10600;
+  --team-color-soft:color-mix(in srgb,var(--team-color) 10%,transparent);
+  --team-color-border:color-mix(in srgb,var(--team-color) 38%,#1b2a35);
+  --focus-ring:color-mix(in srgb,var(--team-color) 65%,white);
 }
 * {
   box-sizing:border-box;
@@ -1137,25 +1148,24 @@ button {
 #tipsPage .tips-weather-day .tips-weather-condition{color:#fff;font-size:13px;margin-top:0}
 @media(max-width:600px){#tipsPage .tips-weekend-weather-grid{grid-template-columns:1fr}}
 
-/* APEX: a kedvenc csapat témája az egész felületen */
-:root { --team-color: var(--accent); --team-color-soft: color-mix(in srgb,var(--team-color) 13%,transparent); --team-color-border: color-mix(in srgb,var(--team-color) 55%,transparent); }
+/* APEX: a csapatszín csak visszafogott akcentus; az APEX CTA marad piros. */
 .nav button.active,.nav button:hover {
-  background: linear-gradient(100deg, color-mix(in srgb,var(--team-color) 34%,#071018), color-mix(in srgb,var(--team-color) 12%,#070d13));
-  border-color: var(--team-color-border);
-  box-shadow: inset 3px 0 0 var(--team-color), 0 0 18px var(--team-color-soft);
-  color:#fff;
+  background:color-mix(in srgb,var(--team-color) 9%,var(--surface-raised));
+  border-color:var(--team-color-border);
+  box-shadow:inset 3px 0 0 var(--team-color);
+  color:var(--text);
 }
 .brand-mark,.f1-mark { color:var(--team-color); }
 .primary,.hero-actions .primary,.news-official-link {
-  background:var(--team-color); border-color:var(--team-color); color:#fff;
+  background:var(--accent); border-color:var(--accent); color:#fff;
 }
-.primary:hover,.news-official-link:hover { filter:brightness(1.12); }
-.secondary:hover,.nav button:focus-visible { border-color:var(--team-color); }
+.primary:hover,.news-official-link:hover { filter:brightness(1.08); }
+.secondary:hover,.nav button:focus-visible { border-color:var(--team-color-border); }
 .panel:focus-within,.profile-subpanel:focus-within { border-color:var(--team-color-border); }
-input:focus,select:focus,textarea:focus,button:focus-visible { outline-color:var(--team-color); }
+input:focus,select:focus,textarea:focus,button:focus-visible { outline-color:var(--focus-ring); }
 input[type="checkbox"],input[type="radio"] { accent-color:var(--team-color); }
-.status-pill,.active .status-pill,.helmet-tabs button.active { border-color:var(--team-color); }
-.helmet-tabs button.active { background:color-mix(in srgb,var(--team-color) 24%,#10151c); }
+.status-pill,.active .status-pill,.helmet-tabs button.active { border-color:var(--team-color-border); }
+.helmet-tabs button.active { background:var(--team-color-soft); }
 .score-detail-toggle:hover,.detail-chevron,.score-table td:last-child { color:var(--team-color); }
 .news-page { display:grid; gap:16px; padding-top:22px; }
 .news-hero { min-height:250px; padding:34px; display:flex; align-items:center; background:radial-gradient(ellipse at 90% 10%,var(--team-color-soft),transparent 45%),linear-gradient(135deg,#0b1720,#050a0e); }
@@ -1282,7 +1292,23 @@ input[type="checkbox"],input[type="radio"] { accent-color:var(--team-color); }
 .appearance-current{flex:0 0 auto;padding:6px 10px;border:1px solid #344451;border-radius:999px;color:#dbe4eb;font-size:11px;font-weight:750}
 #accountSecurityGroup #linkEmailPasswordButton{margin-top:12px}
 
-html[data-appearance="light"] body{background:#f1f4f7;color:#18232d}
+html[data-appearance="light"] {
+  color-scheme:light;
+  --bg:#f1f4f7;
+  --surface:#ffffff;
+  --surface-raised:#f7f9fb;
+  --surface-muted:#edf2f6;
+  --panel:#ffffff;
+  --line:#dce4eb;
+  --text:#18232d;
+  --muted:#657684;
+  --text-soft:#405261;
+  --white:#18232d;
+  --team-color-soft:color-mix(in srgb,var(--team-color) 7%,transparent);
+  --team-color-border:color-mix(in srgb,var(--team-color) 32%,#dce4eb);
+  --focus-ring:color-mix(in srgb,var(--team-color) 72%,#17232e);
+}
+html[data-appearance="light"] body{background:var(--bg);color:var(--text)}
 html[data-appearance="light"] .main{background:#f1f4f7}
 html[data-appearance="light"] .topbar{background:#fff;border-bottom-color:#dce3e9;color:#18232d}
 html[data-appearance="light"] .countdown-label,html[data-appearance="light"] .count small{color:#667684}
@@ -1344,7 +1370,7 @@ html[data-appearance="light"] .sidebar {
 }
 html[data-appearance="light"] .brand { border-bottom-color:#e2e8ee; }
 html[data-appearance="light"] .brand-logo { color:#101923; }
-html[data-appearance="light"] .brand-mark { color:#1769d2; }
+html[data-appearance="light"] .brand-mark { color:var(--team-color); }
 html[data-appearance="light"] .brand-sub { color:#647381; }
 html[data-appearance="light"] .season { color:#17232e; }
 html[data-appearance="light"] .sidebar-bottom { color:#8794a0; }
@@ -1356,13 +1382,13 @@ html[data-appearance="light"] .sidebar .nav button {
 html[data-appearance="light"] .sidebar .nav button span:first-child { color:#607181; }
 html[data-appearance="light"] .sidebar .nav button.active,
 html[data-appearance="light"] .sidebar .nav button:hover {
-  color:#fff;
-  background:linear-gradient(110deg,#1769d2,#3d8bea);
-  border-color:#1769d2;
-  box-shadow:0 5px 13px rgba(23,105,210,.16);
+  color:#17232e;
+  background:color-mix(in srgb,var(--team-color) 9%,#ffffff);
+  border-color:var(--team-color-border);
+  box-shadow:inset 3px 0 0 var(--team-color);
 }
 html[data-appearance="light"] .sidebar .nav button.active span:first-child,
-html[data-appearance="light"] .sidebar .nav button:hover span:first-child { color:#fff; }
+html[data-appearance="light"] .sidebar .nav button:hover span:first-child { color:var(--team-color); }
 html[data-appearance="light"] .sidebar .nav .divider { background:#e2e8ee; }
 
 html[data-appearance="light"] .topbar {

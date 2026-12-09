@@ -56,10 +56,13 @@ const teamColors = {
 function applyTeamTheme() {
   const team = $('teamSelect').value;
   const standard = $('standardTheme').checked;
-  const color = standard ? '#f20a24' : (teamColors[team] || '#e10600');
+  const color = standard ? '#e10600' : (teamColors[team] || '#e10600');
 
-  document.documentElement.style.setProperty('--red', color);
-  document.documentElement.style.setProperty('--accent', color);
+  // A csapatválasztás csak az akcentusszínt állítja; az APEX fő CTA-színe állandó marad.
+  document.documentElement.style.setProperty('--team-color', color);
+  document.documentElement.style.setProperty('--team-color-soft', `color-mix(in srgb, ${color} 10%, transparent)`);
+  document.documentElement.style.setProperty('--team-color-border', `color-mix(in srgb, ${color} 38%, var(--line))`);
+  document.documentElement.style.setProperty('--focus-ring', `color-mix(in srgb, ${color} 65%, white)`);
 }
 
 $('teamSelect')?.addEventListener('change', applyTeamTheme);
