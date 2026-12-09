@@ -590,16 +590,30 @@ function setHeroBannerKey(key) {
   const hero = document.querySelector('.hero');
   if (!hero) return;
   hero.dataset.bannerKey = key || 'default';
-  // A fájlok a következő képgenerálási körben kerülnek a projektbe.
-  // Addig a CSS-ben definiált arculati háttér marad látható.
-  const file = key && (FALLBACK_BANNERS[key] || `${key}.webp`);
-  if (!file) return;
-  const image = new Image();
-  image.onload = () => {
-    hero.style.backgroundImage = `linear-gradient(90deg,rgba(5,12,20,.84),rgba(5,12,20,.12)),url("${BANNER_ASSET_ROOT}${file}")`;
+  if (!key) return;
+
+  // Minden bannerhez ugyanaz a fájlnév-konvenció: a kiterjesztést
+  // automatikusan próbáljuk, ezért WebP, PNG, JPG és JPEG is használható.
+  const configuredFile = FALLBACK_BANNERS[key] || `${key}.webp`;
+  const baseName = configuredFile.replace(/\.(webp|png|jpe?g)$/i, '');
+  const extensions = ['webp', 'png', 'jpg', 'jpeg'];
+  let extensionIndex = 0;
+
+  const tryNextFormat = () => {
+    if (extensionIndex >= extensions.length) {
+      // Ha egyik változat sincs feltöltve, marad a CSS alap háttere.
+      return;
+    }
+    const file = `${baseName}.${extensions[extensionIndex++]}`;
+    const image = new Image();
+    image.onload = () => {
+      hero.style.backgroundImage = `linear-gradient(90deg,rgba(5,12,20,.84),rgba(5,12,20,.12)),url("${BANNER_ASSET_ROOT}${file}")`;
+    };
+    image.onerror = tryNextFormat;
+    image.src = `${BANNER_ASSET_ROOT}${file}`;
   };
-  image.onerror = () => { /* Banner még nincs feltöltve; marad az alap háttér. */ };
-  image.src = `${BANNER_ASSET_ROOT}${file}`;
+
+  tryNextFormat();
 }
 function setCountdownUnavailable() {
   ['days', 'hours', 'minutes', 'seconds'].forEach(id => { if ($(id)) $(id).textContent = '—'; });
@@ -643,9 +657,9 @@ async function getSeasonalEvents(year) {
   } catch (error) {
     console.info(`A(z) ${year}-es külön eseménynaptár nem érhető el:`, error);
   }
-  // Alapértelmezett, ismert 2027-es bahreini teszthét. Firestore-ban később bővíthető.
+  // Alapértelmezett 2027-es bahreini teszthét: a tesztbanner csak a tényleges tesztnapok kezdetétől jelenik meg.
   if (year === 2027 && !events.some(event => event?.id === 'bahrain-preseason-test-2027')) {
-    events.push({ id: 'bahrain-preseason-test-2027', name: 'Bahreini előszezoni teszt', startDate: '2027-02-22', endDate: '2027-02-27', bannerKey: 'testing' });
+    events.push({ id: 'bahrain-preseason-test-2027', name: 'Bahreini előszezoni teszt', startDate: '2027-02-24', endDate: '2027-02-27', bannerKey: 'testing' });
   }
   return events;
 }
