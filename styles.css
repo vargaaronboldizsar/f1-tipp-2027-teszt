@@ -1588,3 +1588,190 @@ html[data-appearance="light"] .hero-status {
     background-position: 50% 50%;
   }
 }
+
+
+/* ========================================================================
+   APEX DESIGN SYSTEM v2 — unified theme layer
+   Shared components; light/dark mode only swaps semantic tokens.
+   Team color is an accent and never replaces the APEX primary action color.
+   ======================================================================== */
+:root {
+  color-scheme: dark;
+  --ds-bg: #080d13;
+  --ds-bg-elevated: #0d141d;
+  --ds-surface: #111a25;
+  --ds-surface-2: #172331;
+  --ds-surface-3: #1d2b3a;
+  --ds-border: #293747;
+  --ds-border-strong: #3a4b5d;
+  --ds-text: #f3f6fa;
+  --ds-text-secondary: #c0cbd6;
+  --ds-text-muted: #93a2b1;
+  --ds-placeholder: #738394;
+  --ds-shadow: 0 12px 32px rgba(0,0,0,.20);
+  --ds-primary: #e10600;
+  --ds-primary-hover: #c90000;
+  --ds-success: #20a879;
+  --ds-warning: #d99a32;
+  --ds-danger: #e05252;
+  --ds-focus: color-mix(in srgb,var(--team-color,#e10600) 62%,white);
+  --bg: var(--ds-bg);
+  --surface: var(--ds-surface);
+  --surface-raised: var(--ds-surface-2);
+  --surface-muted: var(--ds-surface-3);
+  --panel: var(--ds-surface);
+  --line: var(--ds-border);
+  --text: var(--ds-text);
+  --muted: var(--ds-text-muted);
+  --text-soft: var(--ds-text-secondary);
+  --white: var(--ds-text);
+  accent-color: var(--team-color,#e10600);
+}
+html[data-appearance="light"] {
+  color-scheme: light;
+  --ds-bg: #f3f5f8;
+  --ds-bg-elevated: #ffffff;
+  --ds-surface: #ffffff;
+  --ds-surface-2: #f7f9fb;
+  --ds-surface-3: #edf1f5;
+  --ds-border: #dce3ea;
+  --ds-border-strong: #c5d0da;
+  --ds-text: #17232f;
+  --ds-text-secondary: #3f5060;
+  --ds-text-muted: #657687;
+  --ds-placeholder: #8795a3;
+  --ds-shadow: 0 10px 28px rgba(25,42,58,.07);
+  --ds-primary: #e10600;
+  --ds-primary-hover: #c90000;
+  --ds-focus: color-mix(in srgb,var(--team-color,#e10600) 70%,#17232f);
+}
+html, body { min-height:100%; }
+body { background:var(--ds-bg); color:var(--ds-text); }
+.app { background:var(--ds-bg); }
+.main, .content { background:transparent; color:var(--ds-text); }
+.content { color:var(--ds-text); }
+.content h1,.content h2,.content h3,.content h4,
+.panel-head,.section-head h2,.account-settings-heading h2,
+.profile-subpanel h3 { color:var(--ds-text); }
+.content p,.content label,.section-head p,
+.subtle,.muted,.account-setting-note { color:var(--ds-text-muted); }
+.sidebar { background:var(--ds-bg-elevated); border-color:var(--ds-border); color:var(--ds-text); }
+.brand { border-color:var(--ds-border); }
+.brand-logo,.season { color:var(--ds-text); }
+.brand-sub,.sidebar-bottom { color:var(--ds-text-muted); }
+.nav button { color:var(--ds-text-secondary); border-color:transparent; }
+.nav button:hover,.nav button.active {
+  color:var(--ds-text); background:var(--team-color-soft,rgba(225,6,0,.08));
+  border-color:var(--team-color-border,var(--ds-border));
+  box-shadow:inset 3px 0 0 var(--team-color,#e10600);
+}
+.nav button.active span:first-child,.nav button:hover span:first-child { color:var(--team-color,#e10600); }
+.nav .divider { background:var(--ds-border); }
+.topbar {
+  background:color-mix(in srgb,var(--ds-bg-elevated) 94%,transparent);
+  border-color:var(--ds-border); color:var(--ds-text);
+  box-shadow:0 2px 16px rgba(0,0,0,.04);
+}
+.countdown-label,.top-icon,.user-chip strong { color:var(--ds-text); }
+.user-chip small,.count small { color:var(--ds-text-muted); }
+.user-chip { border-color:var(--ds-border); }
+.count { background:var(--ds-surface-2); border-color:var(--ds-border); color:var(--ds-text); }
+.count strong { color:var(--ds-text); }
+.appearance-toggle,.secondary,.account-input,
+input:not([type=checkbox]):not([type=radio]),select,textarea {
+  background:var(--ds-surface-2); color:var(--ds-text);
+  border:1px solid var(--ds-border-strong);
+}
+.appearance-toggle:hover,.secondary:hover { background:var(--ds-surface-3); }
+input::placeholder,textarea::placeholder { color:var(--ds-placeholder); opacity:1; }
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible {
+  outline:3px solid var(--ds-focus); outline-offset:2px;
+}
+.primary,.hero-actions .primary {
+  background:var(--ds-primary); border-color:var(--ds-primary); color:#fff;
+  box-shadow:0 5px 14px rgba(225,6,0,.16);
+}
+.primary:hover,.hero-actions .primary:hover { background:var(--ds-primary-hover); border-color:var(--ds-primary-hover); }
+.panel,.account-setting-group,.profile-stat,.profile-subpanel,
+.account-settings-panel,.account-main,.feed-column,.feed-card,
+.login-box,.profile-hero,.helmet-preview,.rank-card,
+.tips-input-card,.tips-reference-panel,.tips-race-panel,
+.stats-card,.stats-panel,.team-card,.calendar-card {
+  background:var(--ds-surface); border-color:var(--ds-border); color:var(--ds-text);
+  box-shadow:var(--ds-shadow);
+}
+.panel-head,.profile-stat strong,.profile-data-row strong,
+.account-setting-group h3,.rank-card strong,.stats-card strong { color:var(--ds-text); }
+.panel p,.profile-stat small,.profile-stat span,.profile-data-row span,
+.feed-card-content p,.feed-card-footer { color:var(--ds-text-muted); }
+.account-side-nav { background:var(--ds-surface-2); border-color:var(--ds-border); }
+.account-nav-item { color:var(--ds-text-secondary); }
+.account-nav-item:hover,.account-nav-item.active {
+  color:var(--ds-text); background:var(--team-color-soft); border-color:var(--team-color-border);
+}
+.account-setting-group h3,.appearance-settings-row,.profile-data-row,
+td,th,.stat-row { border-color:var(--ds-border); }
+th { background:var(--ds-surface-2); color:var(--ds-text-secondary); }
+td { color:var(--ds-text-secondary); }
+.table-scroll,table { color:var(--ds-text); }
+.news-tabs { background:var(--ds-surface-2); border-color:var(--ds-border); }
+.news-tabs button { color:var(--ds-text-secondary); }
+.news-tabs button.active { background:var(--team-color-soft); color:var(--ds-text); }
+.feed-card { background:var(--ds-surface-2); }
+.toast,.app-update-banner { background:var(--ds-surface); color:var(--ds-text); border-color:var(--ds-border); box-shadow:var(--ds-shadow); }
+.track-caption,.stat-row strong,.weather-temp { color:var(--ds-text); }
+.stat-row span,.weather-list span,.weather-summary,.bar-row em { color:var(--ds-text-muted); }
+.track-svg { background-color:var(--ds-surface-2); border:1px solid var(--ds-border); }
+.track-svg path { stroke:var(--ds-text-secondary); }
+.bar i { background:var(--ds-surface-3); }
+.bar i.on { background:var(--team-color,#e10600); }
+.section-head h2:before { background:var(--team-color,#e10600); }
+.category { border-color:var(--ds-border); }
+.account-check,.account-setting-group>label:not(.account-check) { color:var(--ds-text-secondary); }
+.account-setting-note,.account-settings-heading p { color:var(--ds-text-muted); }
+.login-box h2 { color:var(--ds-text); }
+.login-box p,.login-box label { color:var(--ds-text-secondary); }
+/* Hero artwork is intentionally independent from the selected UI theme. */
+.hero { color:#fff; }
+.hero h1,.hero-content,.hero-meta,.hero-status { color:#fff; }
+/* Mobile-first finishing: controls remain tappable and content never spills. */
+img,svg,canvas { max-width:100%; }
+.content,.main,.panel,.panel-body { min-width:0; }
+.table-scroll { max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+button, .nav button, .account-nav-item { min-height:40px; }
+@media (max-width:760px) {
+  .app { display:block; }
+  .sidebar { position:sticky; top:0; z-index:20; padding:9px 10px 8px; }
+  .brand { display:flex; align-items:center; justify-content:space-between; padding:0 5px 8px; margin:0 0 7px; }
+  .brand-logo { font-size:21px; }
+  .brand-sub { margin:0 0 0 auto; font-size:9px; letter-spacing:2px; }
+  .nav { display:flex; overflow-x:auto; overflow-y:hidden; gap:5px; padding:1px 0 3px; scrollbar-width:thin; }
+  .nav button { flex:0 0 auto; min-height:38px; padding:8px 10px; border-radius:9px; font-size:12px; }
+  .nav button span:first-child { font-size:15px; width:auto; }
+  .topbar { position:relative; top:auto; min-height:56px; padding:8px 12px; gap:8px; flex-wrap:wrap; }
+  .countdown-label { font-size:11px; }
+  .count { width:42px; padding:4px 2px; }
+  .count strong { font-size:16px; }
+  .user-chip { margin-left:auto; padding-left:8px; gap:6px; }
+  .user-chip>div { max-width:100px; overflow:hidden; }
+  .user-chip strong,.user-chip small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .content { padding:0 12px 24px; }
+  .hero { margin:0 -12px; min-height:300px; padding:25px 16px; }
+  .cards,.lower-grid,.profile-bottom-grid,.helmet-gallery-layout { grid-template-columns:minmax(0,1fr); }
+  .cards>* { min-width:0; }
+  .panel { border-radius:13px; }
+  .section-head { gap:10px; }
+  .profile-stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .stats-official-summary { min-width:0; }
+  .table-scroll table { min-width:620px; }
+}
+@media (max-width:420px) {
+  .countdown-label { display:none; }
+  .count { width:38px; }
+  .topbar { gap:5px; }
+  .user-chip>div { max-width:78px; }
+  .user-chip .avatar { width:29px; height:29px; }
+  .content { padding-left:10px; padding-right:10px; }
+  .hero { margin-left:-10px; margin-right:-10px; padding-left:13px; padding-right:13px; }
+  .profile-stat-grid { gap:8px; }
+}

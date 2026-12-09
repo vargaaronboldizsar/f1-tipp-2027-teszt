@@ -252,7 +252,7 @@ onAuthStateChanged(auth, async (user) => {
 
       $('teamSelect').value = d.team || 'ferrari';
       $('driverSelect').value = d.favoriteDriver || 'leclerc';
-      $('standardTheme').checked = d.themeMode === 'standard';
+      $('standardTheme').checked = d.themeMode !== 'team';
       selectedHelmetId = d.helmetId || 'schumacher-2000';
       applyTeamTheme();
       updateProfileIdentity(d);
@@ -262,7 +262,7 @@ onAuthStateChanged(auth, async (user) => {
         email: user.email || '',
         photoURL: user.photoURL || '',
         team: 'ferrari',
-        themeMode: 'team',
+        themeMode: 'standard',
         appearanceMode: 'system',
         favoriteDriver: 'leclerc',
         helmetId: 'schumacher-2000',
@@ -275,7 +275,7 @@ onAuthStateChanged(auth, async (user) => {
       updateAccountProviderStatus(user);
       $('teamSelect').value = 'ferrari';
       $('driverSelect').value = 'leclerc';
-      $('standardTheme').checked = false;
+      $('standardTheme').checked = true;
       selectedHelmetId = 'schumacher-2000';
       applyTeamTheme();
       updateProfileIdentity({username:'',team:'ferrari',favoriteDriver:'leclerc',helmetId:selectedHelmetId});
