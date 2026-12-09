@@ -28,3 +28,12 @@ The web app Firebase config now uses `f1-tipp-2027-teszt.web.app` as `authDomain
 - Authorized redirect URI: `https://f1-tipp-2027-teszt.web.app/__/auth/handler`
 
 Keep the existing Firebase authorized domain `f1-tipp-2027-teszt.web.app` (already shown in the project's Authentication > Settings > Authorized domains). Do not remove the old `firebaseapp.com` domain or change the Firebase project. After deployment, test Google sign-in on desktop and mobile. This source change alone does not prove that the alternate handler is reachable; verify the endpoint and OAuth redirect configuration before treating sign-in as fixed.
+
+
+## Megjelenés, fiókbiztonság és PWA frissítés (2026-12-09)
+
+- A világos/sötét megjelenés külön `appearanceMode` mezőben tárolódik; a meglévő `themeMode` továbbra is kizárólag a csapatszín/standard piros választásé.
+- Első használatkor a rendszer megjelenési beállítása érvényesül. A fejléc kapcsolójával választott világos vagy sötét mód bejelentkezve a Firestore-profilba, vendégként a böngésző helyi tárhelyére mentődik.
+- Google-belépés után a Fiókom oldalon e-mail/jelszó belépési mód kapcsolható ugyanahhoz a Firebase Auth-fiókhoz. Ha az e-mail-cím már másik fiókhoz tartozik, az alkalmazás nem végez automatikus fiókösszevonást.
+- A PWA a megnyitáskor és látható állapotban óránként ellenőrzi a frissítést. Az új verzió továbbra is felhasználói jóváhagyás után aktiválódik, majd az alkalmazás újratöltődik.
+- A frissítés nem módosít Firestore-adatot, korábbi tippeket vagy pontszámokat.
