@@ -1486,88 +1486,21 @@ html[data-appearance="light"] .category .cat-icon { color:#fff; }
   html[data-appearance="light"] .hero h1 { font-size:clamp(34px,8vw,48px); }
 }
 
-/* APEX 2027 seasonal hero and consistent light appearance */
-.hero {
-  background: linear-gradient(90deg,rgba(2,7,12,.90) 0%,rgba(3,9,14,.62) 42%,rgba(5,10,14,.12) 100%),
-              linear-gradient(0deg,#050a0e 0%,transparent 42%),
-              radial-gradient(ellipse at 78% 24%,#263b4d 0%,#101b25 48%,#070d12 100%);
-  background-position:center;
-  background-size:cover;
+
+/* APEX appearance parity: keep homepage hero geometry identical in both themes.
+   Theme-specific rules may change colors and overlays, never the layout height. */
+.hero,
+html[data-appearance="light"] .hero {
+  height: auto;
+  min-height: 415px;
+  box-sizing: border-box;
 }
-.hero-seasonal-details {
-  display:flex;
-  flex-direction:column;
-  gap:5px;
-  margin-top:9px;
-  color:#e7edf4;
-  font-size:13px;
-  line-height:1.45;
+
+@media (max-width: 760px) {
+  .hero,
+  html[data-appearance="light"] .hero {
+    height: auto;
+    min-height: 330px;
+    padding: 26px 16px;
+  }
 }
-.hero-seasonal-details[hidden] { display:none !important; }
-.hero-seasonal-details strong { color:#fff; }
-html[data-appearance="light"] {
-  color-scheme:light;
-  --bg:#f1f4f7;
-  --panel:#ffffff;
-  --line:#dce4eb;
-  --muted:#657684;
-  --white:#18232d;
-}
-html[data-appearance="light"] body,
-html[data-appearance="light"] .main,
-html[data-appearance="light"] .content { background:#f1f4f7; color:#18232d; }
-html[data-appearance="light"] .topbar { background:rgba(255,255,255,.94); border-color:#dce4eb; color:#18232d; }
-html[data-appearance="light"] .season { color:#17232e; }
-html[data-appearance="light"] .brand-sub { color:#647381; }
-html[data-appearance="light"] .count { background:#fff; border-color:#dce4eb; color:#18232d; }
-html[data-appearance="light"] .count strong { color:#18232d; }
-html[data-appearance="light"] .count small,
-html[data-appearance="light"] .countdown-label,
-html[data-appearance="light"] .user-chip small { color:#657684; }
-html[data-appearance="light"] .appearance-toggle { background:#f5f7f9; color:#253442; border-color:#d6dfe6; }
-html[data-appearance="light"] .panel,
-html[data-appearance="light"] .card,
-html[data-appearance="light"] .table-panel,
-html[data-appearance="light"] .calendar-panel,
-html[data-appearance="light"] .ranking-panel,
-html[data-appearance="light"] .tip-panel,
-html[data-appearance="light"] .account-setting-group,
-html[data-appearance="light"] .profile-stat,
-html[data-appearance="light"] .profile-subpanel {
-  background:#fff !important;
-  color:#253440 !important;
-  border-color:#dce4eb !important;
-  box-shadow:0 5px 18px rgba(27,45,61,.045);
-}
-html[data-appearance="light"] .panel-head,
-html[data-appearance="light"] .panel h2,
-html[data-appearance="light"] .panel h3,
-html[data-appearance="light"] .content h1,
-html[data-appearance="light"] .content h2,
-html[data-appearance="light"] .content h3 { color:#17232e; }
-html[data-appearance="light"] .panel p,
-html[data-appearance="light"] .panel small,
-html[data-appearance="light"] .panel label,
-html[data-appearance="light"] .muted,
-html[data-appearance="light"] .subtle { color:#5d6e7c; }
-html[data-appearance="light"] input:not([type="checkbox"]):not([type="radio"]),
-html[data-appearance="light"] select,
-html[data-appearance="light"] textarea {
-  background:#fff !important; color:#1d2b36 !important; border-color:#cbd6df !important;
-}
-html[data-appearance="light"] input::placeholder,
-html[data-appearance="light"] textarea::placeholder { color:#8795a1; }
-html[data-appearance="light"] .secondary,
-html[data-appearance="light"] .tab-button,
-html[data-appearance="light"] .filter-button {
-  background:#fff; color:#263744; border-color:#cbd6df;
-}
-html[data-appearance="light"] table { color:#253440; }
-html[data-appearance="light"] th { background:#edf1f4; color:#536473; }
-html[data-appearance="light"] td { border-color:#e1e7ec; }
-html[data-appearance="light"] .hero { color:#fff; }
-html[data-appearance="light"] .hero h1,
-html[data-appearance="light"] .hero .hero-meta,
-html[data-appearance="light"] .hero .eyebrow,
-html[data-appearance="light"] .hero .hero-seasonal-details,
-html[data-appearance="light"] .hero .hero-status { color:#fff; }
