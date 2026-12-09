@@ -2,7 +2,7 @@
 // 1. Firebase inicializálása és közös segédfüggvények
 // -----------------------------------------------------------------------------
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, setPersistence, browserLocalPersistence, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, linkWithCredential } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, setPersistence, browserLocalPersistence, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, linkWithCredential, EmailAuthProvider } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import {
   getFirestore,
   doc,
@@ -66,6 +66,49 @@ $('teamSelect')?.addEventListener('change', applyTeamTheme);
 $('standardTheme')?.addEventListener('change', applyTeamTheme);
 
 applyTeamTheme();
+
+// A világos/sötét megjelenés külön beállítás a meglévő csapatszín-témától.
+const APPEARANCE_STORAGE_KEY = 'apex-appearance-mode';
+let appearanceMode = 'system';
+function resolvedAppearance(mode = appearanceMode) {
+  if (mode === 'light' || mode === 'dark') return mode;
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+function renderAppearance() {
+  const resolved = resolvedAppearance();
+  document.documentElement.dataset.appearance = resolved;
+  document.documentElement.dataset.appearanceMode = appearanceMode;
+  const icon = $('appearanceToggleIcon');
+  const label = $('appearanceToggleLabel');
+  const modeSelect = $('appearanceModeSelect');
+  if (icon) icon.textContent = resolved === 'dark' ? '☾' : '☀';
+  if (label) label.textContent = appearanceMode === 'system' ? 'Rendszer' : (resolved === 'dark' ? 'Sötét' : 'Világos');
+  if (modeSelect && modeSelect.value !== appearanceMode) modeSelect.value = appearanceMode;
+  const themeColor = resolved === 'dark' ? '#050a0e' : '#f3f6f8';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor);
+}
+function setAppearanceMode(mode, {persist = false} = {}) {
+  appearanceMode = ['system','light','dark'].includes(mode) ? mode : 'system';
+  renderAppearance();
+  if (currentUser && persist) {
+    setDoc(doc(db, 'users', currentUser.uid), { appearanceMode, updatedAt: serverTimestamp() }, { merge: true })
+      .then(() => toast('Megjelenési beállítás mentve a profilodba.'))
+      .catch(error => toast('A megjelenés nem menthető: ' + error.message));
+  } else if (!currentUser && persist) {
+    try { localStorage.setItem(APPEARANCE_STORAGE_KEY, appearanceMode); } catch (_) {}
+  }
+}
+try {
+  const localAppearance = localStorage.getItem(APPEARANCE_STORAGE_KEY);
+  setAppearanceMode(['light','dark'].includes(localAppearance) ? localAppearance : 'system');
+} catch (_) { setAppearanceMode('system'); }
+$('appearanceToggle')?.addEventListener('click', () => {
+  const next = resolvedAppearance() === 'dark' ? 'light' : 'dark';
+  setAppearanceMode(next, {persist:true});
+});
+$('appearanceModeSelect')?.addEventListener('change', event => setAppearanceMode(event.target.value, {persist:true}));
+const systemAppearanceQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
+systemAppearanceQuery?.addEventListener?.('change', () => { if (appearanceMode === 'system') renderAppearance(); });
 
 function toast(message) { const t = $('toast'); t.textContent = message; t.classList.remove('hidden'); clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 4200); }
 // -----------------------------------------------------------------------------
@@ -170,13 +213,23 @@ onAuthStateChanged(auth, async (user) => {
     av.classList.add('hidden');
   }
 
-  if (!user) return;
+  if (!user) {
+    let guestMode = 'system';
+    try { const saved = localStorage.getItem(APPEARANCE_STORAGE_KEY); if (['light','dark'].includes(saved)) guestMode = saved; } catch (_) {}
+    setAppearanceMode(guestMode);
+    $('accountProvidersStatus').textContent = 'A belépési módok megtekintéséhez jelentkezz be.';
+    $('linkedAccountEmail').value = '';
+    return;
+  }
 
   try {
     const snap = await getDoc(doc(db, 'users', user.uid));
 
     if (snap.exists()) {
       const d = snap.data();
+      setAppearanceMode(['light','dark'].includes(d.appearanceMode) ? d.appearanceMode : 'system');
+      $('linkedAccountEmail').value = user.email || '';
+      updateAccountProviderStatus(user);
 
       $('username').value = d.username || '';
       const np = d.notificationPrefs || {};
@@ -207,12 +260,16 @@ onAuthStateChanged(auth, async (user) => {
         photoURL: user.photoURL || '',
         team: 'ferrari',
         themeMode: 'team',
+        appearanceMode: 'system',
         favoriteDriver: 'leclerc',
         helmetId: 'schumacher-2000',
         notificationPrefs: {emailEnabled:false,emailNewsTeam:true,emailNewsDriver:true,emailRaceReminders:true,pushEnabled:false,pushNewsTeam:true,pushNewsDriver:true,pushRaceReminders:true},
         updatedAt: serverTimestamp()
       }, { merge: true });
 
+      setAppearanceMode('system');
+      $('linkedAccountEmail').value = user.email || '';
+      updateAccountProviderStatus(user);
       $('teamSelect').value = 'ferrari';
       $('driverSelect').value = 'leclerc';
       $('standardTheme').checked = false;
@@ -230,6 +287,47 @@ $('loginOpen')?.addEventListener('click', () => { $('loginOverlay').classList.re
 $('headerAvatar')?.addEventListener('click', () => openSection('profile'));
 $('headerAvatar')?.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSection('profile'); } });
 $('loginCancel')?.addEventListener('click', () => $('loginOverlay').classList.add('hidden'));
+
+function updateAccountProviderStatus(user) {
+  const providers = (user?.providerData || []).map(item => item.providerId);
+  const hasPassword = providers.includes('password');
+  const hasGoogle = providers.includes('google.com');
+  const status = $('accountProvidersStatus');
+  const button = $('linkEmailPasswordButton');
+  const email = $('linkedAccountEmail');
+  if (status) status.textContent = `Kapcsolt belépési módok: ${[hasGoogle ? 'Google' : '', hasPassword ? 'E-mail/jelszó' : ''].filter(Boolean).join(' · ') || 'nincs megjeleníthető szolgáltató'}.`;
+  if (button) button.disabled = hasPassword;
+  if (button) button.textContent = hasPassword ? 'E-mail/jelszó már hozzá van kapcsolva' : 'E-mail/jelszó hozzákapcsolása';
+  if (email && user?.email) email.value = user.email;
+}
+$('linkEmailPasswordButton')?.addEventListener('click', async () => {
+  const status = $('accountLinkStatus');
+  const button = $('linkEmailPasswordButton');
+  if (!currentUser) { if (status) status.textContent = 'A művelethez előbb jelentkezz be.'; return; }
+  if (currentUser.providerData.some(item => item.providerId === 'password')) { if (status) status.textContent = 'Ehhez a fiókhoz már tartozik e-mail/jelszavas belépés.'; return; }
+  const email = currentUser.email || '';
+  const password = $('linkedAccountPassword').value;
+  if (!email) { if (status) status.textContent = 'Ehhez a Google-fiókhoz nem érhető el e-mail-cím.'; return; }
+  if (password.length < 8) { if (status) status.textContent = 'A jelszó legalább 8 karakter legyen.'; $('linkedAccountPassword').focus(); return; }
+  button.disabled = true;
+  if (status) status.textContent = 'Belépési mód hozzákapcsolása…';
+  try {
+    const credential = EmailAuthProvider.credential(email, password);
+    const result = await linkWithCredential(currentUser, credential);
+    currentUser = result.user;
+    $('linkedAccountPassword').value = '';
+    updateAccountProviderStatus(result.user);
+    if (status) status.textContent = 'Sikeresen hozzákapcsoltuk az e-mail/jelszó belépést ehhez az APEX-fiókhoz. A profilod és a korábbi pontjaid ugyanazon a fiókon maradnak.';
+  } catch (error) {
+    const messages = {
+      'auth/email-already-in-use': 'Ez az e-mail-cím már egy másik Firebase-fiókhoz tartozik. Nem vontuk össze automatikusan a fiókokat.',
+      'auth/credential-already-in-use': 'Ez a belépési adat már egy másik fiókhoz van kapcsolva.',
+      'auth/weak-password': 'A jelszó túl gyenge. Legalább 8 karakteres jelszót adj meg.',
+      'auth/requires-recent-login': 'Biztonsági okból jelentkezz ki, majd vissza, és próbáld újra.'
+    };
+    if (status) status.textContent = messages[error.code] || authMessage(error);
+  } finally { button.disabled = false; updateAccountProviderStatus(currentUser); }
+});
 
 function setAuthMode(mode) {
   const registering = mode === 'register';
@@ -2804,11 +2902,19 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
     const announce = () => { if (reg.waiting && navigator.serviceWorker.controller) { pendingWorker = reg.waiting; banner?.classList.remove('hidden'); } };
     announce();
+    // Ellenőrzés az alkalmazás megnyitásakor; az új verzió továbbra is csak a felhasználó jóváhagyásával aktiválódik.
+    reg.update().catch(() => {});
+    let updateCheckTimer = null;
+    const scheduleUpdateCheck = () => {
+      if (updateCheckTimer) clearInterval(updateCheckTimer);
+      if (document.visibilityState === 'visible') updateCheckTimer = setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);
+    };
+    scheduleUpdateCheck();
+    document.addEventListener('visibilitychange', scheduleUpdateCheck);
     reg.addEventListener('updatefound', () => {
       const worker = reg.installing; if (!worker) return;
       worker.addEventListener('statechange', () => { if (worker.state === 'installed') announce(); });
     });
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(()=>{}); });
   }).catch(err => console.info('PWA frissítéskezelő nem érhető el:', err));
   applyButton?.addEventListener('click', () => { if (pendingWorker) pendingWorker.postMessage({type:'SKIP_WAITING'}); else location.reload(); });
   let reloadingForUpdate = false;
