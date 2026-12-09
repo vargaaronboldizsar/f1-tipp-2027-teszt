@@ -745,7 +745,9 @@ async function loadRace() {
     $('heroStatus').textContent = 'Szezonközi szünet · A versenynaptár automatikusan frissül';
     if ($('heroTipButton')) { $('heroTipButton').disabled = true; $('heroTipButton').textContent = 'A tippelés jelenleg szünetel'; }
     setHeroBannerKey('winter');
-    setCountdownUnavailable();
+    // A szezonközi szünetben is mutassuk a visszaszámlálást a szezonnyitóig.
+    // A dátum ugyanaz, mint az átmeneti naptárban szereplő 2027-es Bahreini GP vasárnapi időpontja.
+    updateCountdown('2027-03-14T14:00:00Z');
     setRaceDetailsUnavailable('A következő verseny időjárása a versenyhétvége közeledtével válik elérhetővé.');
     return;
   }
@@ -918,16 +920,30 @@ async function loadWeather(race, apiRace) {
   else if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code))
     icon = '🌧️'; $('weatherIcon').textContent = icon; $('weatherSummary').textContent = 'A futam napjára szóló napi előrejelzés'; $('weatherSource').textContent = 'Forrás: Open-Meteo · az előrejelzés változhat';
 }
+let countdownInterval = null;
 function updateCountdown(dateString) {
-  const target = new Date(dateString).getTime(); function tick() {
-    let diff = target - Date.now(); if (diff <= 0) {
-      $('days').textContent = '00';
-      $('hours').textContent = '00';
-      $('minutes').textContent = '00';
-      $('seconds').textContent = '00';
-      return;
-    } $('days').textContent = Math.floor(diff / 86400000).toString().padStart(2, '0'); $('hours').textContent = Math.floor(diff % 86400000 / 3600000).toString().padStart(2, '0'); $('minutes').textContent = Math.floor(diff % 3600000 / 60000).toString().padStart(2, '0'); $('seconds').textContent = Math.floor(diff % 60000 / 1000).toString().padStart(2, '0');
-  } tick(); setInterval(tick, 1000);
+  const target = new Date(dateString).getTime();
+  if (!Number.isFinite(target)) { setCountdownUnavailable(); return; }
+  const tick = () => {
+    const diff = Math.max(0, target - Date.now());
+    const values = {
+      days: Math.floor(diff / 86400000),
+      hours: Math.floor(diff % 86400000 / 3600000),
+      minutes: Math.floor(diff % 3600000 / 60000),
+      seconds: Math.floor(diff % 60000 / 1000)
+    };
+    Object.entries(values).forEach(([id, value]) => {
+      const node = $(id);
+      if (node) node.textContent = String(value).padStart(2, '0');
+    });
+    if (diff === 0 && countdownInterval) {
+      clearInterval(countdownInterval);
+      countdownInterval = null;
+    }
+  };
+  if (countdownInterval) clearInterval(countdownInterval);
+  tick();
+  countdownInterval = setInterval(tick, 1000);
 }
 loadRace().catch(error => {
   console.error('A kezdőlapi versenyadatok nem tölthetők be:', error);

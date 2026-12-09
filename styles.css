@@ -1752,7 +1752,9 @@ button, .nav button, .account-nav-item { min-height:40px; }
   .countdown-label { font-size:11px; }
   .count { width:42px; padding:4px 2px; }
   .count strong { font-size:16px; }
-  .user-chip { margin-left:auto; padding-left:8px; gap:6px; }
+  .user-chip { order:3; margin-left:auto; padding-left:8px; gap:6px; }
+  .appearance-toggle { order:4; margin-left:0; min-width:40px; min-height:40px; justify-content:center; }
+  .top-icon { display:none; }
   .user-chip>div { max-width:100px; overflow:hidden; }
   .user-chip strong,.user-chip small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .content { padding:0 12px 24px; }
@@ -1770,6 +1772,7 @@ button, .nav button, .account-nav-item { min-height:40px; }
   .count { width:38px; }
   .topbar { gap:5px; }
   .user-chip>div { max-width:78px; }
+  .appearance-toggle { order:4; }
   .user-chip .avatar { width:29px; height:29px; }
   .content { padding-left:10px; padding-right:10px; }
   .hero { margin-left:-10px; margin-right:-10px; padding-left:13px; padding-right:13px; }
