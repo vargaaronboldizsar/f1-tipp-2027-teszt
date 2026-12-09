@@ -1333,3 +1333,155 @@ html[data-appearance="light"] .sidebar .nav button.active,html[data-appearance="
 @media(max-width:700px){.appearance-toggle{padding:7px 9px}.appearance-toggle-label{display:none}}
 
 .app-build-version{opacity:.55;font-size:10px;letter-spacing:.04em}
+
+/* APEX light dashboard refinement — 2026-12-09.
+   Scoped to the light appearance so the established dark theme stays untouched. */
+html[data-appearance="light"] .sidebar {
+  background: linear-gradient(180deg,#ffffff 0%,#f7f9fb 100%);
+  color: #17232e;
+  border-right: 1px solid #dce4eb;
+  box-shadow: 3px 0 18px rgba(27,45,61,.035);
+}
+html[data-appearance="light"] .brand { border-bottom-color:#e2e8ee; }
+html[data-appearance="light"] .brand-logo { color:#101923; }
+html[data-appearance="light"] .brand-mark { color:#1769d2; }
+html[data-appearance="light"] .brand-sub { color:#647381; }
+html[data-appearance="light"] .season { color:#17232e; }
+html[data-appearance="light"] .sidebar-bottom { color:#8794a0; }
+html[data-appearance="light"] .sidebar .nav button {
+  color:#344554;
+  border-color:transparent;
+  background:transparent;
+}
+html[data-appearance="light"] .sidebar .nav button span:first-child { color:#607181; }
+html[data-appearance="light"] .sidebar .nav button.active,
+html[data-appearance="light"] .sidebar .nav button:hover {
+  color:#fff;
+  background:linear-gradient(110deg,#1769d2,#3d8bea);
+  border-color:#1769d2;
+  box-shadow:0 5px 13px rgba(23,105,210,.16);
+}
+html[data-appearance="light"] .sidebar .nav button.active span:first-child,
+html[data-appearance="light"] .sidebar .nav button:hover span:first-child { color:#fff; }
+html[data-appearance="light"] .sidebar .nav .divider { background:#e2e8ee; }
+
+html[data-appearance="light"] .topbar {
+  background:rgba(255,255,255,.96);
+  border-bottom-color:#e0e6ec;
+  box-shadow:0 2px 12px rgba(26,43,58,.035);
+}
+html[data-appearance="light"] .top-icon { color:#8795a1; }
+html[data-appearance="light"] .user-chip { border-left-color:#dce4ea; }
+html[data-appearance="light"] .avatar { border-color:#c7d2dc; }
+html[data-appearance="light"] .count {
+  background:#f6f8fa;
+  border-color:#dce4eb;
+  box-shadow:0 2px 5px rgba(20,40,58,.035);
+}
+html[data-appearance="light"] .count strong { color:#17232e; }
+html[data-appearance="light"] .count small { color:#748391; }
+html[data-appearance="light"] .appearance-toggle {
+  background:#f7f9fb;
+  color:#253746;
+  border-color:#d6e0e8;
+}
+html[data-appearance="light"] .appearance-toggle:hover { background:#eef4fa; }
+
+/* Race hero: use the bundled banner rather than the unreliable remote F1 image. */
+html[data-appearance="light"] .hero {
+  min-height:338px;
+  height:auto;
+  color:#111d28;
+  background-image:
+    radial-gradient(ellipse at 82% 50%,rgba(31,111,188,.15),transparent 34%),
+    linear-gradient(112deg,#ffffff 0%,#ffffff 40%,#f0f5f9 72%,#e5edf4 100%);
+  background-size:cover;
+  background-position:center;
+  border-bottom:1px solid #dce4eb;
+}
+html[data-appearance="light"] .hero:after {
+  inset: auto -2% -54% auto;
+  width: 48%;
+  height: 145%;
+  border: 1px solid rgba(30,75,112,.09);
+  border-radius: 50%;
+  box-shadow:0 0 0 24px rgba(30,75,112,.025),0 0 0 52px rgba(30,75,112,.02),0 0 0 80px rgba(30,75,112,.015);
+  background:linear-gradient(135deg,transparent 35%,rgba(255,255,255,.3));
+}
+html[data-appearance="light"] .hero-content { max-width:650px; }
+html[data-appearance="light"] .f1-mark { color:#1769d2; }
+html[data-appearance="light"] .season-tag { color:#397bb8; }
+html[data-appearance="light"] .eyebrow { color:#536473; }
+html[data-appearance="light"] .hero h1 {
+  color:#101b25;
+  text-shadow:0 1px 0 rgba(255,255,255,.2);
+}
+html[data-appearance="light"] .hero-meta { color:#344655; font-weight:550; }
+html[data-appearance="light"] .hero-actions .primary {
+  background:#1769d2;
+  border-color:#1769d2;
+  color:#fff;
+  box-shadow:0 5px 13px rgba(23,105,210,.2);
+}
+html[data-appearance="light"] .hero-actions .primary:hover { background:#0f58b8; }
+html[data-appearance="light"] .hero-status { color:#586b79; }
+
+html[data-appearance="light"] .cards { margin-top:0; }
+html[data-appearance="light"] .panel {
+  background:#fff;
+  border-color:#dce4eb;
+  color:#243442;
+  box-shadow:0 5px 18px rgba(27,45,61,.045);
+}
+html[data-appearance="light"] .panel-head { color:#1b2a36; }
+html[data-appearance="light"] .track-caption { color:#1b2a36; }
+html[data-appearance="light"] .track-svg {
+  background-color:#fbfcfd;
+  background-image:linear-gradient(#dce4e9 1px,transparent 1px),linear-gradient(90deg,#dce4e9 1px,transparent 1px);
+  background-size:18px 18px;
+  border:1px solid #d3dde5;
+  border-radius:8px;
+}
+html[data-appearance="light"] .track-svg path { stroke:#253746; }
+html[data-appearance="light"] .stat-row { border-bottom-color:#e5ebf0; }
+html[data-appearance="light"] .stat-row span,
+html[data-appearance="light"] .weather-list span { color:#71818e; }
+html[data-appearance="light"] .stat-row strong,
+html[data-appearance="light"] .weather-temp { color:#1c2c39; }
+html[data-appearance="light"] .weather-summary { color:#758491; }
+html[data-appearance="light"] .bar i { background:#dce4ea; }
+html[data-appearance="light"] .bar i.on { background:#1769d2; }
+html[data-appearance="light"] .bar-row em { color:#748391; }
+html[data-appearance="light"] .tyre {
+  background:#f8fafb;
+  border-color:#e0e6eb;
+  color:#263744;
+}
+html[data-appearance="light"] .tyre-mark { box-shadow:inset 0 0 0 4px #f8fafb; }
+html[data-appearance="light"] .tyre small,
+html[data-appearance="light"] .tyre-note { color:#7a8995; }
+html[data-appearance="light"] .section-head h2 { color:#17232e; }
+html[data-appearance="light"] .section-head p { color:#71818e; }
+html[data-appearance="light"] .section-head h2:before { background:#1769d2; }
+html[data-appearance="light"] .category {
+  border-color:#dce4eb;
+  box-shadow:0 4px 12px rgba(25,43,58,.07);
+}
+html[data-appearance="light"] .category:before {
+  background:linear-gradient(0deg,rgba(3,8,14,.94) 0%,rgba(3,8,14,.48) 58%,rgba(3,8,14,.04) 100%);
+}
+html[data-appearance="light"] .category .cat-text,
+html[data-appearance="light"] .category .cat-icon { color:#fff; }
+
+@media (max-width:1100px) {
+  html[data-appearance="light"] .hero { background-position:58% center; }
+}
+@media (max-width:760px) {
+  html[data-appearance="light"] .hero {
+    min-height:310px;
+    padding:28px 22px;
+    background-image:radial-gradient(ellipse at 85% 50%,rgba(31,111,188,.13),transparent 42%),linear-gradient(112deg,#fff 0%,#f6f9fb 70%,#e9f0f5 100%);
+    background-position:center;
+  }
+  html[data-appearance="light"] .hero h1 { font-size:clamp(34px,8vw,48px); }
+}

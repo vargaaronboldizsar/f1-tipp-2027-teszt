@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'apex-shell-';
-const CACHE_VERSION = 'apex-shell-20261209-appearance01';
-const SHELL = ['./', './index.html', './app.js?v=20261209-appearance01', './styles.css?v=20261209-appearance01', './site.webmanifest'];
+const CACHE_VERSION = 'apex-shell-20261209-light02';
+const SHELL = ['./', './index.html', './app.js?v=20261209-appearance01', './styles.css?v=20261209-light02', './site.webmanifest'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_VERSION).then(cache => cache.addAll(SHELL)).catch(() => {}));
 });
