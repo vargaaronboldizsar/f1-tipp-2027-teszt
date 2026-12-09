@@ -580,6 +580,8 @@ function formatRaceDate(race) { const d = new Date(`${race.date}T${race.time || 
 // A Firestore továbbra is használható helyi kiegészítésekhez és API-hiba esetén tartaléknak.
 const BANNER_ASSET_ROOT = './assets/race-banners/';
 const FALLBACK_BANNERS = {
+  winter: 'winter.webp',
+  testing: 'testing-bahrain.webp',
   preseason: 'preseason.webp',
   offseason: 'offseason.webp',
   seasonEnd: 'season-end.webp'
@@ -611,29 +613,62 @@ function setRaceDetailsUnavailable(message) {
   if ($('weatherWind')) $('weatherWind').textContent = '—';
   if ($('interestingFact')) $('interestingFact').textContent = 'ⓘ A szezon eseményei automatikusan frissülnek a versenynaptár alapján.';
 }
-async function fetchJolpicaSeason(year) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12000);
-  try {
-    const response = await fetch(`${API_BASE}/${year}/races/?limit=1000&format=json`, { signal: controller.signal, cache: 'no-cache' });
-    if (!response.ok) throw new Error(`Jolpica ${year}: HTTP ${response.status}`);
-    const payload = await response.json();
-    const races = payload?.MRData?.RaceTable?.Races;
-    if (!Array.isArray(races) || !races.length) throw new Error(`A Jolpica ${year}-es naptára üres.`);
-    return races.map(race => ({ ...race, _seasonYear: year, _calendarSource: 'Jolpica API' }));
-  } finally { clearTimeout(timeout); }
-}
+// A kliens kizárólag a heti szinkronizáláskor Firestore-ba mentett naptárat olvassa.
+// A Jolpica API-t a GitHub Actions ütemezett workflow-ja hívja, nem a látogatók böngészője.
 async function getRaceCalendarForYear(year) {
-  try { return await fetchJolpicaSeason(year); }
-  catch (apiError) {
-    console.info(`A Jolpica ${year}-es naptára nem érhető el, Firestore fallback következik.`, apiError);
-    try {
-      const snap = await getDoc(doc(db, 'raceCalendars', String(year)));
-      const events = snap.exists() ? snap.data()?.events : null;
-      if (Array.isArray(events) && events.length) return events.map(race => ({ ...race, _seasonYear: year, _calendarSource: 'Firestore tartalék' }));
-    } catch (firestoreError) { console.warn(`Firestore ${year} naptár fallback hiba:`, firestoreError); }
-    return [];
+  try {
+    const snap = await getDoc(doc(db, 'raceCalendars', String(year)));
+    const events = snap.exists() ? snap.data()?.events : null;
+    if (Array.isArray(events) && events.length) {
+      return events.map(race => ({ ...race, _seasonYear: year, _calendarSource: 'Firestore · heti Jolpica-szinkron' }));
+    }
+  } catch (error) {
+    console.warn(`Firestore ${year} naptár nem érhető el:`, error);
   }
+  return [];
+}
+function startOfRaceWeek(dateValue) {
+  const date = new Date(`${dateValue}T12:00:00Z`);
+  const day = date.getUTCDay();
+  date.setUTCDate(date.getUTCDate() - ((day + 6) % 7));
+  date.setUTCHours(0, 0, 0, 0);
+  return date.getTime();
+}
+async function getSeasonalEvents(year) {
+  let events = [];
+  try {
+    const snap = await getDoc(doc(db, 'seasonalEvents', String(year)));
+    const stored = snap.exists() ? snap.data()?.events : null;
+    if (Array.isArray(stored)) events = stored;
+  } catch (error) {
+    console.info(`A(z) ${year}-es külön eseménynaptár nem érhető el:`, error);
+  }
+  // Alapértelmezett, ismert 2027-es bahreini teszthét. Firestore-ban később bővíthető.
+  if (year === 2027 && !events.some(event => event?.id === 'bahrain-preseason-test-2027')) {
+    events.push({ id: 'bahrain-preseason-test-2027', name: 'Bahreini előszezoni teszt', startDate: '2027-02-22', endDate: '2027-02-27', bannerKey: 'testing' });
+  }
+  return events;
+}
+async function chooseHomepageBanner(upcoming, chosenYear, currentYear, now) {
+  const seasonal = await getSeasonalEvents(chosenYear);
+  const active = seasonal
+    .filter(event => event?.startDate && event?.endDate && now >= Date.parse(`${event.startDate}T00:00:00Z`) && now < Date.parse(`${event.endDate}T23:59:59Z`) + 1000)
+    .sort((a, b) => Date.parse(b.startDate) - Date.parse(a.startDate))[0];
+  if (active?.bannerKey) return active.bannerKey;
+
+  const raceWeekStart = startOfRaceWeek(upcoming.date);
+  if (now >= raceWeekStart) return bannerKeyForCircuit(upcoming);
+
+  // Ha a két futam között több mint 20 nap van, általános téli/szezonközi kép jön.
+  // Rövidebb szünetnél megtartjuk az előző futam képét a következő versenyhét hétfőjéig.
+  const daysUntil = (raceStartTimestamp(upcoming) - now) / 86400000;
+  if (daysUntil > 20 || chosenYear > currentYear) return chosenYear > currentYear ? 'winter' : 'offseason';
+
+  const previousSeasonRaces = await getRaceCalendarForYear(chosenYear);
+  const previous = previousSeasonRaces
+    .filter(race => Number.isFinite(raceStartTimestamp(race)) && raceStartTimestamp(race) <= now)
+    .sort((a, b) => raceStartTimestamp(b) - raceStartTimestamp(a))[0];
+  return previous ? bannerKeyForCircuit(previous) : 'winter';
 }
 function raceStartTimestamp(race) {
   const date = race.date;
@@ -678,7 +713,7 @@ async function loadRace() {
     $('heroDate').textContent = 'A tesztek és az új szezon hírei hamarosan';
     $('heroStatus').textContent = 'Szezonközi szünet · A versenynaptár automatikusan frissül';
     if ($('heroTipButton')) { $('heroTipButton').disabled = true; $('heroTipButton').textContent = 'A tippelés jelenleg szünetel'; }
-    setHeroBannerKey('offseason');
+    setHeroBannerKey('winter');
     setCountdownUnavailable();
     setRaceDetailsUnavailable('A következő verseny időjárása a versenyhétvége közeledtével válik elérhetővé.');
     return;
@@ -700,16 +735,13 @@ async function loadRace() {
     if (snap.exists()) race = { ...race, ...snap.data() };
   } catch (e) { console.info('Race override nem érhető el; API-adatok használata.', e); }
 
-  const daysUntil = (raceStartTimestamp(upcoming) - now) / 86400000;
-  const isNewSeason = chosenYear > currentYear;
-  const isLongBreak = !isNewSeason && daysUntil > 35;
   const hero = document.querySelector('.hero');
   if (hero) hero.dataset.seasonYear = String(chosenYear);
   $('heroTitle').textContent = (race.heroTitle || race.name).toUpperCase();
   $('heroCircuit').textContent = race.circuit;
   $('heroDate').textContent = race.dateLabel || formatRaceDate(upcoming);
   $('heroStatus').textContent = `${chosenYear}-es szezon · ${upcoming.round ? 'Forduló ' + upcoming.round : 'Következő futam'} · ${source}`;
-  setHeroBannerKey(isNewSeason ? 'preseason' : isLongBreak ? 'offseason' : bannerKeyForCircuit(upcoming));
+  setHeroBannerKey(await chooseHomepageBanner(upcoming, chosenYear, currentYear, now));
   $('trackLength').textContent = race.length ? Number(race.length).toLocaleString('hu-HU', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' km' : '—';
   $('trackCorners').textContent = race.corners ?? '—';
   $('trackLaps').textContent = race.laps ?? '—';

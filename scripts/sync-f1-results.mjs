@@ -29,10 +29,10 @@ async function fetchJson(url) {
 }
 
 async function main() {
-  // Egyetlen naptárkérés futásonként; eredményvégpontot csak lejárt session után hívunk.
-  const calendar = await fetchJson(`${API_BASE}/${SEASON}/races/?limit=100`);
-  const races = calendar.MRData?.RaceTable?.Races || [];
-  if (!races.length) throw new Error('Az API üres versenynaptárt adott vissza; a mentett adatokat változatlanul hagyjuk.');
+  // A versenynaptárat a heti workflow szinkronizálja. Az óránkénti eredményfrissítés csak a Firestore cache-t olvassa.
+  const calendarSnap = await db.doc(`raceCalendars/${SEASON}`).get();
+  const races = calendarSnap.exists ? (calendarSnap.data()?.events || []) : [];
+  if (!races.length) throw new Error(`A Firestore raceCalendars/${SEASON} naptár hiányzik. Futtasd a „Sync F1 calendar” workflow-t.`);
 
   const events = [];
   for (const race of races) {
