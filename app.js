@@ -580,7 +580,7 @@ function formatRaceDate(race) { const d = new Date(`${race.date}T${race.time || 
 // A Firestore továbbra is használható helyi kiegészítésekhez és API-hiba esetén tartaléknak.
 const BANNER_ASSET_ROOT = './assets/race-banners/';
 const FALLBACK_BANNERS = {
-  winter: 'winter.webp',
+  winter: 'winter.png',
   testing: 'testing-bahrain.webp',
   preseason: 'preseason.webp',
   offseason: 'offseason.webp',
@@ -596,7 +596,7 @@ function setHeroBannerKey(key) {
   // automatikusan próbáljuk, ezért WebP, PNG, JPG és JPEG is használható.
   const configuredFile = FALLBACK_BANNERS[key] || `${key}.webp`;
   const baseName = configuredFile.replace(/\.(webp|png|jpe?g)$/i, '');
-  const extensions = ['webp', 'png', 'jpg', 'jpeg'];
+  const extensions = ['png', 'webp', 'jpg', 'jpeg'];
   let extensionIndex = 0;
 
   const tryNextFormat = () => {
@@ -607,7 +607,10 @@ function setHeroBannerKey(key) {
     const file = `${baseName}.${extensions[extensionIndex++]}`;
     const image = new Image();
     image.onload = () => {
-      hero.style.backgroundImage = `linear-gradient(90deg,rgba(5,12,20,.84),rgba(5,12,20,.12)),url("${BANNER_ASSET_ROOT}${file}")`;
+      hero.style.backgroundImage = `url("${BANNER_ASSET_ROOT}${file}?v=20261209-winter-clean01")`;
+      hero.style.backgroundSize = 'cover';
+      hero.style.backgroundPosition = '50% 50%';
+      hero.style.backgroundRepeat = 'no-repeat';
     };
     image.onerror = tryNextFormat;
     image.src = `${BANNER_ASSET_ROOT}${file}`;

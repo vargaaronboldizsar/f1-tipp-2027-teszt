@@ -1504,3 +1504,61 @@ html[data-appearance="light"] .hero {
     padding: 26px 16px;
   }
 }
+
+
+/* APEX winter hero parity: both appearances use the exact same background,
+   crop, overlay, typography contrast and geometry. Only surrounding UI colors
+   remain theme-dependent. */
+.hero,
+html[data-appearance="light"] .hero {
+  color: #fff;
+  background-color: #101b25;
+  background-image: none;
+  background-size: cover;
+  background-position: 50% 50%;
+  background-repeat: no-repeat;
+  box-sizing: border-box;
+}
+.hero:after,
+html[data-appearance="light"] .hero:after {
+  inset: 0;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: linear-gradient(90deg,
+    rgba(3, 8, 14, .78) 0%,
+    rgba(3, 8, 14, .52) 38%,
+    rgba(3, 8, 14, .14) 76%,
+    rgba(3, 8, 14, .08) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+.hero-content,
+html[data-appearance="light"] .hero-content {
+  position: relative;
+  z-index: 1;
+  color: #fff;
+}
+.hero h1,
+html[data-appearance="light"] .hero h1 {
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .45);
+}
+.hero-meta,
+html[data-appearance="light"] .hero-meta {
+  color: #f3f7fb;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, .65);
+}
+.hero-status,
+html[data-appearance="light"] .hero-status {
+  color: #e4edf5;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, .7);
+}
+@media (max-width: 700px) {
+  .hero,
+  html[data-appearance="light"] .hero {
+    background-position: 50% 50%;
+  }
+}
