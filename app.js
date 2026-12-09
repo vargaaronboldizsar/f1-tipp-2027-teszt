@@ -607,7 +607,7 @@ function setHeroBannerKey(key) {
     const file = `${baseName}.${extensions[extensionIndex++]}`;
     const image = new Image();
     image.onload = () => {
-      hero.style.backgroundImage = `linear-gradient(90deg,rgba(5,12,20,.84),rgba(5,12,20,.12)),url("${BANNER_ASSET_ROOT}${file}")`;
+      hero.style.backgroundImage = `url("${BANNER_ASSET_ROOT}${file}")`;
     };
     image.onerror = tryNextFormat;
     image.src = `${BANNER_ASSET_ROOT}${file}`;
@@ -751,11 +751,37 @@ async function loadRace() {
 
   const hero = document.querySelector('.hero');
   if (hero) hero.dataset.seasonYear = String(chosenYear);
+  const bannerKey = await chooseHomepageBanner(upcoming, chosenYear, currentYear, now);
+  const hero = document.querySelector('.hero');
+  hero?.classList.toggle('has-banner', !!bannerKey);
+  const seasonTag = document.querySelector('.season-tag');
+  if (seasonTag) seasonTag.textContent = String(chosenYear);
+  const heroEyebrow = document.querySelector('.hero .eyebrow');
   $('heroTitle').textContent = (race.heroTitle || race.name).toUpperCase();
   $('heroCircuit').textContent = race.circuit;
   $('heroDate').textContent = race.dateLabel || formatRaceDate(upcoming);
-  $('heroStatus').textContent = `${chosenYear}-es szezon · ${upcoming.round ? 'Forduló ' + upcoming.round : 'Következő futam'} · ${source}`;
-  setHeroBannerKey(await chooseHomepageBanner(upcoming, chosenYear, currentYear, now));
+  const seasonalDetails = $('heroSeasonalDetails');
+  if (bannerKey === 'winter' && chosenYear === 2027) {
+    $('heroTitle').textContent = 'TÉLI SZÜNET';
+    if (heroEyebrow) heroEyebrow.textContent = 'KÖVETKEZŐ ESEMÉNY';
+    $('heroCircuit').textContent = 'A 2027-es szezon kezdetéig';
+    $('heroDate').textContent = 'A visszaszámlálás a szezonnyitóig tart';
+    $('heroTestDate').textContent = 'Bahreini teszt: 2027. február 24–27.';
+    $('heroSeasonOpener').textContent = 'Szezonnyitó: Bahreini Nagydíj – 2027. március 12–14.';
+    seasonalDetails?.classList.remove('hidden');
+    const heroMeta = document.querySelectorAll('.hero-content > .hero-meta');
+    heroMeta[0]?.classList.add('hidden');
+    heroMeta[1]?.classList.add('hidden');
+    $('heroStatus').textContent = '2027-es szezon · Téli szünet';
+  } else {
+    if (heroEyebrow) heroEyebrow.textContent = 'KÖVETKEZŐ VERSENY';
+    seasonalDetails?.classList.add('hidden');
+    const heroMeta = document.querySelectorAll('.hero-content > .hero-meta');
+    heroMeta[0]?.classList.remove('hidden');
+    heroMeta[1]?.classList.remove('hidden');
+    $('heroStatus').textContent = `${chosenYear}-es szezon · ${upcoming.round ? 'Forduló ' + upcoming.round : 'Következő futam'} · ${source}`;
+  }
+  setHeroBannerKey(bannerKey);
   $('trackLength').textContent = race.length ? Number(race.length).toLocaleString('hu-HU', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' km' : '—';
   $('trackCorners').textContent = race.corners ?? '—';
   $('trackLaps').textContent = race.laps ?? '—';
