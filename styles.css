@@ -1486,101 +1486,88 @@ html[data-appearance="light"] .category .cat-icon { color:#fff; }
   html[data-appearance="light"] .hero h1 { font-size:clamp(34px,8vw,48px); }
 }
 
-
-/* APEX winter/race hero: the image is background-only; all copy stays live in HTML. */
-.hero.has-banner {
-  position:relative;
-  isolation:isolate;
-  background-color:#07111a;
-  background-repeat:no-repeat;
+/* APEX 2027 seasonal hero and consistent light appearance */
+.hero {
+  background: linear-gradient(90deg,rgba(2,7,12,.90) 0%,rgba(3,9,14,.62) 42%,rgba(5,10,14,.12) 100%),
+              linear-gradient(0deg,#050a0e 0%,transparent 42%),
+              radial-gradient(ellipse at 78% 24%,#263b4d 0%,#101b25 48%,#070d12 100%);
+  background-position:center;
   background-size:cover;
-  background-position:center 52%;
-  color:#fff;
 }
-.hero.has-banner::before {
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:0;
-  pointer-events:none;
-  background:linear-gradient(90deg,rgba(3,8,14,.91) 0%,rgba(3,8,14,.76) 31%,rgba(3,8,14,.25) 61%,rgba(3,8,14,.04) 100%),
-             linear-gradient(0deg,rgba(3,8,14,.24),transparent 45%);
+.hero-seasonal-details {
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  margin-top:9px;
+  color:#e7edf4;
+  font-size:13px;
+  line-height:1.45;
 }
-.hero.has-banner::after { z-index:0; }
-.hero.has-banner .hero-content { z-index:2; color:#fff; max-width:680px; }
-.hero.has-banner .f1-mark { color:#2380ef; }
-.hero.has-banner .season-tag { color:#d5e9ff; }
-.hero.has-banner .eyebrow,
-.hero.has-banner h1,
-.hero.has-banner .hero-meta,
-.hero.has-banner .hero-status { color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.4); }
-.hero-seasonal-details { display:grid; gap:3px; margin-top:5px; }
-.hero-seasonal-details .hero-meta { margin:5px 0; gap:10px; align-items:flex-start; }
-.hero-seasonal-details .hero-meta span:last-child { font-weight:650; }
-.hero.has-banner .hero-actions .primary {
-  background:#1769d2;
-  border-color:#1769d2;
-  color:#fff;
-  box-shadow:0 5px 16px rgba(0,0,0,.28);
-}
-.hero.has-banner .hero-actions .primary:hover { background:#0f58b8; }
-
-/* Light appearance consistency: neutral surfaces, readable controls and data labels.
-   Dark appearance is intentionally untouched. */
+.hero-seasonal-details[hidden] { display:none !important; }
+.hero-seasonal-details strong { color:#fff; }
 html[data-appearance="light"] {
   color-scheme:light;
+  --bg:#f1f4f7;
+  --panel:#ffffff;
+  --line:#dce4eb;
+  --muted:#657684;
+  --white:#18232d;
 }
-html[data-appearance="light"] .content,
-html[data-appearance="light"] .content * { scrollbar-color:#c4d0da #edf1f4; }
-html[data-appearance="light"] .content .panel,
-html[data-appearance="light"] .content .card,
-html[data-appearance="light"] .content .modal,
-html[data-appearance="light"] .content .dropdown-menu,
-html[data-appearance="light"] .content .popover,
-html[data-appearance="light"] .content .settings-card {
-  color:#243442;
+html[data-appearance="light"] body,
+html[data-appearance="light"] .main,
+html[data-appearance="light"] .content { background:#f1f4f7; color:#18232d; }
+html[data-appearance="light"] .topbar { background:rgba(255,255,255,.94); border-color:#dce4eb; color:#18232d; }
+html[data-appearance="light"] .season { color:#17232e; }
+html[data-appearance="light"] .brand-sub { color:#647381; }
+html[data-appearance="light"] .count { background:#fff; border-color:#dce4eb; color:#18232d; }
+html[data-appearance="light"] .count strong { color:#18232d; }
+html[data-appearance="light"] .count small,
+html[data-appearance="light"] .countdown-label,
+html[data-appearance="light"] .user-chip small { color:#657684; }
+html[data-appearance="light"] .appearance-toggle { background:#f5f7f9; color:#253442; border-color:#d6dfe6; }
+html[data-appearance="light"] .panel,
+html[data-appearance="light"] .card,
+html[data-appearance="light"] .table-panel,
+html[data-appearance="light"] .calendar-panel,
+html[data-appearance="light"] .ranking-panel,
+html[data-appearance="light"] .tip-panel,
+html[data-appearance="light"] .account-setting-group,
+html[data-appearance="light"] .profile-stat,
+html[data-appearance="light"] .profile-subpanel {
+  background:#fff !important;
+  color:#253440 !important;
+  border-color:#dce4eb !important;
+  box-shadow:0 5px 18px rgba(27,45,61,.045);
 }
-html[data-appearance="light"] .content input:not([type="checkbox"]):not([type="radio"]),
-html[data-appearance="light"] .content select,
-html[data-appearance="light"] .content textarea {
-  color:#1d2b36;
-  background:#fff;
-  border-color:#cbd6df;
+html[data-appearance="light"] .panel-head,
+html[data-appearance="light"] .panel h2,
+html[data-appearance="light"] .panel h3,
+html[data-appearance="light"] .content h1,
+html[data-appearance="light"] .content h2,
+html[data-appearance="light"] .content h3 { color:#17232e; }
+html[data-appearance="light"] .panel p,
+html[data-appearance="light"] .panel small,
+html[data-appearance="light"] .panel label,
+html[data-appearance="light"] .muted,
+html[data-appearance="light"] .subtle { color:#5d6e7c; }
+html[data-appearance="light"] input:not([type="checkbox"]):not([type="radio"]),
+html[data-appearance="light"] select,
+html[data-appearance="light"] textarea {
+  background:#fff !important; color:#1d2b36 !important; border-color:#cbd6df !important;
 }
-html[data-appearance="light"] .content input:disabled,
-html[data-appearance="light"] .content select:disabled,
-html[data-appearance="light"] .content textarea:disabled {
-  color:#7a8792;
-  background:#f0f3f5;
+html[data-appearance="light"] input::placeholder,
+html[data-appearance="light"] textarea::placeholder { color:#8795a1; }
+html[data-appearance="light"] .secondary,
+html[data-appearance="light"] .tab-button,
+html[data-appearance="light"] .filter-button {
+  background:#fff; color:#263744; border-color:#cbd6df;
 }
-html[data-appearance="light"] .content button:not(.primary):not(.category):not(.nav button) {
-  color:#344655;
-}
-html[data-appearance="light"] .content .muted,
-html[data-appearance="light"] .content .subtle,
-html[data-appearance="light"] .content small { color:#687987; }
-html[data-appearance="light"] .content a { color:#1769d2; }
-html[data-appearance="light"] .content hr,
-html[data-appearance="light"] .content .divider { border-color:#e1e7ec; background-color:#e1e7ec; }
-html[data-appearance="light"] .content .table-scroll,
-html[data-appearance="light"] .content table { background:#fff; }
-html[data-appearance="light"] .content td,
-html[data-appearance="light"] .content th { border-color:#e1e7ec; }
-html[data-appearance="light"] .content th { background:#edf1f4; color:#536473; }
-html[data-appearance="light"] .content .badge,
-html[data-appearance="light"] .content .chip { border-color:#d6e0e8; }
-html[data-appearance="light"] .content .modal-backdrop { background:rgba(15,28,40,.48); }
-html[data-appearance="light"] .content .modal,
-html[data-appearance="light"] .content .dialog {
-  background:#fff;
-  color:#243442;
-  border-color:#dce4eb;
-  box-shadow:0 18px 55px rgba(20,40,58,.18);
-}
-@media(max-width:760px) {
-  .hero.has-banner { background-position:58% center; min-height:350px; }
-  .hero.has-banner::before {
-    background:linear-gradient(90deg,rgba(3,8,14,.88),rgba(3,8,14,.62) 70%,rgba(3,8,14,.28));
-  }
-  .hero-seasonal-details .hero-meta { font-size:12px; }
-}
+html[data-appearance="light"] table { color:#253440; }
+html[data-appearance="light"] th { background:#edf1f4; color:#536473; }
+html[data-appearance="light"] td { border-color:#e1e7ec; }
+html[data-appearance="light"] .hero { color:#fff; }
+html[data-appearance="light"] .hero h1,
+html[data-appearance="light"] .hero .hero-meta,
+html[data-appearance="light"] .hero .eyebrow,
+html[data-appearance="light"] .hero .hero-seasonal-details,
+html[data-appearance="light"] .hero .hero-status { color:#fff; }

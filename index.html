@@ -6,10 +6,10 @@
   <meta content="width=device-width,initial-scale=1" name="viewport"/>
   <meta content="#050a0e" name="theme-color"/>
   <title>
-   APEX &mdash; F1 Tipp 2026
+   APEX &mdash; F1 Tipp 2027
   </title>
-  <link href="./styles.css?v=20261209-light02" rel="stylesheet"/>
-  <meta content="APEX F1 Tipp 2026 &ndash; versenyadatok, id&odblac;j&aacute;r&aacute;s &eacute;s profil." name="description"/>
+  <link href="./styles.css?v=20261209-seasonfix01" rel="stylesheet"/>
+  <meta content="APEX F1 Tipp 2027 &ndash; versenyadatok, id&odblac;j&aacute;r&aacute;s &eacute;s profil." name="description"/>
    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png"/>
   <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png"/>
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png"/>
@@ -25,12 +25,12 @@
       </span>
       APEX
      </div>
-     <div class="brand-sub">
-      F1 TIPP 2026
+     <div class="brand-sub" id="brandSeasonLabel">
+      F1 TIPP 2027
      </div>
     </div>
-    <div class="season">
-     2026 SZEZON
+    <div class="season" id="seasonLabel">
+     2027 SZEZON
      <span>
       ⌄
      </span>
@@ -165,34 +165,29 @@
         <span class="f1-mark">
          F1
         </span>
-        <span class="season-tag">
-         2026
+        <span class="season-tag" id="heroSeasonTag">
+         2027
         </span>
        </div>
-       <div class="eyebrow">
-        K&Ouml;VETKEZ&Odblac; VERSENY
+       <div class="eyebrow" id="heroEyebrow">
+        K&Ouml;VETKEZ&Odblac; ESEM&Eacute;NY
        </div>
        <h1 id="heroTitle">
-        K&Ouml;VETKEZ&Odblac;
-        <br/>
-        NAGYD&Iacute;J
+        T&Eacute;LI SZ&Uuml;NET
        </h1>
-       <div class="hero-meta">
+       <div class="hero-meta" id="heroCircuitRow">
         &target;
         <span id="heroCircuit">
-         Aut&oacute;dromo Hermanos Rodr&iacute;guez
+         A 2027-es szezon kezdet&eacute;ig
         </span>
        </div>
-       <div class="hero-meta">
+       <div class="hero-meta" id="heroDateRow">
         ▦
         <span id="heroDate">
-         2027. okt&oacute;ber 29&ndash;31.
+         Bahreini teszt: 2027. febru&aacute;r 24&ndash;27.
         </span>
        </div>
-       <div class="hero-seasonal-details hidden" id="heroSeasonalDetails" aria-live="polite">
-        <div class="hero-meta"><span aria-hidden="true">▦</span><span id="heroTestDate"></span></div>
-        <div class="hero-meta"><span aria-hidden="true">🏁</span><span id="heroSeasonOpener"></span></div>
-       </div>
+       <div class="hero-seasonal-details" id="heroSeasonalDetails"><span>🏁 <strong>Szezonnyitó:</strong> Bahreini Nagydíj – 2027. március 12–14.</span></div>
        <div class="hero-actions">
         <button class="primary" id="heroTipButton">
          ⚑ Tippjeim megad&aacute;sa　 &rarr;
@@ -847,7 +842,7 @@
   </div>
   <div class="toast hidden" id="toast" role="status"></div>
   <div id="appUpdateBanner" class="app-update-banner hidden" role="status"><span>Új APEX-verzió érhető el.</span><button id="applyAppUpdate" type="button">Frissítés most</button></div>
-  <script src="./app.js?v=20261209-appearance01" type="module">
+  <script src="./app.js?v=20261209-seasonfix01" type="module">
   </script>
  </body>
 </html>

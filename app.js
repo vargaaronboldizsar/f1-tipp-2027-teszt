@@ -607,7 +607,7 @@ function setHeroBannerKey(key) {
     const file = `${baseName}.${extensions[extensionIndex++]}`;
     const image = new Image();
     image.onload = () => {
-      hero.style.backgroundImage = `url("${BANNER_ASSET_ROOT}${file}")`;
+      hero.style.backgroundImage = `linear-gradient(90deg,rgba(5,12,20,.84),rgba(5,12,20,.12)),url("${BANNER_ASSET_ROOT}${file}")`;
     };
     image.onerror = tryNextFormat;
     image.src = `${BANNER_ASSET_ROOT}${file}`;
@@ -701,6 +701,16 @@ function bannerKeyForCircuit(race) {
   };
   return aliases[id] || id.replace(/[^a-z0-9-]+/g, '-');
 }
+function updateSeasonLabels(year) {
+  const label = `${year} SZEZON`;
+  if ($('seasonLabel')) $('seasonLabel').firstChild.textContent = label + ' ';
+  if ($('brandSeasonLabel')) $('brandSeasonLabel').textContent = `F1 TIPP ${year}`;
+  if ($('heroSeasonTag')) $('heroSeasonTag').textContent = String(year);
+  document.title = `APEX — F1 Tipp ${year}`;
+  const description = document.querySelector('meta[name="description"]');
+  if (description) description.content = `APEX F1 Tipp ${year} – versenyadatok, időjárás és profil.`;
+}
+
 async function loadRace() {
   const currentYear = new Date().getFullYear();
   const now = Date.now();
@@ -711,7 +721,7 @@ async function loadRace() {
   for (let year = currentYear; year <= currentYear + 2 && !upcoming; year++) {
     const seasonRaces = await getRaceCalendarForYear(year);
     const candidate = seasonRaces
-      .filter(race => Number.isFinite(raceStartTimestamp(race)) && raceStartTimestamp(race) > now)
+      .filter(race => Number.isFinite(raceStartTimestamp(race)) && new Date(raceStartTimestamp(race)).getUTCFullYear() === year && raceStartTimestamp(race) > now)
       .sort((a, b) => raceStartTimestamp(a) - raceStartTimestamp(b))[0];
     if (candidate) {
       upcoming = candidate;
@@ -722,6 +732,7 @@ async function loadRace() {
 
   if (!upcoming) {
     const lastSeason = currentYear;
+    updateSeasonLabels(lastSeason + 1);
     $('heroTitle').textContent = `${lastSeason}-OS SZEZON LEZÁRULT`;
     $('heroCircuit').textContent = 'Hamarosan érkezik a következő szezon';
     $('heroDate').textContent = 'A tesztek és az új szezon hírei hamarosan';
@@ -733,6 +744,7 @@ async function loadRace() {
     return;
   }
 
+  updateSeasonLabels(chosenYear);
   if ($('heroTipButton')) { $('heroTipButton').disabled = false; $('heroTipButton').textContent = '⚑ Tippjeim megadása　 →'; }
   const circuitId = upcoming.Circuit?.circuitId || 'unknown';
   let race = {
@@ -751,37 +763,28 @@ async function loadRace() {
 
   const hero = document.querySelector('.hero');
   if (hero) hero.dataset.seasonYear = String(chosenYear);
-  const bannerKey = await chooseHomepageBanner(upcoming, chosenYear, currentYear, now);
-  const hero = document.querySelector('.hero');
-  hero?.classList.toggle('has-banner', !!bannerKey);
-  const seasonTag = document.querySelector('.season-tag');
-  if (seasonTag) seasonTag.textContent = String(chosenYear);
-  const heroEyebrow = document.querySelector('.hero .eyebrow');
-  $('heroTitle').textContent = (race.heroTitle || race.name).toUpperCase();
-  $('heroCircuit').textContent = race.circuit;
-  $('heroDate').textContent = race.dateLabel || formatRaceDate(upcoming);
+  const daysUntilNextRace = (raceStartTimestamp(upcoming) - now) / 86400000;
+  const isWinterBreak = chosenYear > currentYear && daysUntilNextRace > 20;
   const seasonalDetails = $('heroSeasonalDetails');
-  if (bannerKey === 'winter' && chosenYear === 2027) {
+  if (isWinterBreak) {
+    $('heroEyebrow').textContent = 'KÖVETKEZŐ ESEMÉNY';
     $('heroTitle').textContent = 'TÉLI SZÜNET';
-    if (heroEyebrow) heroEyebrow.textContent = 'KÖVETKEZŐ ESEMÉNY';
-    $('heroCircuit').textContent = 'A 2027-es szezon kezdetéig';
-    $('heroDate').textContent = 'A visszaszámlálás a szezonnyitóig tart';
-    $('heroTestDate').textContent = 'Bahreini teszt: 2027. február 24–27.';
-    $('heroSeasonOpener').textContent = 'Szezonnyitó: Bahreini Nagydíj – 2027. március 12–14.';
-    seasonalDetails?.classList.remove('hidden');
-    const heroMeta = document.querySelectorAll('.hero-content > .hero-meta');
-    heroMeta[0]?.classList.add('hidden');
-    heroMeta[1]?.classList.add('hidden');
-    $('heroStatus').textContent = '2027-es szezon · Téli szünet';
+    $('heroCircuit').textContent = `A ${chosenYear}-es szezon kezdetéig`;
+    $('heroDate').textContent = 'Bahreini teszt: 2027. február 24–27.';
+    if (seasonalDetails) {
+      seasonalDetails.hidden = false;
+      seasonalDetails.innerHTML = '<span>🏁 <strong>Szezonnyitó:</strong> Bahreini Nagydíj – 2027. március 12–14.</span>';
+    }
+    $('heroStatus').textContent = `${chosenYear}-es szezon · Előszezoni várakozás · ${source}`;
   } else {
-    if (heroEyebrow) heroEyebrow.textContent = 'KÖVETKEZŐ VERSENY';
-    seasonalDetails?.classList.add('hidden');
-    const heroMeta = document.querySelectorAll('.hero-content > .hero-meta');
-    heroMeta[0]?.classList.remove('hidden');
-    heroMeta[1]?.classList.remove('hidden');
+    $('heroEyebrow').textContent = 'KÖVETKEZŐ VERSENY';
+    $('heroTitle').textContent = (race.heroTitle || race.name).toUpperCase();
+    $('heroCircuit').textContent = race.circuit;
+    $('heroDate').textContent = race.dateLabel || formatRaceDate(upcoming);
+    if (seasonalDetails) { seasonalDetails.hidden = true; seasonalDetails.textContent = ''; }
     $('heroStatus').textContent = `${chosenYear}-es szezon · ${upcoming.round ? 'Forduló ' + upcoming.round : 'Következő futam'} · ${source}`;
   }
-  setHeroBannerKey(bannerKey);
+  setHeroBannerKey(await chooseHomepageBanner(upcoming, chosenYear, currentYear, now));
   $('trackLength').textContent = race.length ? Number(race.length).toLocaleString('hu-HU', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' km' : '—';
   $('trackCorners').textContent = race.corners ?? '—';
   $('trackLaps').textContent = race.laps ?? '—';
@@ -920,7 +923,17 @@ function updateCountdown(dateString) {
     } $('days').textContent = Math.floor(diff / 86400000).toString().padStart(2, '0'); $('hours').textContent = Math.floor(diff % 86400000 / 3600000).toString().padStart(2, '0'); $('minutes').textContent = Math.floor(diff % 3600000 / 60000).toString().padStart(2, '0'); $('seconds').textContent = Math.floor(diff % 60000 / 1000).toString().padStart(2, '0');
   } tick(); setInterval(tick, 1000);
 }
-loadRace();
+loadRace().catch(error => {
+  console.error('A kezdőlapi versenyadatok nem tölthetők be:', error);
+  updateSeasonLabels(2027);
+  if ($('heroEyebrow')) $('heroEyebrow').textContent = 'KÖVETKEZŐ ESEMÉNY';
+  if ($('heroTitle')) $('heroTitle').textContent = 'TÉLI SZÜNET';
+  if ($('heroCircuit')) $('heroCircuit').textContent = 'A 2027-es szezon kezdetéig';
+  if ($('heroDate')) $('heroDate').textContent = 'Bahreini teszt: 2027. február 24–27.';
+  if ($('heroSeasonalDetails')) { $('heroSeasonalDetails').hidden = false; $('heroSeasonalDetails').innerHTML = '<span>🏁 <strong>Szezonnyitó:</strong> Bahreini Nagydíj – 2027. március 12–14.</span>'; }
+  setHeroBannerKey('winter');
+  updateCountdown('2027-03-14T14:00:00Z');
+});
 // -----------------------------------------------------------------------------
 // 4. Navigáció és jelenleg még külön fejlesztési lépést igénylő nézetek
 // -----------------------------------------------------------------------------
