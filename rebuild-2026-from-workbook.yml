@@ -1,0 +1,42 @@
+name: APEX 2026 database rebuild
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry-run = csak mentés és ellenőrzés; apply = hamis tippek törlése és 2026 import'
+        required: true
+        type: choice
+        options: [dry-run, apply]
+        default: dry-run
+      confirmation:
+        description: 'Apply esetén írd be pontosan: REBUILD-2026'
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Validate workbook-derived source (no Firebase access)
+        env: { MIGRATION_MODE: validate }
+        run: node scripts/rebuild-2026-from-workbook.mjs
+      - name: Install Firebase Admin SDK
+        run: npm install --no-save firebase-admin
+      - name: Run migration
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          MIGRATION_MODE: ${{ inputs.mode }}
+          MIGRATION_CONFIRM: ${{ inputs.confirmation }}
+        run: node scripts/rebuild-2026-from-workbook.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apex-2026-migration-${{ inputs.mode }}
+          path: apex-2026-migration-artifacts/
+          if-no-files-found: warn
+          retention-days: 30
