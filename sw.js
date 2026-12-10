@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'apex-shell-';
-const CACHE_VERSION = 'apex-shell-20261210-tooltip-below-v7';
-const SHELL = ['./', './index.html', './app.js?v=20261209-google-popup-fix01', './styles.css?v=20261210-tooltip-below-v7', './site.webmanifest'];
+const CACHE_VERSION = 'apex-shell-20261210-tooltip-stack-v8';
+const SHELL = ['./', './index.html', './app.js?v=20261209-google-popup-fix01', './styles.css?v=20261210-tooltip-stack-v8', './site.webmanifest'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_VERSION).then(cache => cache.addAll(SHELL)).catch(() => {}));
 });
