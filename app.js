@@ -809,7 +809,7 @@ async function loadRace() {
     if (caption) caption.textContent = race.circuit || 'Pályarajz nem érhető el';
   });
   setTraitRows(race);
-  $('interestingFact').textContent = 'ⓘ ' + (race.fact || 'A pálya forrásolt összefoglalója a Pirelli leírása alapján jelenik meg.');
+  updateHomepageCircuitBlock(race, upcoming);
   renderTyreShowcase(race, circuitId);
   loadWeather(race, upcoming).catch(e => { console.warn('Weather error', e); $('weatherSummary').textContent = 'Az előrejelzés jelenleg nem érhető el.'; $('weatherSource').textContent = 'Forrás: Open-Meteo · később próbáld újra.'; });
   updateCountdown(race.date);
@@ -817,6 +817,40 @@ async function loadRace() {
     const small = button.querySelector('small');
     if (small && button.dataset.category === 'winner') small.textContent = 'Ki nyeri a ' + race.name + '-t?';
   });
+}
+
+function updateHomepageCircuitBlock(race, calendarRace) {
+  const set = (id, value) => { const el = $(id); if (el) el.textContent = value; };
+  const number = value => Number.isFinite(Number(value)) && value !== null && value !== ''
+    ? Number(value).toLocaleString('hu-HU', { maximumFractionDigits: 3 }) : 'Nincs adat';
+  set('homeCircuitStatsTitle', `Pályastatisztikák · ${calendarRace?._seasonYear || new Date().getFullYear()}`);
+  set('homeCircuitLength', race.length ? `${number(race.length)} km` : 'Nincs adat');
+  set('homeCircuitCorners', race.corners ?? 'Nincs adat');
+  set('homeCircuitLaps', race.laps ?? 'Nincs adat');
+  set('homeCircuitDrs', race.drsZones ?? race.drs_zones ?? 'Nincs adat');
+  const tyreCodes = ['hard', 'medium', 'soft'].map(key => {
+    const match = String(race.tyres?.[key] || '').toUpperCase().match(/C\s*([1-6])/);
+    return match ? `C${match[1]}` : '';
+  }).filter(Boolean);
+  set('statsTyres', tyreCodes.length ? tyreCodes.join(' / ') : 'Nincs adat');
+
+  // Csak sprintes hétvégén mutatunk sprintkategóriákat.
+  const hasSprint = Boolean(calendarRace?.Sprint?.date || calendarRace?.SprintQualifying?.date || calendarRace?.Sprint);
+  document.querySelectorAll('.sprint-category').forEach(card => { card.hidden = !hasSprint; });
+
+  // A rekordokat kizárólag akkor jelenítjük meg, ha a Firestore pályaprofilban
+  // már szerepel ellenőrzött adat. A hiányzó értéket nem pótoljuk becsléssel.
+  const records = race.records || race.trackRecords || {};
+  const recordFields = [
+    ['recordLap', 'recordLapDetail', records.lap || records.lapRecord, records.lapHolder || records.lapRecordHolder],
+    ['recordWinner', 'recordWinnerDetail', records.mostWins || records.winsRecord, records.mostWinsHolder || records.winsRecordHolder],
+    ['recordPole', 'recordPoleDetail', records.mostPoles || records.polesRecord, records.mostPolesHolder || records.polesRecordHolder]
+  ];
+  recordFields.forEach(([valueId, detailId, value, holder]) => {
+    set(valueId, value || 'Nincs adat');
+    set(detailId, holder || (value ? 'Pályaprofilban tárolt rekordadat' : 'Ellenőrzött rekordadat még nincs betöltve.'));
+  });
+  set('interestingFact', race.fact ? `ⓘ ${race.fact}` : 'ⓘ Az aktuális pályához még nincs forrással alátámasztott érdekesség feltöltve.');
 }
 
 function renderTyreShowcase(race, circuitId) {

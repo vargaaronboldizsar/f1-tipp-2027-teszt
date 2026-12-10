@@ -1835,3 +1835,12 @@ button, .nav button, .account-nav-item { min-height:40px; }
     max-width: 100%;
   }
 }
+
+/* A főoldali, véglegesített tippkategóriák képei és reszponzív adatlapja. */
+.category[hidden]{display:none!important}
+.category[data-category="winner"] .cat-img{background-image:linear-gradient(0deg,#03070cf5 0%,#03070c40 65%,#07121b10),url('./assets/category-winner.jpg');background-size:cover;background-position:center}
+.category[data-category="pole"] .cat-img,.category[data-category="sprint-pole"] .cat-img{background-image:linear-gradient(0deg,#03070cf5 0%,#03070c40 65%,#07121b10),url('./assets/category-pole.jpg');background-size:cover;background-position:center}
+.category[data-category="pole-time"] .cat-img,.category[data-category="sprint-pole-time"] .cat-img{background-image:linear-gradient(0deg,#03070cf5 0%,#03070c40 65%,#07121b10),url('./assets/category-fastest.jpg');background-size:cover;background-position:center}
+.category[data-category="sprint-winner"] .cat-img{background-image:linear-gradient(0deg,#03070cf5 0%,#03070c40 65%,#07121b10),url('./assets/category-winner.jpg');background-size:cover;background-position:center}
+.mini-stats{grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}
+@media(max-width:600px){.mini-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.mini-stat{border-right:0;border-bottom:1px solid var(--line)}.category{min-height:132px}}

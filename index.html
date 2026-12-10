@@ -429,195 +429,36 @@
        Tippjeim megad&aacute;sa　 &rarr;
       </button>
      </div>
-     <section class="categories">
-      <button class="category" data-category="winner">
-       <span class="cat-img">
-       </span>
-       <span class="cat-icon">
-        🏆
-       </span>
-       <span class="cat-text">
-        <strong>
-         Futamgy&odblac;ztes
-        </strong>
-        <small>
-         Ki nyeri a k&ouml;vetkez&odblac; nagyd&iacute;jat?
-        </small>
-       </span>
-      </button>
-      <button class="category" data-category="pole">
-       <span class="cat-img">
-       </span>
-       <span class="cat-icon">
-        🏁
-       </span>
-       <span class="cat-text">
-        <strong>
-         Pole poz&iacute;ci&oacute;
-        </strong>
-        <small>
-         Ki szerzi meg a pole-t?
-        </small>
-       </span>
-      </button>
-      <button class="category" data-category="podium">
-       <span class="cat-img">
-       </span>
-       <span class="cat-icon">
-        🥇
-       </span>
-       <span class="cat-text">
-        <strong>
-         Dobog&oacute;sok
-        </strong>
-        <small>
-         Ki lesz a top 3-ban?
-        </small>
-       </span>
-      </button>
-      <button class="category" data-category="fastest">
-       <span class="cat-img">
-       </span>
-       <span class="cat-icon">
-        ⚡
-       </span>
-       <span class="cat-text">
-        <strong>
-         Leggyorsabb k&ouml;r
-        </strong>
-        <small>
-         Ki futja a leggyorsabb k&ouml;rt?
-        </small>
-       </span>
-      </button>
-      <button class="category" data-category="safety">
-       <span class="cat-img">
-       </span>
-       <span class="cat-icon">
-        🚨
-       </span>
-       <span class="cat-text">
-        <strong>
-         Safety Car
-        </strong>
-        <small>
-         Lesz Safety Car a futamon?
-        </small>
-       </span>
-      </button>
-      <button class="category" data-category="special">
-       <span class="cat-img">
-       </span>
-       <span class="cat-icon">
-        🎯
-       </span>
-       <span class="cat-text">
-        <strong>
-         K&uuml;l&ouml;nleges tippek
-        </strong>
-        <small>
-         Tov&aacute;bbi izgalmas tippek&hellip;
-        </small>
-       </span>
-      </button>
+     <section class="categories" aria-label="Tippelhető kategóriák">
+      <button class="category" data-category="winner"><span class="cat-img"></span><span class="cat-icon">🏆</span><span class="cat-text"><strong>Nagydíj győztese</strong><small>Ki nyeri a vasárnapi futamot?</small></span></button>
+      <button class="category" data-category="pole"><span class="cat-img"></span><span class="cat-icon">🏁</span><span class="cat-text"><strong>Nagydíj pole pozíció</strong><small>Ki szerzi meg a nagydíj pole-t?</small></span></button>
+      <button class="category" data-category="pole-time"><span class="cat-img"></span><span class="cat-icon">⏱️</span><span class="cat-text"><strong>Nagydíj pole idő</strong><small>Mi lesz a pole-köridő?</small></span></button>
+      <button class="category sprint-category" data-category="sprint-winner" hidden><span class="cat-img"></span><span class="cat-icon">🏆</span><span class="cat-text"><strong>Sprint győztese</strong><small>Ki nyeri a sprintet?</small></span></button>
+      <button class="category sprint-category" data-category="sprint-pole" hidden><span class="cat-img"></span><span class="cat-icon">🏁</span><span class="cat-text"><strong>Sprint pole pozíció</strong><small>Ki szerzi meg a sprint pole-t?</small></span></button>
+      <button class="category sprint-category" data-category="sprint-pole-time" hidden><span class="cat-img"></span><span class="cat-icon">⏱️</span><span class="cat-text"><strong>Sprint pole idő</strong><small>Mi lesz a sprint pole-köridő?</small></span></button>
      </section>
      <section class="lower-grid">
       <div class="panel">
-       <div class="panel-head">
-        P&aacute;lya statisztik&aacute;k (2026)
-       </div>
+       <div class="panel-head" id="homeCircuitStatsTitle">Pályastatisztikák</div>
        <div class="mini-stats">
-        <div class="mini-stat">
-         <small>
-          EL&Odblac;Z&Eacute;SEK SZ&Aacute;MA
-         </small>
-         <strong>
-          API
-         </strong>
-         <p>
-          2026-os versenyadatok
-         </p>
-        </div>
-        <div class="mini-stat">
-         <small>
-          SAFETY CAR ES&Eacute;LY
-         </small>
-         <strong>
-          Friss&uuml;l
-         </strong>
-         <p>
-          p&aacute;lyaf&uuml;gg&odblac; profil
-         </p>
-        </div>
-        <div class="mini-stat">
-         <small>
-          GUMIK
-         </small>
-         <strong id="statsTyres">
-          C1&ndash;C5
-         </strong>
-         <p>
-          hivatalos kioszt&aacute;s szerint
-         </p>
-        </div>
+        <div class="mini-stat"><small>PÁLYAHOSSZ</small><strong id="homeCircuitLength">—</strong><p>egy kör hossza</p></div>
+        <div class="mini-stat"><small>KANYAROK SZÁMA</small><strong id="homeCircuitCorners">—</strong><p>az aktuális pályán</p></div>
+        <div class="mini-stat"><small>KÖRÖK SZÁMA</small><strong id="homeCircuitLaps">—</strong><p>nagydíj versenytávja</p></div>
+        <div class="mini-stat"><small>DRS-ZÓNÁK</small><strong id="homeCircuitDrs">Nincs adat</strong><p>hivatalos pályaadat</p></div>
+        <div class="mini-stat"><small>GUMIVÁLASZTÁS</small><strong id="statsTyres">Nincs adat</strong><p>hivatalos hétvégi kiosztás</p></div>
        </div>
       </div>
       <div class="panel">
-       <div class="panel-head">
-        P&aacute;lyarekordok
-       </div>
+       <div class="panel-head">Pályarekordok</div>
        <div class="record-grid">
-        <div class="record">
-         <span class="record-icon">
-          ⏱️
-         </span>
-         <small>
-          K&ouml;rrekord
-         </small>
-         <strong id="recordLap">
-          API
-         </strong>
-         <p>
-          p&aacute;lyarekord &ndash; k&eacute;s&odblac;bbi bek&ouml;t&eacute;s
-         </p>
-        </div>
-        <div class="record">
-         <span class="record-icon">
-          🏆
-         </span>
-         <small>
-          Legt&ouml;bb gy&odblac;zelem
-         </small>
-         <strong id="recordWinner">
-          API
-         </strong>
-         <p>
-          legt&ouml;bb gy&odblac;zelem &ndash; k&eacute;s&odblac;bbi bek&ouml;t&eacute;s
-         </p>
-        </div>
-        <div class="record">
-         <span class="record-icon">
-          ⚡
-         </span>
-         <small>
-          Leggyorsabb verseny
-         </small>
-         <strong id="recordRace">
-          API
-         </strong>
-         <p>
-          versenyrekord &ndash; k&eacute;s&odblac;bbi bek&ouml;t&eacute;s
-         </p>
-        </div>
+        <div class="record"><span class="record-icon">⏱️</span><small>Körrekord</small><strong id="recordLap">Nincs adat</strong><p id="recordLapDetail">Ellenőrzött rekordadat még nincs betöltve.</p></div>
+        <div class="record"><span class="record-icon">🏆</span><small>Legtöbb győzelem</small><strong id="recordWinner">Nincs adat</strong><p id="recordWinnerDetail">Ellenőrzött történelmi adat még nincs betöltve.</p></div>
+        <div class="record"><span class="record-icon">🏁</span><small>Legtöbb pole pozíció</small><strong id="recordPole">Nincs adat</strong><p id="recordPoleDetail">Ellenőrzött történelmi adat még nincs betöltve.</p></div>
        </div>
       </div>
       <div class="panel">
-       <div class="panel-head">
-        &Eacute;rdekess&eacute;g
-       </div>
-       <div class="interesting" id="interestingFact">
-        ⓘ A Mexik&oacute;i Nagyd&iacute;j 2 285 m&eacute;terrel a tengerszint felett fekszik. A ritk&aacute;bb leveg&odblac; komoly kih&iacute;v&aacute;s a motoroknak &eacute;s az aerodinamik&aacute;nak.
-       </div>
+       <div class="panel-head">Érdekesség</div>
+       <div class="interesting" id="interestingFact">ⓘ Az aktuális pályához kapcsolódó, ellenőrzött érdekesség itt jelenik meg.</div>
       </div>
      </section>
 
