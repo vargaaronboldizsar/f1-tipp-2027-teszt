@@ -10,6 +10,8 @@ const MODE = String(process.env.MIGRATION_MODE || 'dry-run').toLowerCase();
 const CONFIRM = process.env.MIGRATION_CONFIRM || '';
 const SEASON = 2026;
 const PROJECT_ID = 'f1-tipp-2027-teszt';
+const COMMON_GROUP_ID = 'apex-2026-barati-tippverseny';
+const COMMON_GROUP_NAME = 'APEX 2026 – Baráti Tippverseny';
 const data = JSON.parse(fs.readFileSync(DATA_PATH, 'utf8'));
 let db, auth, FieldValue;
 
@@ -49,7 +51,7 @@ function normalizeTime(value) {
 }
 function serial(value) { if(value==null)return value; if(typeof value.toDate==='function')return value.toDate().toISOString(); if(Array.isArray(value))return value.map(serial); if(typeof value==='object')return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,serial(v)])); return value; }
 async function readCollection(ref) { const snap=await ref.get(); return snap.docs.map(d=>({id:d.id,data:serial(d.data())})); }
-async function commitWrites(items) { for(let i=0;i<items.length;i+=400){const batch=db.batch(); for(const item of items.slice(i,i+400)){ if(item.delete) batch.delete(item.ref); else batch.set(item.ref,item.data,{merge:false}); } await batch.commit();} }
+async function commitWrites(items) { for(let i=0;i<items.length;i+=400){const batch=db.batch(); for(const item of items.slice(i,i+400)){ if(item.delete) batch.delete(item.ref); else batch.set(item.ref,item.data,{merge:item.merge === true}); } await batch.commit();} }
 function pickScheduleEvent(events, source) {
   const label=norm(source.label).replace(/\s+\d{1,2}\s+\d{1,2}$/,'').trim(); const hints=aliases[label];
   if(!hints) throw new Error(`Nincs eseménynév-illesztési szabály: ${source.label}`);
@@ -57,6 +59,14 @@ function pickScheduleEvent(events, source) {
   const hits=candidates.filter(e=>{const fields=[e.raceName,e.name,e.circuitName,e.country].map(norm); return hints.some(h=>{const nh=norm(h);return fields.some(f=>f.includes(nh)) || (nh==='bahrain malaysia' && fields.join(' ').includes('malaysia'));});});
   if(hits.length!==1) throw new Error(`${source.label}: ${hits.length?'több lehetséges':'nem található'} naptáresemény (${hits.map(x=>x.key).join(', ')})`);
   return hits[0];
+}
+function is2026Tip(doc, eventKeys) {
+  const d = doc.data() || {};
+  if (Number(d.season ?? d.year) === SEASON) return true;
+  if (eventKeys.has(String(d.raceId ?? ''))) return true;
+  if (eventKeys.has(String(doc.id))) return true;
+  const suffix = String(doc.id).split('_').slice(1).join('_');
+  return eventKeys.has(suffix);
 }
 function validateSource(){
   if(data.season!==SEASON || data.players.length!==3 || data.seasonQuestions.length!==7) throw new Error('A 2026-os forrás szerkezete nem megfelelő.');
@@ -83,22 +93,24 @@ async function main(){
   }
   if(new Set(resolvedPlayers.map(p=>p.uid)).size!==3)throw new Error('A játékosazonosítók nem egyediek.');
   const resolvedEvents=data.events.map(source=>({source,target:pickScheduleEvent(schedule,source)}));
+  const eventKeys=new Set(resolvedEvents.map(x=>String(x.target.key)));
   const usersSnap=await db.collection('users').get(); const groupSnap=await db.collection('groups').get();
   const backup={createdAt:new Date().toISOString(),projectId:PROJECT_ID,season:SEASON,users:[],groups:[],leaderboard:await readCollection(db.collection('leaderboard')),eventScores:await readCollection(db.collection('eventScores')),bonusScores:await readCollection(db.collection('bonusScores')),pendingImports:await readCollection(db.collection('pending2026Imports'))};
   const deletes=[];
   for(const userDoc of usersSnap.docs){const tips=await userDoc.ref.collection('tips').get();const scores=await userDoc.ref.collection('scores').get();const seasonPred=await userDoc.ref.collection('seasonPredictions').get();backup.users.push({uid:userDoc.id,profile:serial(userDoc.data()),tips:tips.docs.map(d=>({id:d.id,data:serial(d.data())})),scores:scores.docs.map(d=>({id:d.id,data:serial(d.data())})),seasonPredictions:seasonPred.docs.map(d=>({id:d.id,data:serial(d.data())}))});
-    deletes.push(...tips.docs.map(d=>({ref:d.ref,delete:true}))); deletes.push(...scores.docs.filter(d=>Number(d.data()?.year??d.data()?.season??2026)===2026).map(d=>({ref:d.ref,delete:true}))); deletes.push(...seasonPred.docs.filter(d=>String(d.id)==='2026'||Number(d.data()?.season)===2026).map(d=>({ref:d.ref,delete:true})));}
+    deletes.push(...tips.docs.filter(d=>is2026Tip(d,eventKeys)).map(d=>({ref:d.ref,delete:true}))); deletes.push(...scores.docs.filter(d=>Number(d.data()?.year??d.data()?.season)===2026 || String(d.id)==='season-bonus-2026').map(d=>({ref:d.ref,delete:true}))); deletes.push(...seasonPred.docs.filter(d=>String(d.id)==='2026'||Number(d.data()?.season)===2026).map(d=>({ref:d.ref,delete:true})));}
   const groupMemberships=[];
-  for(const groupDoc of groupSnap.docs){const tips=await groupDoc.ref.collection('tips').get();const members=await groupDoc.ref.collection('members').get();backup.groups.push({groupId:groupDoc.id,tips:tips.docs.map(d=>({id:d.id,data:serial(d.data())})),members:members.docs.map(d=>({id:d.id,data:serial(d.data())}))});deletes.push(...tips.docs.map(d=>({ref:d.ref,delete:true})));groupMemberships.push({groupId:groupDoc.id,memberUids:new Set(members.docs.map(d=>d.id))});}
-  const oldEvent=await db.collection('eventScores').get(); deletes.push(...oldEvent.docs.filter(d=>Number(d.data()?.year??d.data()?.season??2026)===2026).map(d=>({ref:d.ref,delete:true})));
-  const oldBonus=await db.collection('bonusScores').get(); deletes.push(...oldBonus.docs.filter(d=>Number(d.data()?.season??2026)===2026).map(d=>({ref:d.ref,delete:true})));
-  const oldRoster=await db.collection('leaderboard').get(); deletes.push(...oldRoster.docs.filter(d=>Number(d.data()?.season??2026)===2026).map(d=>({ref:d.ref,delete:true})));
+  for(const groupDoc of groupSnap.docs){const tips=await groupDoc.ref.collection('tips').get();const members=await groupDoc.ref.collection('members').get();backup.groups.push({groupId:groupDoc.id,tips:tips.docs.map(d=>({id:d.id,data:serial(d.data())})),members:members.docs.map(d=>({id:d.id,data:serial(d.data())}))});deletes.push(...tips.docs.filter(d=>is2026Tip(d,eventKeys)).map(d=>({ref:d.ref,delete:true})));groupMemberships.push({groupId:groupDoc.id,memberUids:new Set(members.docs.map(d=>d.id))});}
+  const playerUids=new Set(resolvedPlayers.map(p=>p.uid));
+  const oldEvent=await db.collection('eventScores').get(); deletes.push(...oldEvent.docs.filter(d=>Number(d.data()?.year??d.data()?.season)===2026 || eventKeys.has(String(d.data()?.raceId ?? '')) || [...playerUids].some(uid=>d.id.startsWith(`${uid}_`))).map(d=>({ref:d.ref,delete:true})));
+  const oldBonus=await db.collection('bonusScores').get(); deletes.push(...oldBonus.docs.filter(d=>Number(d.data()?.season)===2026 || [...playerUids].some(uid=>d.id===`${uid}_2026`)).map(d=>({ref:d.ref,delete:true})));
+  const oldRoster=await db.collection('leaderboard').get(); deletes.push(...oldRoster.docs.filter(d=>Number(d.data()?.season)===2026 || playerUids.has(d.id)).map(d=>({ref:d.ref,delete:true})));
   for(const p of resolvedPlayers){const old=await db.doc(`pending2026Imports/${emailKey(p.email)}`).get();if(old.exists)deletes.push({ref:old.ref,delete:true});}
   const prepared=[];
   for(const {source,target} of resolvedEvents){for(const player of resolvedPlayers){const entry=source.players[player.key];if(!entry)continue;const tip={raceId:String(target.key),raceName:source.label,eventType:source.eventType,poleTime:normalizeTime(entry.tip.poleTime),poleDriver:driverId(entry.tip.poleDriver),winnerDriver:driverId(entry.tip.winnerDriver),importedFrom:data.sourceWorkbook,season:SEASON,updatedAt:FieldValue.serverTimestamp()};if(!tip.poleTime&&!tip.poleDriver&&!tip.winnerDriver)continue;let score=null;if(source.hasCompleteActual){const raw=entry.workbookPoints||{};const timePoints=Number(raw.timePoints||0),polePoints=Number(raw.polePoints||0),rawWinner=Number(raw.winnerPoints||0);const bonus=rawWinner>=3&&timePoints===1&&polePoints===1?1:0;const winnerPoints=rawWinner-bonus;const total=timePoints+polePoints+winnerPoints+bonus;score={uid:player.uid,username:player.displayName,season:SEASON,year:SEASON,raceId:String(target.key),raceName:source.label,eventType:source.eventType,polePoints,timePoints,winnerPoints,bonus,total,points:total,source:'workbook-2026'};}prepared.push({player,target,source,tip,score});}}
   const seasonPrepared=resolvedPlayers.map(player=>{const answers={};let points=0;for(const q of data.seasonQuestions){const a=q.players[player.key];const earned=Number(a.workbookPoints||0);answers[q.key]={question:q.label,prediction:a.prediction??'',actual:q.actual??'',points:earned};points+=earned;}return {player,answers,points};});
   const importCounts={tips:prepared.length,scoredEvents:prepared.filter(x=>x.score).length,missingActualEvents:resolvedEvents.filter(x=>!x.source.hasCompleteActual).map(x=>x.source.label),seasonBonusRecords:seasonPrepared.length,pendingPlayers:resolvedPlayers.filter(p=>p.isPending).map(p=>p.name),registeredPlayers:resolvedPlayers.filter(p=>!p.isPending).map(p=>p.name)};
-  const report={mode:MODE,projectId:PROJECT_ID,validation,players:resolvedPlayers.map(p=>({name:p.name,email:p.email,uid:p.uid,pendingRegistration:p.isPending})),currentCounts:{users:backup.users.length,personalTips:backup.users.reduce((n,u)=>n+u.tips.length,0),groupTips:backup.groups.reduce((n,g)=>n+g.tips.length,0),eventScores:deletes.filter(x=>x.ref.parent.id==='eventScores').length,bonusScores:deletes.filter(x=>x.ref.parent.id==='bonusScores').length,leaderboard2026:deletes.filter(x=>x.ref.parent.id==='leaderboard').length},importCounts,workbookSummaryIsProvisional:true,workbookSummary:data.workbookSummary,mappedEvents:resolvedEvents.map(x=>({excel:x.source.label,raceId:x.target.key,officialName:x.target.raceName,eventType:x.source.eventType,actualAvailable:x.source.hasCompleteActual}))};
+  const report={mode:MODE,projectId:PROJECT_ID,validation,players:resolvedPlayers.map(p=>({name:p.name,email:p.email,uid:p.uid,pendingRegistration:p.isPending})),currentCounts:{users:backup.users.length,personalTips:backup.users.reduce((n,u)=>n+u.tips.length,0),groupTips:backup.groups.reduce((n,g)=>n+g.tips.length,0),eventScores:deletes.filter(x=>x.ref.parent.id==='eventScores').length,bonusScores:deletes.filter(x=>x.ref.parent.id==='bonusScores').length,leaderboard2026:deletes.filter(x=>x.ref.parent.id==='leaderboard').length},importCounts,commonGroup:{id:COMMON_GROUP_ID,name:COMMON_GROUP_NAME,members:resolvedPlayers.map(p=>({name:p.name,uid:p.uid,pendingRegistration:p.isPending}))},workbookSummaryIsProvisional:true,workbookSummary:data.workbookSummary,mappedEvents:resolvedEvents.map(x=>({excel:x.source.label,raceId:x.target.key,officialName:x.target.raceName,eventType:x.source.eventType,actualAvailable:x.source.hasCompleteActual}))};
   fs.writeFileSync(path.join(OUT_DIR,'firestore-backup-before-rebuild.json'),JSON.stringify(backup,null,2));fs.writeFileSync(path.join(OUT_DIR,'migration-report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
   if(MODE==='dry-run'){console.log('DRY-RUN: nem történt Firestore-módosítás.');return;}
   // Wipe only the falsified tip copies and 2026 scoring surfaces; retain profiles, Auth users, groups and memberships.
@@ -108,6 +120,13 @@ async function main(){
     for(const group of groupMemberships.filter(g=>g.memberUids.has(player.uid))){writes.push({ref:db.doc(`groups/${group.groupId}/tips/${player.uid}_${target.key}`),data:{...tip,uid:player.uid,username:player.displayName,groupId:group.groupId}});}}
   for(const {player,answers,points} of seasonPrepared){const score={uid:player.uid,username:player.displayName,season:SEASON,year:SEASON,points,total:points,bonus:points,eventType:'bonus',raceId:'season-bonus',raceName:'Év eleji tippverseny',answers,source:'workbook-2026'};writes.push({ref:db.doc(`users/${player.uid}/scores/season-bonus-2026`),data:score});writes.push({ref:db.doc(`users/${player.uid}/seasonPredictions/2026`),data:{uid:player.uid,season:SEASON,answers,points,source:'workbook-2026'}});writes.push({ref:db.doc(`bonusScores/${player.uid}_2026`),data:{uid:player.uid,username:player.displayName,season:SEASON,points,type:'season-predictions',source:'workbook-2026'}});}
   for(const p of resolvedPlayers){writes.push({ref:db.doc(`leaderboard/${p.uid}`),data:{username:p.displayName,displayName:p.displayName,team:p.team,season:SEASON,pendingRegistration:p.isPending,importSource:'workbook-2026',updatedAt:FieldValue.serverTimestamp()}});if(p.isPending){writes.push({ref:db.doc(`users/${p.uid}`),data:{username:p.displayName,displayName:p.displayName,team:p.team,legacyImport:true,season:SEASON}});writes.push({ref:db.doc(`pending2026Imports/${emailKey(p.email)}`),data:{email:p.email.toLowerCase(),playerName:p.name,playerKey:p.key,placeholderUid:p.uid,season:SEASON,status:'pending',createdAt:FieldValue.serverTimestamp()}});}else{writes.push({ref:db.doc(`users/${p.uid}`),data:{email:p.email,username:p.displayName,updatedAt:FieldValue.serverTimestamp()}});}}
+  // Egyetlen közös, 2026-os baráti csoport mindhárom játékossal; a pending UID-ket a claim function később átvezeti.
+  const existingCommonGroup = await db.doc(`groups/${COMMON_GROUP_ID}`).get();
+  const inviteCode = existingCommonGroup.exists ? existingCommonGroup.data().inviteCode : crypto.randomBytes(4).toString('hex').toUpperCase();
+  const adminPlayer = resolvedPlayers.find(p=>p.key==='aron') || resolvedPlayers[0];
+  writes.push({ref:db.doc(`groups/${COMMON_GROUP_ID}`),data:{name:COMMON_GROUP_NAME,season:SEASON,status:'active',createdBy:adminPlayer.uid,createdByName:adminPlayer.displayName,inviteCode,createdAt:existingCommonGroup.exists?(existingCommonGroup.data().createdAt || FieldValue.serverTimestamp()):FieldValue.serverTimestamp()},merge:true});
+  for(const p of resolvedPlayers){writes.push({ref:db.doc(`groups/${COMMON_GROUP_ID}/members/${p.uid}`),data:{uid:p.uid,username:p.displayName,email:p.email,role:p.key==='aron'?'admin':'member',joinedAt:FieldValue.serverTimestamp()}});}
+  for(const {player,target,tip} of prepared){writes.push({ref:db.doc(`groups/${COMMON_GROUP_ID}/tips/${player.uid}_${target.key}`),data:{...tip,uid:player.uid,username:player.displayName,groupId:COMMON_GROUP_ID}});}
   await commitWrites(writes);
   console.log(`IMPORT KÉSZ: ${writes.length} dokumentumírás. A függőben lévő regisztrációk később biztonságosan összekapcsolhatók.`);
 }

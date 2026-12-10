@@ -9,7 +9,7 @@ async function commitInChunks(writes) {
   for (let i=0; i<writes.length; i+=400) {
     const batch = db.batch();
     for (const w of writes.slice(i,i+400)) {
-      if (w.delete) batch.delete(w.ref); else batch.set(w.ref,w.data,{merge:false});
+      if (w.delete) batch.delete(w.ref); else batch.set(w.ref,w.data,{merge:w.merge === true});
     }
     await batch.commit();
   }
@@ -51,7 +51,8 @@ exports.claim2026Import = onCall({ region: 'us-central1', maxInstances: 10 }, as
   const profile = profileSnap.exists ? profileSnap.data() : {};
   const displayName = profile.username || profile.displayName || pending.playerName;
   const writes = [];
-  writes.push({ref:realUserRef,data:{email,username:displayName,displayName,updatedAt:FieldValue.serverTimestamp()}});
+  // A meglévő profil mezőit (team, avatar, beállítások stb.) megőrizzük.
+  writes.push({ref:realUserRef,data:{email,username:profile.username || displayName,displayName:profile.displayName || displayName,updatedAt:FieldValue.serverTimestamp()},merge:true});
   for (const d of tipsSnap.docs) writes.push({ref:realUserRef.collection('tips').doc(d.id),data:{...d.data(),uid:auth.uid,updatedAt:FieldValue.serverTimestamp()}});
   for (const d of scoresSnap.docs) {
     const score={...d.data(),uid:auth.uid,username:displayName};
@@ -63,12 +64,24 @@ exports.claim2026Import = onCall({ region: 'us-central1', maxInstances: 10 }, as
   const placeholderRoster = await db.doc(`leaderboard/${placeholderUid}`).get();
   const roster = placeholderRoster.exists ? placeholderRoster.data() : {};
   writes.push({ref:db.doc(`leaderboard/${auth.uid}`),data:{...roster,username:displayName,displayName,season:2026,pendingRegistration:false,updatedAt:FieldValue.serverTimestamp()}});
-  // Recreate group copies only in groups where the newly registered account is already a member.
+  // A közös 2026-os baráti csoportban a placeholder tagságot átvisszük a valódi UID-ra.
+  // Ez idempotens: ha a valódi tagság már létezik, nem írjuk felül a szerepkörét.
   const groups = await db.collection('groups').get();
   for (const group of groups.docs) {
-    const member = await group.ref.collection('members').doc(auth.uid).get();
-    if (!member.exists) continue;
-    for (const d of tipsSnap.docs) writes.push({ref:group.ref.collection('tips').doc(`${auth.uid}_${d.id}`),data:{...d.data(),uid:auth.uid,username:displayName,groupId:group.id}});
+    const oldMemberRef = group.ref.collection('members').doc(placeholderUid);
+    const newMemberRef = group.ref.collection('members').doc(auth.uid);
+    const [oldMemberSnap,newMemberSnap] = await Promise.all([oldMemberRef.get(),newMemberRef.get()]);
+    if (!oldMemberSnap.exists && !newMemberSnap.exists) continue;
+    const oldMember = oldMemberSnap.exists ? oldMemberSnap.data() : {};
+    if (!newMemberSnap.exists) writes.push({ref:newMemberRef,data:{...oldMember,uid:auth.uid,username:displayName,email,joinedAt:oldMember.joinedAt || FieldValue.serverTimestamp()}});
+    if (oldMemberSnap.exists) writes.push({ref:oldMemberRef,delete:true});
+    const oldGroupTips = await group.ref.collection('tips').where('uid','==',placeholderUid).get();
+    for (const d of oldGroupTips.docs) {
+      const nextId = `${auth.uid}_${d.data().raceId || d.id.split('_').slice(1).join('_')}`;
+      writes.push({ref:group.ref.collection('tips').doc(nextId),data:{...d.data(),uid:auth.uid,username:displayName,groupId:group.id}});
+      writes.push({ref:d.ref,delete:true});
+    }
+    if (group.data().createdBy === placeholderUid) writes.push({ref:group.ref,data:{createdBy:auth.uid,createdByName:displayName},merge:true});
   }
   await commitInChunks(writes);
   // Mark the claim complete before cleaning placeholders; retries after this point are safe and idempotent.

@@ -6,11 +6,12 @@ Ez a csomag a legfrissebb `f1-tipp-2027-teszt-main (5)(2).zip` projektstruktúr�
 
 - A jelenlegi hamis személyes és csoportos tippeket mentés után eltávolítja.
 - A 2026-os pontozási rekordokat cseréli; más szezonhoz tartozó pontrekordokat megtart.
-- A felhasználói Auth-fiókokat, profilokat, csoportokat és tagságokat nem törli.
+- A felhasználói Auth-fiókokat, profilokat és meglévő csoportokat nem törli; a 2026-os hamis tippeket a meglévő csoportokból is eltávolítja.
+- Létrehoz egy közös `APEX 2026 – Baráti Tippverseny` csoportot Geri, Nándi és Áron számára. Áron lesz az admin, Geri és Nándi tagok. A csoport meghívókódot is kap.
 - A munkafüzetből betölti a három játékos 2026-os tippjeit és az Excelben már pontozott futamok pontjait.
 - Katar és Abu-Dzabi tippjeit betölti, de eredmény és pont nélkül hagyja, mert a forrásmunkafüzetben ezek hivatalos eredménye hiányzik.
 - Geri és Nándi, ha még nem rendelkeznek Firebase Auth-fiókkal, `pending-geri` / `pending-nandi` ideiglenes játékosazonosítót kapnak. A pontjaik láthatók a szezonranglistán, de nincsenek hamis Auth-fiókokhoz kötve.
-- Amikor később ellenőrzött e-mail-címmel belépnek, a Cloud Function az e-mail alapján a saját UID-jukhoz másolja a tippeket és pontokat, frissíti a ranglistát, majd eltávolítja az ideiglenes rekordokat.
+- Amikor később ellenőrzött e-mail-címmel belépnek, a Cloud Function az e-mail alapján a saját UID-jukhoz másolja a tippeket és pontokat, átvezeti a közös csoporttagságukat és csoportos tippjeiket, szükség esetén átadja a csoport adminisztrátori szerepét, frissíti a ranglistát, majd eltávolítja az ideiglenes rekordokat. A meglévő profilmezőket (csapat, avatar, beállítások) megőrzi.
 
 ## Excel-összesítő
 
@@ -31,6 +32,13 @@ A GitHub repó **Settings → Secrets and variables → Actions** részében leg
 3. Töltsd le az Actions artifactot, és ellenőrizd a `migration-report.json` és `firestore-backup-before-rebuild.json` fájlokat. A jelentésben ellenőrizd az esemény-illesztéseket és a `pendingRegistration` jelölést.
 4. Ha a dry-run jelentés helyes, indítsd újra a workflow-t `apply` módban, a confirmation mezőbe pontosan ezt írd: `REBUILD-2026`. Ez a lépés töröl és újraépít, ezért csak az ellenőrzött mentés birtokában futtasd.
 5. A GitHub Pages-en az új `app.js` már a belépés után automatikusan meghívja a claim funkciót. Geri és Nándi e-mail-címének Firebase-ben ellenőrzöttnek kell lennie.
+
+## Csoport és törlési hatókör
+
+- A közös csoport azonosítója: `apex-2026-barati-tippverseny`; a név: `APEX 2026 – Baráti Tippverseny`.
+- A migráció csak a 2026-os eseményazonosítókkal egyező vagy kifejezetten `season/year=2026` jelölésű tippeket törli. A más szezonhoz tartozó tippeket megtartja.
+- A 2026-os pontrekordokat és a három érintett játékos ranglistarekordjait cseréli. A többi felhasználó profilját és Auth-fiókját nem törli.
+- A dry-run jelentésben a `commonGroup` mező mutatja a létrehozandó csoportot és a három tagot.
 
 ## Biztonsági részletek
 
