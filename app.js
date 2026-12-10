@@ -16,6 +16,7 @@ import {
   where,
   onSnapshot
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-functions.js';
 import { buildLeaderboard, getPlayerSeasonStats } from './scoring.js';
 
 const firebaseConfig = {
@@ -28,6 +29,9 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app), provider = new GoogleAuthProvider();
+const functions = getFunctions(app, 'us-central1');
+const claim2026Import = httpsCallable(functions, 'claim2026Import');
+const claim2026Attempts = new Set();
 let currentUser = null;
 let pendingGoogleCredential = null;
 // A ranglista/statisztika állapotváltozói a navigációs események előtt inicializálódjanak.
@@ -114,6 +118,24 @@ const systemAppearanceQuery = window.matchMedia?.('(prefers-color-scheme: dark)'
 systemAppearanceQuery?.addEventListener?.('change', () => { if (appearanceMode === 'system') renderAppearance(); });
 
 function toast(message) { const t = $('toast'); t.textContent = message; t.classList.remove('hidden'); clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 4200); }
+
+async function tryClaim2026Import(user) {
+  if (!user?.email || !user.emailVerified) return;
+  const attemptKey = `${user.uid}:${user.email.toLowerCase()}`;
+  if (claim2026Attempts.has(attemptKey)) return;
+  claim2026Attempts.add(attemptKey);
+  try {
+    const result = await claim2026Import({});
+    if (result?.data?.claimed) {
+      toast('A 2026-os korábbi tippjeid és pontjaid hozzákapcsolódtak a fiókodhoz.');
+      await loadScoreboard();
+    }
+  } catch (error) {
+    // A hiányzó vagy még nem telepített claim funkció nem akadályozhatja a belépést.
+    console.info('2026-os import-hozzárendelés most nem futott le:', error?.message || error);
+    claim2026Attempts.delete(attemptKey);
+  }
+}
 // -----------------------------------------------------------------------------
 // 2. Profilbeállítások mentése, Google-bejelentkezés és munkamenet kezelése
 // -----------------------------------------------------------------------------
@@ -280,6 +302,7 @@ onAuthStateChanged(auth, async (user) => {
       applyTeamTheme();
       updateProfileIdentity({username:'',team:'ferrari',favoriteDriver:'leclerc',helmetId:selectedHelmetId});
     }
+    await tryClaim2026Import(user);
   } catch (e) {
     console.warn('Profilbetöltési hiba', e);
     toast('A bejelentkezés sikerült, de a profiladatok most nem tölthetők be.');
@@ -2633,11 +2656,7 @@ async function loadScoreboard() {
     // Tesztprojekt: ne olvassuk le a teljes /users gyűjteményt,
     // mert az privát profiladatokat tartalmaz. A tesztfelhasználók UID-jeit
     // explicit listából használjuk, és csak a scores alkollekciót kérjük le.
-    const fallbackUsers = [
-      { uid: 'A0c1CfsPutPLAoNSaiTStBFTFvs1', username: 'Geri', team: 'mercedes' },
-      { uid: '3ZzPzpz5cOdpc61eAvTVax2zvQz2', username: 'Nándi', team: 'williams' },
-      { uid: 'LadIkNLT9mdEo9d09mg2LWLcemf1', username: 'Áron', team: 'redbull' }
-    ];
+    const fallbackUsers = []; // A 2026-as játékoslistát a Firestore leaderboard kollekciója adja; nincs beégetett UID.
     // A nyilvános ranglista-gyűjteményből dinamikusan felvesszük az új játékosokat.
     // A teljes /users gyűjteményt szándékosan nem olvassuk, mert privát profiladatokat tartalmaz.
     // A nyilvános roster bővíti az ismert listát; nem írhatja felül a fallback játékosokat.
@@ -3108,37 +3127,3 @@ document.querySelectorAll('[data-account-jump]').forEach(button => {
     document.querySelectorAll('.account-nav-item').forEach(item => item.classList.toggle('active', item === button));
   });
 });
-
-
-/* Accessible/touch-friendly statistics info popovers */
-if (!document.documentElement.dataset.statsInfoBound) {
-  document.documentElement.dataset.statsInfoBound = '1';
-  document.addEventListener('click', event => {
-    const trigger = event.target.closest('.stats-info');
-    document.querySelectorAll('.stats-info.is-open').forEach(button => {
-      if (button !== trigger) {
-        button.classList.remove('is-open');
-        button.setAttribute('aria-expanded','false');
-      }
-    });
-    if (trigger) {
-      event.preventDefault();
-      const opening = !trigger.classList.contains('is-open');
-      trigger.classList.toggle('is-open', opening);
-      trigger.setAttribute('aria-expanded', String(opening));
-      return;
-    }
-    document.querySelectorAll('.stats-info.is-open').forEach(button => {
-      button.classList.remove('is-open');
-      button.setAttribute('aria-expanded','false');
-    });
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') {
-      document.querySelectorAll('.stats-info.is-open').forEach(button => {
-        button.classList.remove('is-open');
-        button.setAttribute('aria-expanded','false');
-      });
-    }
-  });
-}

@@ -1,0 +1,28 @@
+{
+  "sourceProjectZip": "f1-tipp-2027-teszt-main (5)(2).zip",
+  "sourceWorkbook": "F1 barátok tippverseny(1).xlsx",
+  "season": 2026,
+  "players": [
+    {
+      "name": "Geri",
+      "email": "kukker900817g@gmail.com",
+      "placeholderUid": "pending-geri"
+    },
+    {
+      "name": "Nándi",
+      "email": "nandorszabo01@gmail.com",
+      "placeholderUid": "pending-nandi"
+    },
+    {
+      "name": "Áron",
+      "email": "vargaaron1994@gmail.com",
+      "placeholderUid": "pending-aron"
+    }
+  ],
+  "eventCount": 26,
+  "seasonQuestionCount": 7,
+  "missingActualEvents": [
+    "Katar 11.29.",
+    "Abu Dhabi 12.06."
+  ]
+}

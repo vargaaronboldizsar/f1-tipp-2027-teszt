@@ -1,0 +1,1424 @@
+{
+  "season": 2026,
+  "sourceWorkbook": "F1 barátok tippverseny(1).xlsx",
+  "players": [
+    {
+      "key": "geri",
+      "name": "Geri",
+      "email": "kukker900817g@gmail.com",
+      "timeCol": 5,
+      "timePointsCol": 6,
+      "poleCol": 7,
+      "polePointsCol": 8,
+      "winnerCol": 9,
+      "winnerPointsCol": 10,
+      "seasonGuessCol": 7,
+      "seasonPointsCol": 9,
+      "placeholderUid": "pending-geri"
+    },
+    {
+      "key": "nandi",
+      "name": "Nándi",
+      "email": "nandorszabo01@gmail.com",
+      "timeCol": 11,
+      "timePointsCol": 12,
+      "poleCol": 13,
+      "polePointsCol": 14,
+      "winnerCol": 15,
+      "winnerPointsCol": 16,
+      "seasonGuessCol": 13,
+      "seasonPointsCol": 15,
+      "placeholderUid": "pending-nandi"
+    },
+    {
+      "key": "aron",
+      "name": "Áron",
+      "email": "vargaaron1994@gmail.com",
+      "timeCol": 17,
+      "timePointsCol": 18,
+      "poleCol": 19,
+      "polePointsCol": 20,
+      "winnerCol": 21,
+      "winnerPointsCol": 22,
+      "seasonGuessCol": 19,
+      "seasonPointsCol": 21,
+      "placeholderUid": "pending-aron"
+    }
+  ],
+  "events": [
+    {
+      "sourceRow": 2,
+      "label": "Ausztrália",
+      "eventType": "gp",
+      "actual": {
+        "poleTime": "1:18.518",
+        "poleDriver": "George Russell",
+        "winnerDriver": "Russell"
+      },
+      "hasCompleteActual": true,
+      "players": {
+        "geri": {
+          "tip": {
+            "poleTime": "1:18.980",
+            "poleDriver": "Piastri",
+            "winnerDriver": "Leclerc"
+          },
+          "workbookPoints": {
+            "timePoints": 1.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "nandi": {
+          "tip": {
+            "poleTime": "1:17.932",
+            "poleDriver": "Russell",
+            "winnerDriver": "Russell"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 1.0,
+            "winnerPoints": 2.0
+          }
+        },
+        "aron": {
+          "tip": {
+            "poleTime": "1:17.668",
+            "poleDriver": "Russell",
+            "winnerDriver": "Russell"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 1.0,
+            "winnerPoints": 2.0
+          }
+        }
+      }
+    },
+    {
+      "sourceRow": 3,
+      "label": "Kína sprint",
+      "eventType": "sprint",
+      "actual": {
+        "poleTime": "1:31.520",
+        "poleDriver": "George Russell",
+        "winnerDriver": "Russell"
+      },
+      "hasCompleteActual": true,
+      "players": {
+        "geri": {
+          "tip": {
+            "poleTime": "1:32.239",
+            "poleDriver": "Russel",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 1.0,
+            "polePoints": 1.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "aron": {
+          "tip": {
+            "poleTime": "1:32.522",
+            "poleDriver": "Russell",
+            "winnerDriver": "Russell"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 1.0,
+            "winnerPoints": 2.0
+          }
+        }
+      }
+    },
+    {
+      "sourceRow": 4,
+      "label": "Kína GP",
+      "eventType": "gp",
+      "actual": {
+        "poleTime": "1:32.064",
+        "poleDriver": "Antonelli",
+        "winnerDriver": "Antonelli"
+      },
+      "hasCompleteActual": true,
+      "players": {
+        "geri": {
+          "tip": {
+            "poleTime": "1:31.780",
+            "poleDriver": "Piastri",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 1.0,
+            "polePoints": 0.0,
+            "winnerPoints": 2.0
+          }
+        },
+        "nandi": {
+          "tip": {
+            "poleTime": "1:30.872",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 1.0,
+            "winnerPoints": 2.0
+          }
+        },
+        "aron": {
+          "tip": {
+            "poleTime": "1:30.999",
+            "poleDriver": "Russell",
+            "winnerDriver": "Russell"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        }
+      }
+    },
+    {
+      "sourceRow": 5,
+      "label": "Japán",
+      "eventType": "gp",
+      "actual": {
+        "poleTime": "1:28.778",
+        "poleDriver": "Antonelli",
+        "winnerDriver": "Antonelli"
+      },
+      "hasCompleteActual": true,
+      "players": {
+        "geri": {
+          "tip": {
+            "poleTime": "1:28.980",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 1.0,
+            "winnerPoints": 2.0
+          }
+        },
+        "nandi": {
+          "tip": {
+            "poleTime": "1:29.268",
+            "poleDriver": "Russell",
+            "winnerDriver": "Russell"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "aron": {
+          "tip": {
+            "poleTime": "1:28.799",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 1.0,
+            "polePoints": 1.0,
+            "winnerPoints": 3.0
+          }
+        }
+      }
+    },
+    {
+      "sourceRow": 8,
+      "label": "Miami Sprint",
+      "eventType": "sprint",
+      "actual": {
+        "poleTime": "1:27.869",
+        "poleDriver": "Norris",
+        "winnerDriver": "Norris"
+      },
+      "hasCompleteActual": true,
+      "players": {
+        "geri": {
+          "tip": {
+            "poleTime": "1:28:870.",
+            "poleDriver": "Leclerc",
+            "winnerDriver": "Leclerc"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "nandi": {
+          "tip": {
+            "poleTime": "1:28:957.",
+            "poleDriver": "leclerc",
+            "winnerDriver": "Leclerc"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "aron": {
+          "tip": {
+            "poleTime": "1:28.610",
+            "poleDriver": "Verstappen",
+            "winnerDriver": "Verstappen"
+          },
+          "workbookPoints": {
+            "timePoints": 1.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        }
+      }
+    },
+    {
+      "sourceRow": 9,
+      "label": "Miami",
+      "eventType": "gp",
+      "actual": {
+        "poleTime": "1:27.798",
+        "poleDriver": "Antonelli",
+        "winnerDriver": "Antonelli"
+      },
+      "hasCompleteActual": true,
+      "players": {
+        "geri": {
+          "tip": {
+            "poleTime": "1:27:560.",
+            "poleDriver": "Leclerc",
+            "winnerDriver": "Leclerc"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "nandi": {
+          "tip": {
+            "poleTime": "1:27:580.",
+            "poleDriver": "Norris",
+            "winnerDriver": "Norris"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "aron": {
+          "tip": {
+            "poleTime": "1:27.700",
+            "poleDriver": "Piastri",
+            "winnerDriver": "Leclerc"
+          },
+          "workbookPoints": {
+            "timePoints": 1.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        }
+      }
+    },
+    {
+      "sourceRow": 10,
+      "label": "Kanada sprint",
+      "eventType": "sprint",
+      "actual": {
+        "poleTime": "1:12.965",
+        "poleDriver": "Russell",
+        "winnerDriver": "Russell"
+      },
+      "hasCompleteActual": true,
+      "players": {
+        "geri": {
+          "tip": {
+            "poleTime": "1:13:176.",
+            "poleDriver": "Hamilton",
+            "winnerDriver": "Leclerc"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "nandi": {
+          "tip": {
+            "poleTime": "1:12:560.",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "aron": {
+          "tip": {
+            "poleTime": "1:12.899",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 1.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        }
+      }
+    },
+    {
+      "sourceRow": 11,
+      "label": "Kanada",
+      "eventType": "gp",
+      "actual": {
+        "poleTime": "1:12.578",
+        "poleDriver": "Russell",
+        "winnerDriver": "Antonelli"
+      },
+      "hasCompleteActual": true,
+      "players": {
+        "geri": {
+          "tip": {
+            "poleTime": "1:12.670",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 1.0,
+            "polePoints": 0.0,
+            "winnerPoints": 2.0
+          }
+        },
+        "nandi": {
+          "tip": {
+            "poleTime": "1:12:780.",
+            "poleDriver": "Russell",
+            "winnerDriver": "Russell"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 1.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "aron": {
+          "tip": {
+            "poleTime": "1:12.822",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 2.0
+          }
+        }
+      }
+    },
+    {
+      "sourceRow": 12,
+      "label": "Monaco 06.07.",
+      "eventType": "gp",
+      "actual": {
+        "poleTime": "1:12.051",
+        "poleDriver": "Antonelli",
+        "winnerDriver": "Antonelli"
+      },
+      "hasCompleteActual": true,
+      "players": {
+        "geri": {
+          "tip": {
+            "poleTime": "1:12:410.",
+            "poleDriver": "Leclerc",
+            "winnerDriver": "Leclerc"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "nandi": {
+          "tip": {
+            "poleTime": "1:12:580.",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 1.0,
+            "winnerPoints": 2.0
+          }
+        },
+        "aron": {
+          "tip": {
+            "poleTime": "1:11.999",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 1.0,
+            "polePoints": 1.0,
+            "winnerPoints": 3.0
+          }
+        }
+      }
+    },
+    {
+      "sourceRow": 13,
+      "label": "Barcelona 06.14.",
+      "eventType": "gp",
+      "actual": {
+        "poleTime": "1:14.679",
+        "poleDriver": "Russell",
+        "winnerDriver": "Lewis Hamilton"
+      },
+      "hasCompleteActual": true,
+      "players": {
+        "geri": {
+          "tip": {
+            "poleTime": "1:14.910",
+            "poleDriver": "Russell",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 1.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "nandi": {
+          "tip": {
+            "poleTime": "1:15:050.",
+            "poleDriver": "Russell",
+            "winnerDriver": "Russell"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 1.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "aron": {
+          "tip": {
+            "poleTime": "1:14.876",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 1.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        }
+      }
+    },
+    {
+      "sourceRow": 14,
+      "label": "Ausztria 06.28.",
+      "eventType": "gp",
+      "actual": {
+        "poleTime": "1:06.113",
+        "poleDriver": "Russell",
+        "winnerDriver": "Russell"
+      },
+      "hasCompleteActual": true,
+      "players": {
+        "geri": {
+          "tip": {
+            "poleTime": "1:06.650",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Hamilton"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "nandi": {
+          "tip": {
+            "poleTime": "1:05:800.",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 1.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "aron": {
+          "tip": {
+            "poleTime": "1:06.566",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        }
+      }
+    },
+    {
+      "sourceRow": 17,
+      "label": "Belgium 07.19.",
+      "eventType": "gp",
+      "actual": {
+        "poleTime": "1:44.361",
+        "poleDriver": "Antonelli",
+        "winnerDriver": "Antonelli"
+      },
+      "hasCompleteActual": true,
+      "players": {
+        "geri": {
+          "tip": {
+            "poleTime": "1:45.450",
+            "poleDriver": "Verstappen",
+            "winnerDriver": "Verstappen"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "aron": {
+          "tip": {
+            "poleTime": "1:44.999",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 1.0,
+            "polePoints": 1.0,
+            "winnerPoints": 3.0
+          }
+        }
+      }
+    },
+    {
+      "sourceRow": 18,
+      "label": "Hungaroring 07.26.",
+      "eventType": "gp",
+      "actual": {
+        "poleTime": "1:17.207",
+        "poleDriver": "Norris",
+        "winnerDriver": "Norris"
+      },
+      "hasCompleteActual": true,
+      "players": {
+        "geri": {
+          "tip": {
+            "poleTime": "1:17.310",
+            "poleDriver": "Hamilton",
+            "winnerDriver": "Hamilton"
+          },
+          "workbookPoints": {
+            "timePoints": 1.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "nandi": {
+          "tip": {
+            "poleTime": "1:17:970.",
+            "poleDriver": "Leclerc",
+            "winnerDriver": "Leclerc"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "aron": {
+          "tip": {
+            "poleTime": "1:17.455",
+            "poleDriver": "Hamilton",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        }
+      }
+    },
+    {
+      "sourceRow": 19,
+      "label": "Hollandia sprint 08.22.",
+      "eventType": "sprint",
+      "actual": {
+        "poleTime": "1:11.567",
+        "poleDriver": "Russell",
+        "winnerDriver": "Russell"
+      },
+      "hasCompleteActual": true,
+      "players": {
+        "geri": {
+          "tip": {
+            "poleTime": "1:12.432",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "aron": {
+          "tip": {
+            "poleTime": "1:12.199",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 1.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        }
+      }
+    },
+    {
+      "sourceRow": 20,
+      "label": "Hollandia 08.23.",
+      "eventType": "gp",
+      "actual": {
+        "poleTime": "1:11.163",
+        "poleDriver": "Norris",
+        "winnerDriver": "Norris"
+      },
+      "hasCompleteActual": true,
+      "players": {
+        "geri": {
+          "tip": {
+            "poleTime": "1:12.324",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "nandi": {
+          "tip": {
+            "poleTime": "1.11:368.",
+            "poleDriver": "Russell",
+            "winnerDriver": "Russell"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "aron": {
+          "tip": {
+            "poleTime": "1:11.040",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 1.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        }
+      }
+    },
+    {
+      "sourceRow": 21,
+      "label": "Olaszország 09.06.",
+      "eventType": "gp",
+      "actual": {
+        "poleTime": "1:21,786",
+        "poleDriver": "Pierre Gasly",
+        "winnerDriver": "Antonelli"
+      },
+      "hasCompleteActual": true,
+      "players": {
+        "geri": {
+          "tip": {
+            "poleTime": "1:19.720",
+            "poleDriver": "Russell",
+            "winnerDriver": "Norris"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "nandi": {
+          "tip": {
+            "poleTime": "1:20:121.",
+            "poleDriver": "Russell",
+            "winnerDriver": "Russell"
+          },
+          "workbookPoints": {
+            "timePoints": 1.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "aron": {
+          "tip": {
+            "poleTime": "1:19.899",
+            "poleDriver": "Russell",
+            "winnerDriver": "Hamilton"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        }
+      }
+    },
+    {
+      "sourceRow": 22,
+      "label": "Madrid 09.13.",
+      "eventType": "gp",
+      "actual": {
+        "poleTime": "1:31.824",
+        "poleDriver": "Norris",
+        "winnerDriver": "Antonelli"
+      },
+      "hasCompleteActual": true,
+      "players": {
+        "geri": {
+          "tip": {
+            "poleTime": "1:32.321",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 2.0
+          }
+        },
+        "nandi": {
+          "tip": {
+            "poleTime": "1;31;956.",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 1.0,
+            "polePoints": 0.0,
+            "winnerPoints": 2.0
+          }
+        },
+        "aron": {
+          "tip": {
+            "poleTime": "1:32.252",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 2.0
+          }
+        }
+      }
+    },
+    {
+      "sourceRow": 23,
+      "label": "Baku 09.26.",
+      "eventType": "gp",
+      "actual": {
+        "poleTime": "1:42.526",
+        "poleDriver": "Russell",
+        "winnerDriver": "Russell"
+      },
+      "hasCompleteActual": true,
+      "players": {
+        "geri": {
+          "tip": {
+            "poleTime": "1:43.100",
+            "poleDriver": "Verstappen",
+            "winnerDriver": "Verstappen"
+          },
+          "workbookPoints": {
+            "timePoints": 1.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "nandi": {
+          "tip": {
+            "poleTime": "1:43,214.",
+            "poleDriver": "Russell",
+            "winnerDriver": "Russell"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 1.0,
+            "winnerPoints": 2.0
+          }
+        },
+        "aron": {
+          "tip": {
+            "poleTime": "1:43.322",
+            "poleDriver": "Verstappen",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        }
+      }
+    },
+    {
+      "sourceRow": 24,
+      "label": "Maláj (Bahrein)",
+      "eventType": "gp",
+      "actual": {
+        "poleTime": "1:35.130",
+        "poleDriver": "Max Verstappen",
+        "winnerDriver": "Max Verstappen"
+      },
+      "hasCompleteActual": true,
+      "players": {
+        "geri": {
+          "tip": {
+            "poleTime": null,
+            "poleDriver": null,
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "nandi": {
+          "tip": {
+            "poleTime": null,
+            "poleDriver": null,
+            "winnerDriver": "Max"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 2.0
+          }
+        },
+        "aron": {
+          "tip": {
+            "poleTime": null,
+            "poleDriver": null,
+            "winnerDriver": "Verstappen"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 2.0
+          }
+        }
+      }
+    },
+    {
+      "sourceRow": 25,
+      "label": "Szingapúr sprint 10.10.",
+      "eventType": "sprint",
+      "actual": {
+        "poleTime": "1:31.156",
+        "poleDriver": "Verstappen",
+        "winnerDriver": "Verstappen"
+      },
+      "hasCompleteActual": true,
+      "players": {
+        "geri": {
+          "tip": {
+            "poleTime": "1:31.564",
+            "poleDriver": "Leclerc ",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 1.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "nandi": {
+          "tip": {
+            "poleTime": "1:31:654.",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "aron": {
+          "tip": {
+            "poleTime": "1:31.829",
+            "poleDriver": "Verstappen",
+            "winnerDriver": "Verstappen"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 1.0,
+            "winnerPoints": 2.0
+          }
+        }
+      }
+    },
+    {
+      "sourceRow": 26,
+      "label": "Szingapúr 10.11.",
+      "eventType": "gp",
+      "actual": {
+        "poleTime": "1:31.373",
+        "poleDriver": "Max Verstappen",
+        "winnerDriver": "Max Verstappen"
+      },
+      "hasCompleteActual": true,
+      "players": {
+        "geri": {
+          "tip": {
+            "poleTime": "1:31.320",
+            "poleDriver": "Verstappen",
+            "winnerDriver": "Verstappen"
+          },
+          "workbookPoints": {
+            "timePoints": 1.0,
+            "polePoints": 1.0,
+            "winnerPoints": 3.0
+          }
+        },
+        "nandi": {
+          "tip": {
+            "poleTime": "1.31.547.",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "aron": {
+          "tip": {
+            "poleTime": "1:31.290",
+            "poleDriver": "Verstappen",
+            "winnerDriver": "Verstappen"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 1.0,
+            "winnerPoints": 2.0
+          }
+        }
+      }
+    },
+    {
+      "sourceRow": 27,
+      "label": "Austin 10.25.",
+      "eventType": "gp",
+      "actual": {
+        "poleTime": "1:34.035",
+        "poleDriver": "Andrea Kimi Antonelli",
+        "winnerDriver": "Andrea Kimi Antonelli"
+      },
+      "hasCompleteActual": true,
+      "players": {
+        "geri": {
+          "tip": {
+            "poleTime": "1:33.740",
+            "poleDriver": "Leclerc",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 2.0
+          }
+        },
+        "nandi": {
+          "tip": {
+            "poleTime": "1:34.155",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 1.0,
+            "winnerPoints": 2.0
+          }
+        },
+        "aron": {
+          "tip": {
+            "poleTime": "1:33.999",
+            "poleDriver": "Max",
+            "winnerDriver": "Max"
+          },
+          "workbookPoints": {
+            "timePoints": 1.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        }
+      }
+    },
+    {
+      "sourceRow": 28,
+      "label": "Mexikó 11.01.",
+      "eventType": "gp",
+      "actual": {
+        "poleTime": "1:16.514",
+        "poleDriver": "Lewis Hamilton",
+        "winnerDriver": "Max Verstappen"
+      },
+      "hasCompleteActual": true,
+      "players": {
+        "geri": {
+          "tip": {
+            "poleTime": "1:17.499",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "nandi": {
+          "tip": {
+            "poleTime": "1:16.985",
+            "poleDriver": "Leclerc",
+            "winnerDriver": "Russell"
+          },
+          "workbookPoints": {
+            "timePoints": 1.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "aron": {
+          "tip": {
+            "poleTime": "1:15.492",
+            "poleDriver": "Max",
+            "winnerDriver": "Max"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 2.0
+          }
+        }
+      }
+    },
+    {
+      "sourceRow": 29,
+      "label": "Brazília 11.08.",
+      "eventType": "gp",
+      "actual": {
+        "poleTime": "1:27.470",
+        "poleDriver": "Lando Norris",
+        "winnerDriver": "Lando Norris"
+      },
+      "hasCompleteActual": true,
+      "players": {
+        "geri": {
+          "tip": {
+            "poleTime": "1:11.111",
+            "poleDriver": "Verstappen",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 1.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "nandi": {
+          "tip": {
+            "poleTime": "1:10.875",
+            "poleDriver": "Verstappan",
+            "winnerDriver": "Verstappen"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        },
+        "aron": {
+          "tip": {
+            "poleTime": "1:10.999",
+            "poleDriver": "Max",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": 0.0,
+            "polePoints": 0.0,
+            "winnerPoints": 0.0
+          }
+        }
+      }
+    },
+    {
+      "sourceRow": 31,
+      "label": "Katar 11.29.",
+      "eventType": "gp",
+      "actual": {
+        "poleTime": null,
+        "poleDriver": null,
+        "winnerDriver": null
+      },
+      "hasCompleteActual": false,
+      "players": {
+        "geri": {
+          "tip": {
+            "poleTime": "1:22.250",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Antonelli"
+          },
+          "workbookPoints": {
+            "timePoints": null,
+            "polePoints": null,
+            "winnerPoints": null
+          }
+        },
+        "aron": {
+          "tip": {
+            "poleTime": "1:21.799",
+            "poleDriver": "Antonelli",
+            "winnerDriver": "Verstappen"
+          },
+          "workbookPoints": {
+            "timePoints": null,
+            "polePoints": null,
+            "winnerPoints": null
+          }
+        }
+      }
+    },
+    {
+      "sourceRow": 32,
+      "label": "Abu Dhabi 12.06.",
+      "eventType": "gp",
+      "actual": {
+        "poleTime": null,
+        "poleDriver": null,
+        "winnerDriver": null
+      },
+      "hasCompleteActual": false,
+      "players": {
+        "geri": {
+          "tip": {
+            "poleTime": "1:24.666",
+            "poleDriver": "Verstappen",
+            "winnerDriver": "Verstappen"
+          },
+          "workbookPoints": {
+            "timePoints": null,
+            "polePoints": null,
+            "winnerPoints": null
+          }
+        },
+        "aron": {
+          "tip": {
+            "poleTime": "1:24.226",
+            "poleDriver": "Verstappen",
+            "winnerDriver": "Verstappen"
+          },
+          "workbookPoints": {
+            "timePoints": null,
+            "polePoints": null,
+            "winnerPoints": null
+          }
+        }
+      }
+    }
+  ],
+  "seasonQuestions": [
+    {
+      "key": "q1",
+      "label": "Egyéni világbajnok:",
+      "actual": "Kimi Antonelli",
+      "players": {
+        "geri": {
+          "prediction": "Hamilton",
+          "workbookPoints": 0.0
+        },
+        "nandi": {
+          "prediction": "Russell",
+          "workbookPoints": 0.0
+        },
+        "aron": {
+          "prediction": "Max",
+          "workbookPoints": 0.0
+        }
+      }
+    },
+    {
+      "key": "q2",
+      "label": "Konstruktőri világbajnok:",
+      "actual": "Mercedes",
+      "players": {
+        "geri": {
+          "prediction": "Ferrari",
+          "workbookPoints": 0.0
+        },
+        "nandi": {
+          "prediction": "Mercedes",
+          "workbookPoints": 2.0
+        },
+        "aron": {
+          "prediction": "Mercedes",
+          "workbookPoints": 2.0
+        }
+      }
+    },
+    {
+      "key": "q3",
+      "label": "Legtöbb győzelem:",
+      "actual": "Kimi Antonelli",
+      "players": {
+        "geri": {
+          "prediction": "Max",
+          "workbookPoints": 0.0
+        },
+        "nandi": {
+          "prediction": "Russell",
+          "workbookPoints": 0.0
+        },
+        "aron": {
+          "prediction": "Max",
+          "workbookPoints": 0.0
+        }
+      }
+    },
+    {
+      "key": "q4",
+      "label": "Legtöbb pole:",
+      "actual": "Kimi Antonelli",
+      "players": {
+        "geri": {
+          "prediction": "Norris",
+          "workbookPoints": 0.0
+        },
+        "nandi": {
+          "prediction": "Russell",
+          "workbookPoints": 0.0
+        },
+        "aron": {
+          "prediction": "Russell",
+          "workbookPoints": 0.0
+        }
+      }
+    },
+    {
+      "key": "q5",
+      "label": "Legtöbb kiesés:",
+      "actual": "Valtteri Bottas",
+      "players": {
+        "geri": {
+          "prediction": "Stroll",
+          "workbookPoints": 2.0
+        },
+        "nandi": {
+          "prediction": "Stroll",
+          "workbookPoints": 2.0
+        },
+        "aron": {
+          "prediction": "Stroll",
+          "workbookPoints": 2.0
+        }
+      }
+    },
+    {
+      "key": "q6",
+      "label": "Ausztrál Nagydíj győztese:",
+      "actual": "George Russell",
+      "players": {
+        "geri": {
+          "prediction": "Lexlerc",
+          "workbookPoints": 0.0
+        },
+        "nandi": {
+          "prediction": "Russell",
+          "workbookPoints": 2.0
+        },
+        "aron": {
+          "prediction": "Russell",
+          "workbookPoints": 2.0
+        }
+      }
+    },
+    {
+      "key": "q7",
+      "label": "Hungaroring után vezeti a bajnokságot:",
+      "actual": "Kimi Antonelli",
+      "players": {
+        "geri": {
+          "prediction": "Piastri",
+          "workbookPoints": 0.0
+        },
+        "nandi": {
+          "prediction": "Russell",
+          "workbookPoints": 0.0
+        },
+        "aron": {
+          "prediction": "Russell",
+          "workbookPoints": 0.0
+        }
+      }
+    }
+  ],
+  "workbookSummary": {
+    "geri": {
+      "eventPoints": 26.0,
+      "seasonBonusPoints": 2.0,
+      "subtotal": 28.0
+    },
+    "nandi": {
+      "eventPoints": 25.0,
+      "seasonBonusPoints": 6.0,
+      "subtotal": 31.0
+    },
+    "aron": {
+      "eventPoints": 42.0,
+      "seasonBonusPoints": 6.0,
+      "subtotal": 48.0
+    }
+  },
+  "scoringRules": {
+    "poleTime": 1,
+    "poleDriver": 1,
+    "raceWinner": 2,
+    "allThreeBonus": 1,
+    "seasonQuestion": 2,
+    "poleTimeAward": "closest among submitted valid player predictions; workbook point cells retained as source-of-truth for existing scored events"
+  }
+}
