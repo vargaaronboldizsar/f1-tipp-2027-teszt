@@ -3108,3 +3108,37 @@ document.querySelectorAll('[data-account-jump]').forEach(button => {
     document.querySelectorAll('.account-nav-item').forEach(item => item.classList.toggle('active', item === button));
   });
 });
+
+
+/* Accessible/touch-friendly statistics info popovers */
+if (!document.documentElement.dataset.statsInfoBound) {
+  document.documentElement.dataset.statsInfoBound = '1';
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest('.stats-info');
+    document.querySelectorAll('.stats-info.is-open').forEach(button => {
+      if (button !== trigger) {
+        button.classList.remove('is-open');
+        button.setAttribute('aria-expanded','false');
+      }
+    });
+    if (trigger) {
+      event.preventDefault();
+      const opening = !trigger.classList.contains('is-open');
+      trigger.classList.toggle('is-open', opening);
+      trigger.setAttribute('aria-expanded', String(opening));
+      return;
+    }
+    document.querySelectorAll('.stats-info.is-open').forEach(button => {
+      button.classList.remove('is-open');
+      button.setAttribute('aria-expanded','false');
+    });
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      document.querySelectorAll('.stats-info.is-open').forEach(button => {
+        button.classList.remove('is-open');
+        button.setAttribute('aria-expanded','false');
+      });
+    }
+  });
+}

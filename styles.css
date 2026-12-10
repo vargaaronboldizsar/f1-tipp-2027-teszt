@@ -2067,3 +2067,102 @@ html[data-appearance="light"] #groupsPage #myGroupsList .panel{background:#fff!i
   #statsPage .stats-kpi span:not(.stats-kpi-icon) { font-size:9px; }
   #statsPage .stats-panel-heading { flex-wrap:wrap; }
 }
+
+
+/* APEX light theme – complete statistics detail views */
+html[data-appearance="light"] #statsDetailView {
+  background:#ffffff!important;
+  color:#243342!important;
+  border:1px solid #dce4eb!important;
+  box-shadow:0 4px 16px rgba(24,43,61,.045)!important;
+}
+html[data-appearance="light"] #statsDetailView :is(h1,h2,h3,h4,strong,b,th,label) {color:#1b2935!important}
+html[data-appearance="light"] #statsDetailView :is(p,small,.stats-muted,.stats-eyebrow,.stats-empty) {color:#657687!important}
+html[data-appearance="light"] #statsDetailView :is(div,article,section):not(.stats-category-track):not(.stats-player-bar):not(.stats-mini-bar) {
+  border-color:#e0e7ed;
+}
+html[data-appearance="light"] #statsDetailView .stats-control,
+html[data-appearance="light"] #statsDetailView select,
+html[data-appearance="light"] #statsDetailView input {
+  background:#f7f9fb!important;color:#243342!important;border:1px solid #d3dde6!important;
+}
+html[data-appearance="light"] #statsDetailView .stats-control:focus,
+html[data-appearance="light"] #statsDetailView select:focus {
+  outline:2px solid rgba(48,112,178,.18)!important;border-color:#6b9bc8!important;
+}
+html[data-appearance="light"] #statsDetailView .stats-data-table,
+html[data-appearance="light"] #statsDetailView .stats-data-table th,
+html[data-appearance="light"] #statsDetailView .stats-data-table td {
+  background:#ffffff!important;color:#344656!important;border-color:#e1e7ed!important;
+}
+html[data-appearance="light"] #statsDetailView .stats-data-table thead th {
+  background:#f0f4f7!important;color:#526575!important;
+}
+html[data-appearance="light"] #statsDetailView .stats-data-table tbody tr:nth-child(even) td {background:#f8fafc!important}
+html[data-appearance="light"] #statsDetailView .stats-compare-card {
+  background:linear-gradient(145deg,#fff,#f8fafc)!important;
+  border:1px solid #dce4eb!important;color:#344656!important;
+  box-shadow:0 2px 8px rgba(24,43,61,.035)!important;
+}
+html[data-appearance="light"] #statsDetailView .stats-compare-card :is(strong,b) {color:#1b2935!important}
+html[data-appearance="light"] #statsDetailView .stats-category-label {color:#344656!important}
+html[data-appearance="light"] #statsDetailView .stats-category-label b {color:#1b2935!important}
+html[data-appearance="light"] #statsDetailView .stats-category-track,
+html[data-appearance="light"] #statsDetailView .stats-mini-bar,
+html[data-appearance="light"] #statsDetailView .stats-player-bar {background:#e8edf2!important}
+html[data-appearance="light"] #statsDetailView .stats-player-row {background:#fff!important}
+html[data-appearance="light"] #statsDetailView .stats-player-info strong,
+html[data-appearance="light"] #statsDetailView .stats-player-row>b {color:#243342!important}
+html[data-appearance="light"] #statsDetailView .stats-player-info small {color:#657687!important}
+html[data-appearance="light"] #statsDetailView .stats-player-rank {background:#edf2f6!important;color:#405364!important}
+html[data-appearance="light"] #statsDetailView .stats-official-summary {
+  background:#fff!important;color:#243342!important;border:1px solid #dce4eb!important;
+  box-shadow:0 2px 7px rgba(24,43,61,.03)!important;
+}
+html[data-appearance="light"] #statsDetailView .stats-official-summary :is(strong,b) {color:#1b2935!important}
+html[data-appearance="light"] #statsDetailView .stats-official-summary :is(small,span,.stats-official-fact) {color:#657687!important}
+html[data-appearance="light"] #statsDetailView .stats-official-detail {background:#f7f9fb!important;border-color:#e1e7ed!important}
+html[data-appearance="light"] #statsDetailView .stats-official-result-cards>div {background:#fff!important;border-color:#dce4eb!important}
+html[data-appearance="light"] #statsDetailView .stats-official-result-cards small {color:#657687!important}
+html[data-appearance="light"] #statsDetailView .stats-official-result-cards strong {color:#1b2935!important}
+html[data-appearance="light"] #statsDetailView .stats-official-table-wrap {border-color:#dce4eb!important}
+html[data-appearance="light"] #statsDetailView .stats-prediction-table {background:#fff!important}
+html[data-appearance="light"] #statsDetailView .stats-prediction-table th {background:#f0f4f7!important;color:#526575!important;border-color:#dce4eb!important}
+html[data-appearance="light"] #statsDetailView .stats-prediction-table td {background:#fff!important;color:#344656!important;border-color:#e1e7ed!important}
+html[data-appearance="light"] #statsDetailView .stats-scoring-note {color:#657687!important}
+html[data-appearance="light"] #statsDetailView .stats-detail-toggle {background:#f4f7fa!important;color:#344656!important;border-color:#d5dfe8!important}
+html[data-appearance="light"] #statsDetailView .stats-detail-toggle:hover {color:#b90d2b!important;border-color:#e10600!important}
+
+/* Information buttons: compact and usable with touch */
+.stats-info {
+  width:19px!important;height:19px!important;min-width:19px!important;
+  border:1px solid #9aabba!important;border-radius:50%!important;
+  background:#edf3f8!important;color:#41596d!important;
+  font-size:11px!important;font-weight:800!important;line-height:1!important;
+  cursor:pointer!important;touch-action:manipulation!important;
+  vertical-align:middle!important;
+}
+.stats-info:hover,.stats-info:focus-visible,.stats-info.is-open {
+  background:#e2edf7!important;color:#1d5687!important;border-color:#6f9bc1!important;outline:none!important;
+}
+.stats-info::after {
+  left:50%!important;bottom:calc(100% + 8px)!important;
+  width:230px!important;max-width:min(230px,75vw)!important;
+  background:#ffffff!important;color:#263746!important;
+  border:1px solid #d5dfe8!important;
+  box-shadow:0 8px 24px rgba(22,39,55,.16)!important;
+  font-size:12px!important;line-height:1.45!important;
+  z-index:200!important;pointer-events:none!important;
+}
+.stats-info:hover::after,.stats-info:focus-visible::after,.stats-info.is-open::after {
+  opacity:1!important;visibility:visible!important;transform:translate(-50%,0)!important;
+}
+@media (hover:none) {
+  .stats-info:hover::after {opacity:0!important;visibility:hidden!important}
+  .stats-info.is-open::after {opacity:1!important;visibility:visible!important}
+}
+@media(max-width:650px) {
+  html[data-appearance="light"] #statsDetailView {padding:13px!important}
+  html[data-appearance="light"] #statsDetailView .stats-compare-grid {grid-template-columns:1fr!important}
+  html[data-appearance="light"] #statsDetailView .stats-data-table {min-width:560px}
+}
