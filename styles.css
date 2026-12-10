@@ -1844,3 +1844,50 @@ button, .nav button, .account-nav-item { min-height:40px; }
 .category[data-category="sprint-winner"] .cat-img{background-image:linear-gradient(0deg,#03070cf5 0%,#03070c40 65%,#07121b10),url('./assets/category-winner.jpg');background-size:cover;background-position:center}
 .mini-stats{grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}
 @media(max-width:600px){.mini-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.mini-stat{border-right:0;border-bottom:1px solid var(--line)}.category{min-height:132px}}
+
+
+/* APEX Tippjáték – világos mód finomhangolása
+   Csak a Tippjáték oldal mezőit és kártyáit érinti. */
+html[data-appearance="light"] #tipsPage .panel,
+html[data-appearance="light"] #tipsPage .tips-input-card,
+html[data-appearance="light"] #tipsPage .tips-reference-panel {
+  background: #ffffff !important;
+  border-color: #dce3ea !important;
+  color: #17232f !important;
+  box-shadow: 0 5px 18px rgba(27,45,61,.045);
+}
+html[data-appearance="light"] #tipsPage #tipRaceSelect,
+html[data-appearance="light"] #tipsPage input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+html[data-appearance="light"] #tipsPage .tips-input-card input {
+  background: #f8fafc !important;
+  color: #17232f !important;
+  border: 1px solid #d5dee7 !important;
+  border-radius: 9px;
+  box-shadow: none;
+  color-scheme: light;
+}
+html[data-appearance="light"] #tipsPage #tipRaceSelect:focus,
+html[data-appearance="light"] #tipsPage input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):focus,
+html[data-appearance="light"] #tipsPage .tips-input-card input:focus {
+  background: #ffffff !important;
+  border-color: #3978c8 !important;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(57,120,200,.13) !important;
+}
+html[data-appearance="light"] #tipsPage input::placeholder {
+  color: #8795a3 !important;
+  opacity: 1;
+}
+html[data-appearance="light"] #tipsPage .tips-input-card h3,
+html[data-appearance="light"] #tipsPage .panel h3 {
+  color: #17232f;
+}
+html[data-appearance="light"] #tipsPage .tips-input-card > p,
+html[data-appearance="light"] #tipsPage #tipRaceInfo,
+html[data-appearance="light"] #tipsPage .tips-field-help {
+  color: #657687;
+}
+html[data-appearance="light"] #tipsPage .tips-input-card label,
+html[data-appearance="light"] #tipsPage .tips-race-select-wrap label {
+  color: #405261;
+}
