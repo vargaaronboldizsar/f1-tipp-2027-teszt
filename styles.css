@@ -1949,3 +1949,107 @@ html[data-appearance="light"] #groupsPage input::placeholder{color:#8795a3!impor
 html[data-appearance="light"] #groupsPage input:focus{background:#fff!important;border-color:#3978c8!important;outline:0;box-shadow:0 0 0 3px rgba(57,120,200,.13)!important}
 html[data-appearance="light"] #groupsPage #groupsStatus{color:#657684!important}
 html[data-appearance="light"] #groupsPage #myGroupsList .panel{background:#fff!important;color:#18232d!important}
+
+
+/* APEX LIGHT MODE – verified selectors for Calendar, Statistics (all tabs), Groups and Ranking */
+html[data-appearance="light"] #calendarPage .track-detail,
+html[data-appearance="light"] #calendarPage .track-facts,
+html[data-appearance="light"] #calendarPage .track-facts-panel,
+html[data-appearance="light"] #calendarPage .track-map-wrap,
+html[data-appearance="light"] #calendarPage .track-stat,
+html[data-appearance="light"] #calendarPage .track-panel,
+html[data-appearance="light"] #calendarPage .track-detail-head {
+  background:#fff!important;color:#18232d!important;border-color:#dce4eb!important;
+}
+html[data-appearance="light"] #calendarPage .track-detail :is(h1,h2,h3,strong,b),
+html[data-appearance="light"] #calendarPage .track-facts :is(strong,b),
+html[data-appearance="light"] #calendarPage .track-stat strong {color:#18232d!important}
+html[data-appearance="light"] #calendarPage .track-detail :is(p,small,span),
+html[data-appearance="light"] #calendarPage .track-facts,
+html[data-appearance="light"] #calendarPage .track-stat small {color:#657684!important}
+html[data-appearance="light"] #calendarPage .track-map-wrap {background:#f7f9fb!important}
+html[data-appearance="light"] #calendarPage .track-map-wrap img,
+html[data-appearance="light"] #calendarPage .track-map-wrap svg {background:#fff!important}
+html[data-appearance="light"] #calendarPage .track-facts :is(a,button) {color:#245f98!important}
+html[data-appearance="light"] #calendarPage .track-facts,
+html[data-appearance="light"] #calendarPage .track-detail :is(.panel,.card) {border-color:#dce4eb!important}
+
+/* Statistics shared shell – applies to every tab's dynamically rendered content */
+html[data-appearance="light"] #statsPage .stats-group-filter,
+html[data-appearance="light"] #statsPage .stats-section-tabs,
+html[data-appearance="light"] #statsPage .stats-detail-view,
+html[data-appearance="light"] #statsPage .stats-detail-view > *,
+html[data-appearance="light"] #statsPage .stats-panel,
+html[data-appearance="light"] #statsPage .stats-kpi,
+html[data-appearance="light"] #statsPage .stats-compare-card {
+  background-color:#fff!important;color:#18232d!important;border-color:#dce4eb!important;
+}
+html[data-appearance="light"] #statsPage :is(h1,h2,h3,h4,strong,b,th) {color:#18232d!important}
+html[data-appearance="light"] #statsPage :is(p,small,label,.stats-muted,.stats-footnote,.stats-empty,.stats-eyebrow,.stats-legend) {color:#657684!important}
+html[data-appearance="light"] #statsPage .stats-control,
+html[data-appearance="light"] #statsPage select,
+html[data-appearance="light"] #statsPage input {
+  background:#f8fafc!important;color:#18232d!important;border:1px solid #d5dee7!important;
+}
+html[data-appearance="light"] #statsPage .stats-section-tabs {background:#f1f5f8!important}
+html[data-appearance="light"] #statsPage .stats-section-tabs button {color:#526474!important;background:transparent!important}
+html[data-appearance="light"] #statsPage .stats-section-tabs button.active {background:#e8f0f8!important;color:#1d4f82!important;border-color:#9db9d4!important}
+html[data-appearance="light"] #statsPage .stats-detail-view table,
+html[data-appearance="light"] #statsPage .stats-detail-view th,
+html[data-appearance="light"] #statsPage .stats-detail-view td,
+html[data-appearance="light"] #statsPage .stats-prediction-table,
+html[data-appearance="light"] #statsPage .stats-prediction-table th,
+html[data-appearance="light"] #statsPage .stats-prediction-table td {
+  background:#fff!important;color:#263746!important;border-color:#e1e7ed!important;
+}
+html[data-appearance="light"] #statsPage .stats-detail-view th,
+html[data-appearance="light"] #statsPage .stats-prediction-table thead th {background:#f0f4f7!important;color:#526474!important}
+html[data-appearance="light"] #statsPage .stats-detail-view tr:nth-child(even) td,
+html[data-appearance="light"] #statsPage .stats-prediction-table tbody tr:nth-child(odd) td {background:#f8fafc!important}
+html[data-appearance="light"] #statsPage .stats-events-toolbar,
+html[data-appearance="light"] #statsPage .stats-official-event,
+html[data-appearance="light"] #statsPage .stats-official-detail,
+html[data-appearance="light"] #statsPage .stats-official-result-cards > div,
+html[data-appearance="light"] #statsPage .stats-official-table-wrap {
+  background:#fff!important;color:#263746!important;border-color:#dce4eb!important;
+}
+html[data-appearance="light"] #statsPage .stats-official-summary {background:#fff!important;color:#18232d!important;border-color:#dce4eb!important}
+html[data-appearance="light"] #statsPage .stats-official-summary :is(strong,b) {color:#18232d!important}
+html[data-appearance="light"] #statsPage .stats-official-summary :is(small,.stats-official-fact) {color:#657684!important}
+html[data-appearance="light"] #statsPage .stats-official-detail {background:#f7f9fb!important}
+html[data-appearance="light"] #statsPage .stats-official-result-cards > div {background:#fff!important}
+html[data-appearance="light"] #statsPage .stats-category-list > div,
+html[data-appearance="light"] #statsPage .stats-compare-grid > div {background:#fff!important;color:#18232d!important}
+html[data-appearance="light"] #statsPage .stats-category-label :is(span,b) {color:#263746!important}
+html[data-appearance="light"] #statsPage .stats-player-row,
+html[data-appearance="light"] #statsPage .stats-best-row {background:#fff!important;color:#263746!important;border-color:#e1e7ed!important}
+html[data-appearance="light"] #statsPage .stats-player-row :is(strong,small,b),
+html[data-appearance="light"] #statsPage .stats-best-row :is(strong,small,b) {color:#263746!important}
+html[data-appearance="light"] #statsPage .stats-info {background:#e8f0f8!important;color:#1d4f82!important}
+html[data-appearance="light"] #statsPage .stats-line-chart,
+html[data-appearance="light"] #statsPage .stats-event-chart {background-color:#f8fafc!important;border-color:#dce4eb!important}
+
+/* Groups page: this is the actual destination of the Csapatok navigation item */
+html[data-appearance="light"] #groupsPage .panel,
+html[data-appearance="light"] #groupsPage .cards > div,
+html[data-appearance="light"] #groupsPage #myGroupsList > div {
+  background:#fff!important;color:#18232d!important;border:1px solid #dce4eb!important;
+}
+html[data-appearance="light"] #groupsPage :is(h1,h2,h3,.panel-head,strong,b) {color:#18232d!important}
+html[data-appearance="light"] #groupsPage :is(p,label,small) {color:#526474!important}
+html[data-appearance="light"] #groupsPage input:not([type="checkbox"]):not([type="radio"]) {background:#f8fafc!important;color:#18232d!important;border:1px solid #d5dee7!important}
+html[data-appearance="light"] #groupsPage input::placeholder {color:#8795a3!important;opacity:1}
+html[data-appearance="light"] #groupsPage #groupsStatus {color:#657684!important}
+
+/* Ranking page */
+html[data-appearance="light"] #rankingPage .rank-card,
+html[data-appearance="light"] #rankingPage .rank-card.team-card {background:linear-gradient(145deg,#fff,#f5f8fb)!important;border:1px solid #dce4eb!important;color:#18232d!important}
+html[data-appearance="light"] #rankingPage .rank-card :is(.rank-position,.rank-name,.rank-total,strong,span) {color:#18232d!important}
+html[data-appearance="light"] #rankingPage .score-panel,
+html[data-appearance="light"] #rankingPage .event-detail-row>td,
+html[data-appearance="light"] #rankingPage .event-detail-score,
+html[data-appearance="light"] #rankingPage .event-detail-note {background:#fff!important;color:#263746!important;border-color:#dce4eb!important}
+html[data-appearance="light"] #rankingPage .score-table th,
+html[data-appearance="light"] #rankingPage .score-detail-table th {background:#f0f4f7!important;color:#526474!important}
+html[data-appearance="light"] #rankingPage .score-table td,
+html[data-appearance="light"] #rankingPage .score-detail-table td {background:#fff!important;color:#263746!important;border-color:#e1e7ed!important}
