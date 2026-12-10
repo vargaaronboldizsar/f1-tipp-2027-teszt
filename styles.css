@@ -1891,3 +1891,102 @@ html[data-appearance="light"] #tipsPage .tips-input-card label,
 html[data-appearance="light"] #tipsPage .tips-race-select-wrap label {
   color: #405261;
 }
+
+
+/* APEX ranglista – világos mód kontrasztjavítás */
+html[data-appearance="light"] .score-page .rank-card {
+  background: #ffffff !important;
+  border: 1px solid #dce3ea !important;
+  color: #17232f !important;
+  box-shadow: 0 8px 24px rgba(25,42,58,.07) !important;
+}
+html[data-appearance="light"] .score-page .rank-card .team-card-glow {
+  opacity: .10 !important;
+}
+html[data-appearance="light"] .score-page .rank-card .team-card-glow::before,
+html[data-appearance="light"] .score-page .rank-card .team-card-glow::after {
+  opacity: .07 !important;
+  color: #17232f !important;
+}
+html[data-appearance="light"] .score-page .rank-position {
+  color: #2469b5 !important;
+}
+html[data-appearance="light"] .score-page .rank-name,
+html[data-appearance="light"] .score-page .rank-total,
+html[data-appearance="light"] .score-page .rank-split b {
+  color: #17232f !important;
+}
+html[data-appearance="light"] .score-page .rank-total small,
+html[data-appearance="light"] .score-page .rank-split {
+  color: #657687 !important;
+}
+html[data-appearance="light"] .score-page .rank-split {
+  border-top-color: #dce3ea !important;
+}
+html[data-appearance="light"] .score-page .score-panel {
+  background: #ffffff !important;
+  border-color: #dce3ea !important;
+  color: #17232f !important;
+  box-shadow: 0 8px 24px rgba(25,42,58,.06);
+}
+html[data-appearance="light"] .score-page .score-table-heading p,
+html[data-appearance="light"] .score-page .score-table th,
+html[data-appearance="light"] .score-page .event-number,
+html[data-appearance="light"] .score-page .event-type,
+html[data-appearance="light"] .score-page .score-detail-toggle {
+  color: #657687 !important;
+}
+html[data-appearance="light"] .score-page .score-table thead th {
+  background: #edf2f6 !important;
+  color: #405261 !important;
+}
+html[data-appearance="light"] .score-page .score-table td {
+  color: #263746;
+  border-top-color: #e1e7ed !important;
+}
+html[data-appearance="light"] .score-page .score-table tbody tr.event-summary-row:hover {
+  background: #f3f7fa !important;
+}
+html[data-appearance="light"] .score-page .event-flag {
+  background: #f1f5f8 !important;
+}
+html[data-appearance="light"] .score-page .event-detail-row > td {
+  background: #f3f6f9 !important;
+}
+html[data-appearance="light"] .score-page .event-detail-score,
+html[data-appearance="light"] .score-page .event-detail-note {
+  background: #ffffff !important;
+  border-color: #dce3ea !important;
+  color: #17232f !important;
+  box-shadow: 0 3px 12px rgba(25,42,58,.04);
+}
+html[data-appearance="light"] .score-page .event-detail-score h3,
+html[data-appearance="light"] .score-page .event-detail-note strong {
+  color: #17232f !important;
+}
+html[data-appearance="light"] .score-page .event-detail-score > p,
+html[data-appearance="light"] .score-page .event-detail-note > span:last-child {
+  color: #657687 !important;
+}
+html[data-appearance="light"] .score-page .score-detail-table th {
+  background: #edf2f6 !important;
+  color: #405261 !important;
+}
+html[data-appearance="light"] .score-page .score-detail-table td {
+  color: #405261 !important;
+  border-bottom-color: #e1e7ed !important;
+}
+html[data-appearance="light"] .score-page .score-detail-table td:last-child {
+  color: #2469b5 !important;
+}
+html[data-appearance="light"] .score-page .track-map-wrap {
+  background: radial-gradient(ellipse at center,#e8f2fb,transparent 72%) !important;
+}
+html[data-appearance="light"] .score-page .track-map {
+  filter: drop-shadow(0 2px 5px rgba(36,105,181,.18));
+}
+html[data-appearance="light"] .score-page .season-chip {
+  color: #405261 !important;
+  border-color: #dce3ea !important;
+  background: #f7f9fb !important;
+}
