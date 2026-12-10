@@ -2069,3 +2069,129 @@ html[data-appearance="light"] #statsDetailView .stats-official-result-cards stro
 html[data-appearance="light"] #statsDetailView .stats-official-table-wrap {border-color:#dce4eb!important}
 html[data-appearance="light"] #statsDetailView .stats-prediction-table thead th {background:#edf2f6!important;color:#405363!important;border-color:#dce4eb!important}
 html[data-appearance="light"] #statsDetailView .stats-prediction-table tbody td {background:#fff!important;color:#344656!important;border-color:#e4eaf0!important}
+
+
+/* Calendar top area – final light-mode polish */
+html[data-appearance="light"] #calendarPage .calendar-filters,
+html[data-appearance="light"] #calendarPage .calendar-views {
+  background:#ffffff!important;
+  border:1px solid #dce4eb!important;
+  box-shadow:0 2px 8px rgba(25,45,65,.045)!important;
+  padding:4px!important;
+  border-radius:12px!important;
+}
+html[data-appearance="light"] #calendarPage .cal-filter {
+  color:#526474!important;
+  background:transparent!important;
+  border:1px solid transparent!important;
+  font-weight:600!important;
+  transition:background .15s ease,color .15s ease,box-shadow .15s ease;
+}
+html[data-appearance="light"] #calendarPage .cal-filter:hover {
+  background:#f3f6f9!important;
+  color:#263746!important;
+}
+html[data-appearance="light"] #calendarPage .cal-filter.active {
+  background:linear-gradient(135deg,#ed1233,#c90025)!important;
+  color:#ffffff!important;
+  border-color:#c90025!important;
+  box-shadow:0 3px 8px rgba(201,0,37,.20)!important;
+}
+html[data-appearance="light"] #calendarPage .cal-view {
+  color:#526474!important;
+  background:transparent!important;
+  border:1px solid transparent!important;
+  font-weight:600!important;
+}
+html[data-appearance="light"] #calendarPage .cal-view:hover {
+  background:#f3f6f9!important;
+  color:#263746!important;
+}
+html[data-appearance="light"] #calendarPage .cal-view.active {
+  color:#1e4f80!important;
+  background:#edf4fb!important;
+  border-color:#c7d9e9!important;
+  box-shadow:inset 0 -2px #3978c8,0 1px 3px rgba(25,45,65,.06)!important;
+}
+
+/* Compact, balanced next-race card: no dark chips inside a light surface. */
+html[data-appearance="light"] #calendarPage .calendar-next {
+  position:relative;
+  min-height:0!important;
+  padding:22px 26px!important;
+  align-items:center!important;
+  background:
+    radial-gradient(ellipse at 92% 50%,rgba(225,6,0,.065),transparent 30%),
+    linear-gradient(110deg,#ffffff 0%,#fbfcfd 68%,#f7f9fc 100%)!important;
+  border:1px solid #dce4eb!important;
+  border-left:4px solid #e10600!important;
+  border-radius:15px!important;
+  box-shadow:0 5px 18px rgba(27,45,61,.045)!important;
+}
+html[data-appearance="light"] #calendarPage .calendar-next > div:first-child {
+  min-width:0;
+}
+html[data-appearance="light"] #calendarPage .calendar-next h2 {
+  color:#18232d!important;
+  font-size:26px!important;
+  letter-spacing:-.025em;
+  margin:10px 0 5px!important;
+}
+html[data-appearance="light"] #calendarPage .calendar-next p {
+  color:#657684!important;
+}
+html[data-appearance="light"] #calendarPage .calendar-next .status-pill {
+  background:#fff0f2!important;
+  color:#c90025!important;
+  border:1px solid #ffd1d8!important;
+  border-radius:6px!important;
+  letter-spacing:.035em;
+}
+html[data-appearance="light"] #calendarPage .calendar-next .next-meta {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px!important;
+  margin-top:14px!important;
+}
+html[data-appearance="light"] #calendarPage .calendar-next .meta-chip {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:8px 11px!important;
+  background:#f5f8fb!important;
+  border:1px solid #dce4eb!important;
+  border-radius:8px!important;
+  color:#405261!important;
+  font-size:12px!important;
+  font-weight:600;
+}
+html[data-appearance="light"] #calendarPage .calendar-next .race-flag {
+  display:grid;
+  place-items:center;
+  width:82px!important;
+  height:58px!important;
+  flex:0 0 82px;
+  background:#ffffff!important;
+  border:1px solid #e3e9ef!important;
+  border-radius:12px!important;
+  box-shadow:0 3px 12px rgba(27,45,61,.06)!important;
+}
+html[data-appearance="light"] #calendarPage .calendar-next .race-flag .flag-img {
+  width:58px!important;
+  height:39px!important;
+  object-fit:cover;
+  border-radius:4px;
+}
+@media(max-width:700px) {
+  html[data-appearance="light"] #calendarPage .calendar-next {
+    padding:17px!important;
+    gap:12px!important;
+  }
+  html[data-appearance="light"] #calendarPage .calendar-next h2 {font-size:21px!important}
+  html[data-appearance="light"] #calendarPage .calendar-next .race-flag {
+    width:58px!important;height:44px!important;flex-basis:58px;
+  }
+  html[data-appearance="light"] #calendarPage .calendar-next .race-flag .flag-img {
+    width:42px!important;height:28px!important;
+  }
+}
