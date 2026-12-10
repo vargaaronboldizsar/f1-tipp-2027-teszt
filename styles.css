@@ -1054,7 +1054,7 @@ button {
 @media(max-width:650px){.stats-donut-wrap{grid-template-columns:1fr 1.1fr;gap:8px;padding:9px}.stats-donut{max-width:120px}.stats-donut:before{inset:10px}.stats-donut-legend{gap:8px}.stats-donut-legend>div{font-size:9px;gap:5px}.stats-line-chart{height:165px}.stats-event-labels{grid-template-columns:repeat(auto-fit,minmax(26px,1fr))}}
 
 /* Statisztikai információs buborékok és tömör futamnézet */
-.stats-info{position:relative;display:inline-grid;place-items:center;width:15px;height:15px;margin-left:5px;padding:0;border:1px solid #6f8798;border-radius:50%;background:#132433;color:#b8cad8;font-size:10px;font-weight:800;line-height:1;cursor:help;vertical-align:middle}.stats-info:hover,.stats-info:focus-visible{color:#fff;border-color:#ff5269;outline:0}.stats-info::after{content:attr(data-tooltip);position:absolute;z-index:1000;left:0;right:auto;top:calc(100% + 8px);bottom:auto;width:220px;max-width:min(220px,calc(100vw - 42px));padding:9px 11px;border:1px solid #cbd6e0;border-radius:9px;background:#ffffff;color:#263746;font-size:11px;font-weight:500;line-height:1.45;text-align:left;white-space:normal;box-shadow:0 8px 24px rgba(20,35,50,.16);opacity:0;visibility:hidden;transform:translateY(-3px);transition:opacity .15s ease,transform .15s ease;pointer-events:none}.stats-info:hover::after,.stats-info:focus-visible::after{opacity:1;visibility:visible;transform:translateY(0)}.stats-detail-toggle{padding:6px 10px;border:1px solid #304452;border-radius:7px;background:#0d1a25;color:#cfe0ed;font-size:11px;cursor:pointer}.stats-detail-toggle:hover{border-color:#ff5269;color:#fff}.stats-detail-toggle span{margin-left:5px;color:#ff6579}.stats-event-detail-row.hidden{display:none}.stats-event-detail-row>td{padding:0 12px 12px!important;background:#08121b}.stats-event-detail-inner{max-width:520px;margin-left:auto;border:1px solid #203442;border-radius:9px;padding:8px 12px}.stats-event-player-table{min-width:0!important}.stats-event-player-table th,.stats-event-player-table td{padding:8px!important}.stats-kpi small .stats-info{font-size:9px}
+.stats-info{position:relative;display:inline-grid;place-items:center;width:15px;height:15px;margin-left:5px;padding:0;border:1px solid #6f8798;border-radius:50%;background:#132433;color:#b8cad8;font-size:10px;font-weight:800;line-height:1;cursor:help;vertical-align:middle}.stats-info:hover,.stats-info:focus-visible{color:#fff;border-color:#ff5269;outline:0}.stats-info::after{content:attr(data-tooltip);position:absolute;z-index:50;left:50%;bottom:calc(100% + 9px);width:220px;max-width:min(220px,75vw);padding:9px 11px;border:1px solid #354a5b;border-radius:8px;background:#101c28;color:#eaf1f7;font-size:11px;font-weight:500;line-height:1.45;text-align:left;white-space:normal;box-shadow:0 8px 25px #0009;opacity:0;visibility:hidden;transform:translate(-50%,4px);transition:opacity .15s ease,transform .15s ease;pointer-events:none}.stats-info:hover::after,.stats-info:focus-visible::after{opacity:1;visibility:visible;transform:translate(-50%,0)}.stats-detail-toggle{padding:6px 10px;border:1px solid #304452;border-radius:7px;background:#0d1a25;color:#cfe0ed;font-size:11px;cursor:pointer}.stats-detail-toggle:hover{border-color:#ff5269;color:#fff}.stats-detail-toggle span{margin-left:5px;color:#ff6579}.stats-event-detail-row.hidden{display:none}.stats-event-detail-row>td{padding:0 12px 12px!important;background:#08121b}.stats-event-detail-inner{max-width:520px;margin-left:auto;border:1px solid #203442;border-radius:9px;padding:8px 12px}.stats-event-player-table{min-width:0!important}.stats-event-player-table th,.stats-event-player-table td{padding:8px!important}.stats-kpi small .stats-info{font-size:9px}
 
 /* Futamonkénti statisztika – hivatalos eredmény + tippösszevetés */
 .stats-events-toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 0 16px;color:var(--muted,#9bb0c3)}
@@ -1950,424 +1950,120 @@ html[data-appearance="light"] #groupsPage input:focus{background:#fff!important;
 html[data-appearance="light"] #groupsPage #groupsStatus{color:#657684!important}
 html[data-appearance="light"] #groupsPage #myGroupsList .panel{background:#fff!important;color:#18232d!important}
 
-
-/* APEX LIGHT THEME – component-level refinement based on current screenshots */
-
-/* Calendar: expanded inline circuit detail and OpenF1 section */
-html[data-appearance="light"] #calendarPage .calendar-inline-detail,
-html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-detail {
-  background:#fff!important;color:#1b2732!important;border:1px solid #dce4eb!important;
-  box-shadow:0 8px 24px rgba(20,40,60,.06)!important;
-}
-html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-detail-head {
-  background:transparent!important;border-bottom:1px solid #e6ebf0!important;
-}
-html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-detail-head h2,
-html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-detail-head strong,
-html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-facts strong {
-  color:#18232d!important;
-}
-html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-detail-head p,
-html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-facts,
-html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-facts small {
-  color:#586b7b!important;
-}
-html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-number {
-  background:#f4f7fa!important;color:#526474!important;border-color:#dce4eb!important;
-}
-html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-map-wrap {
-  background:#f7f9fb!important;border:1px solid #e3e9ef!important;border-radius:12px!important;
-}
-html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-svg {
-  background-color:#fff!important;
-  background-image:linear-gradient(#e9eef3 1px,transparent 1px),linear-gradient(90deg,#e9eef3 1px,transparent 1px)!important;
-  border:1px solid #dce4eb!important;
-}
-html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-svg path {stroke:#1e3448!important}
-html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-svg .track-inner {stroke:#e10600!important}
-html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-stat {
-  background:#fff!important;border:1px solid #dce4eb!important;box-shadow:0 2px 8px rgba(20,40,60,.035)!important;
-}
-html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-stat small {color:#738392!important}
-html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-stat strong {color:#18232d!important}
-html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-facts {
-  border-top:1px solid #e6ebf0!important;
-}
-html[data-appearance="light"] #calendarPage .calendar-inline-detail .openf1-session-data {
-  background:#f7f9fb!important;border:1px solid #dce4eb!important;color:#344656!important;
-}
-html[data-appearance="light"] #calendarPage .calendar-inline-detail .openf1-session-data h3 {color:#1b2b39!important}
-html[data-appearance="light"] #calendarPage .calendar-inline-detail .openf1-data-grid>div {
-  background:#fff!important;border:1px solid #dce4eb!important;
-}
-html[data-appearance="light"] #calendarPage .calendar-inline-detail .openf1-data-grid small {color:#718291!important}
-html[data-appearance="light"] #calendarPage .calendar-inline-detail .openf1-data-grid strong {color:#1b2b39!important}
-html[data-appearance="light"] #calendarPage .calendar-inline-detail .openf1-note {color:#617382!important}
-html[data-appearance="light"] #calendarPage .calendar-inline-detail .openf1-link {color:#b30c22!important}
-
-/* Statistics detail view: actual root element is #statsDetailView */
-html[data-appearance="light"] #statsDetailView {
-  background:#fff!important;color:#1b2732!important;border:1px solid #dce4eb!important;
-  border-radius:14px!important;box-shadow:0 8px 24px rgba(20,40,60,.055)!important;
-}
-html[data-appearance="light"] #statsDetailView h2,
-html[data-appearance="light"] #statsDetailView h3,
-html[data-appearance="light"] #statsDetailView h4,
-html[data-appearance="light"] #statsDetailView strong,
-html[data-appearance="light"] #statsDetailView b {color:#18232d!important}
-html[data-appearance="light"] #statsDetailView p {color:#5d7080!important}
-html[data-appearance="light"] #statsDetailView label {color:#405363!important}
-html[data-appearance="light"] #statsDetailView .stats-control,
-html[data-appearance="light"] #statsDetailView select {
-  background:#f7f9fb!important;color:#1b2b39!important;border:1px solid #d6e0e8!important;
-  border-radius:9px!important;box-shadow:none!important;
-}
-html[data-appearance="light"] #statsDetailView .stats-compare-grid {gap:14px!important}
-html[data-appearance="light"] #statsDetailView .stats-compare-card {
-  background:linear-gradient(145deg,#fff,#f8fafc)!important;color:#344656!important;
-  border:1px solid #dce4eb!important;border-radius:12px!important;
-  box-shadow:0 3px 12px rgba(20,40,60,.045)!important;
-}
-html[data-appearance="light"] #statsDetailView .stats-compare-card strong {color:#18232d!important;font-size:17px!important}
-html[data-appearance="light"] #statsDetailView .stats-mini-bar {background:#e8edf2!important}
-html[data-appearance="light"] #statsDetailView .stats-data-table {background:#fff!important}
-html[data-appearance="light"] #statsDetailView .stats-data-table th {
-  background:#f1f5f8!important;color:#536777!important;border-bottom:1px solid #dce4eb!important;
-}
-html[data-appearance="light"] #statsDetailView .stats-data-table td {
-  background:#fff!important;color:#344656!important;border-bottom:1px solid #e7edf2!important;
-}
-html[data-appearance="light"] #statsDetailView .stats-category-label {color:#344656!important}
-html[data-appearance="light"] #statsDetailView .stats-category-label b {color:#18232d!important}
-html[data-appearance="light"] #statsDetailView .stats-category-track,
-html[data-appearance="light"] #statsDetailView .stats-player-bar {background:#e8edf2!important}
-html[data-appearance="light"] #statsDetailView .stats-player-row,
-html[data-appearance="light"] #statsDetailView .stats-best-row {background:#f8fafc!important;color:#344656!important;border:1px solid #e2e8ee!important;border-radius:10px!important}
-html[data-appearance="light"] #statsDetailView .stats-player-row :is(strong,b,small),
-html[data-appearance="light"] #statsDetailView .stats-best-row :is(strong,b,small) {color:#344656!important}
-html[data-appearance="light"] #statsDetailView .stats-donut {box-shadow:0 4px 16px rgba(20,40,60,.12)!important}
-html[data-appearance="light"] #statsDetailView .stats-donut:before {
-  background:radial-gradient(circle at 30% 20%,#fff,#f0f4f7 80%)!important;border:1px solid #dce4eb!important;
-}
-html[data-appearance="light"] #statsDetailView .stats-donut-center strong {color:#18232d!important}
-html[data-appearance="light"] #statsDetailView .stats-donut-center span {color:#657684!important}
-html[data-appearance="light"] #statsDetailView .stats-donut-legend {color:#405363!important}
-html[data-appearance="light"] #statsDetailView .stats-donut-legend>div {color:#405363!important}
-html[data-appearance="light"] #statsDetailView .stats-official-event {background:#fff!important;border:1px solid #dce4eb!important}
-html[data-appearance="light"] #statsDetailView .stats-official-summary {background:#fff!important;color:#1b2732!important}
-html[data-appearance="light"] #statsDetailView .stats-official-summary:hover,
-html[data-appearance="light"] #statsDetailView .stats-official-summary.expanded {background:#f5f8fb!important}
-html[data-appearance="light"] #statsDetailView .stats-official-name strong,
-html[data-appearance="light"] #statsDetailView .stats-official-fact strong {color:#1b2732!important}
-html[data-appearance="light"] #statsDetailView .stats-official-name small,
-html[data-appearance="light"] #statsDetailView .stats-official-fact small {color:#667987!important}
-html[data-appearance="light"] #statsDetailView .stats-official-round {background:#edf3f8!important;color:#315b7e!important}
-html[data-appearance="light"] #statsDetailView .stats-official-detail {background:#f8fafc!important;border-top:1px solid #e1e8ee!important}
-html[data-appearance="light"] #statsDetailView .stats-official-result-cards>div {background:#fff!important;border:1px solid #dce4eb!important}
-html[data-appearance="light"] #statsDetailView .stats-official-result-cards small {color:#667987!important}
-html[data-appearance="light"] #statsDetailView .stats-official-result-cards strong {color:#1b2732!important}
-html[data-appearance="light"] #statsDetailView .stats-official-table-wrap {border-color:#dce4eb!important}
-html[data-appearance="light"] #statsDetailView .stats-prediction-table thead th {background:#edf2f6!important;color:#405363!important;border-color:#dce4eb!important}
-html[data-appearance="light"] #statsDetailView .stats-prediction-table tbody td {background:#fff!important;color:#344656!important;border-color:#e4eaf0!important}
-
-
-/* Calendar top area – final light-mode polish */
-html[data-appearance="light"] #calendarPage .calendar-filters,
-html[data-appearance="light"] #calendarPage .calendar-views {
-  background:#ffffff!important;
-  border:1px solid #dce4eb!important;
-  box-shadow:0 2px 8px rgba(25,45,65,.045)!important;
-  padding:4px!important;
-  border-radius:12px!important;
-}
-html[data-appearance="light"] #calendarPage .cal-filter {
-  color:#526474!important;
-  background:transparent!important;
-  border:1px solid transparent!important;
-  font-weight:600!important;
-  transition:background .15s ease,color .15s ease,box-shadow .15s ease;
-}
-html[data-appearance="light"] #calendarPage .cal-filter:hover {
-  background:#f3f6f9!important;
-  color:#263746!important;
-}
-html[data-appearance="light"] #calendarPage .cal-filter.active {
-  background:linear-gradient(135deg,#ed1233,#c90025)!important;
-  color:#ffffff!important;
-  border-color:#c90025!important;
-  box-shadow:0 3px 8px rgba(201,0,37,.20)!important;
-}
-html[data-appearance="light"] #calendarPage .cal-view {
-  color:#526474!important;
-  background:transparent!important;
-  border:1px solid transparent!important;
-  font-weight:600!important;
-}
-html[data-appearance="light"] #calendarPage .cal-view:hover {
-  background:#f3f6f9!important;
-  color:#263746!important;
-}
-html[data-appearance="light"] #calendarPage .cal-view.active {
-  color:#1e4f80!important;
-  background:#edf4fb!important;
-  border-color:#c7d9e9!important;
-  box-shadow:inset 0 -2px #3978c8,0 1px 3px rgba(25,45,65,.06)!important;
-}
-
-/* Compact, balanced next-race card: no dark chips inside a light surface. */
-html[data-appearance="light"] #calendarPage .calendar-next {
-  position:relative;
-  min-height:0!important;
-  padding:22px 26px!important;
-  align-items:center!important;
-  background:
-    radial-gradient(ellipse at 92% 50%,rgba(225,6,0,.065),transparent 30%),
-    linear-gradient(110deg,#ffffff 0%,#fbfcfd 68%,#f7f9fc 100%)!important;
-  border:1px solid #dce4eb!important;
-  border-left:4px solid #e10600!important;
-  border-radius:15px!important;
-  box-shadow:0 5px 18px rgba(27,45,61,.045)!important;
-}
-html[data-appearance="light"] #calendarPage .calendar-next > div:first-child {
-  min-width:0;
-}
-html[data-appearance="light"] #calendarPage .calendar-next h2 {
-  color:#18232d!important;
-  font-size:26px!important;
-  letter-spacing:-.025em;
-  margin:10px 0 5px!important;
-}
-html[data-appearance="light"] #calendarPage .calendar-next p {
-  color:#657684!important;
-}
-html[data-appearance="light"] #calendarPage .calendar-next .status-pill {
-  background:#fff0f2!important;
-  color:#c90025!important;
-  border:1px solid #ffd1d8!important;
-  border-radius:6px!important;
-  letter-spacing:.035em;
-}
-html[data-appearance="light"] #calendarPage .calendar-next .next-meta {
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px!important;
-  margin-top:14px!important;
-}
-html[data-appearance="light"] #calendarPage .calendar-next .meta-chip {
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  padding:8px 11px!important;
-  background:#f5f8fb!important;
-  border:1px solid #dce4eb!important;
-  border-radius:8px!important;
-  color:#405261!important;
-  font-size:12px!important;
-  font-weight:600;
-}
-html[data-appearance="light"] #calendarPage .calendar-next .race-flag {
-  display:grid;
-  place-items:center;
-  width:82px!important;
-  height:58px!important;
-  flex:0 0 82px;
-  background:#ffffff!important;
-  border:1px solid #e3e9ef!important;
-  border-radius:12px!important;
-  box-shadow:0 3px 12px rgba(27,45,61,.06)!important;
-}
-html[data-appearance="light"] #calendarPage .calendar-next .race-flag .flag-img {
-  width:58px!important;
-  height:39px!important;
-  object-fit:cover;
-  border-radius:4px;
-}
-@media(max-width:700px) {
-  html[data-appearance="light"] #calendarPage .calendar-next {
-    padding:17px!important;
-    gap:12px!important;
+/* APEX MOBILE PASS — layout-only refinements; desktop and theme palettes untouched. */
+@media (max-width:760px) {
+  html, body { max-width:100%; overflow-x:hidden; }
+  .app, .main, .content, #statsPage { min-width:0; width:100%; max-width:100%; }
+  .sidebar { width:100%; max-width:100%; box-sizing:border-box; overflow:visible; }
+  .brand { min-height:48px; gap:10px; }
+  .brand-logo { white-space:nowrap; }
+  .brand-sub { white-space:nowrap; }
+  .nav {
+    display:flex; flex-wrap:nowrap; align-items:center; gap:6px;
+    width:100%; max-width:100%; overflow-x:auto; overflow-y:hidden;
+    padding:3px 2px 7px; margin:0; scrollbar-width:none;
+    -webkit-overflow-scrolling:touch; scroll-snap-type:x proximity;
+    touch-action:pan-x;
   }
-  html[data-appearance="light"] #calendarPage .calendar-next h2 {font-size:21px!important}
-  html[data-appearance="light"] #calendarPage .calendar-next .race-flag {
-    width:58px!important;height:44px!important;flex-basis:58px;
+  .nav::-webkit-scrollbar { display:none; }
+  .nav button {
+    flex:0 0 auto; width:auto; min-width:max-content; min-height:42px;
+    display:inline-flex; align-items:center; justify-content:center; gap:7px;
+    padding:9px 13px; white-space:nowrap; scroll-snap-align:start;
+    font-size:13px; line-height:1.15;
   }
-  html[data-appearance="light"] #calendarPage .calendar-next .race-flag .flag-img {
-    width:42px!important;height:28px!important;
+  .nav button span:first-child { width:auto; min-width:16px; font-size:15px; }
+  .nav .divider { display:none; }
+  .sidebar-bottom { display:none; }
+  .topbar {
+    display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between;
+    gap:6px; min-height:48px; padding:6px 10px; overflow:hidden;
   }
-}
+  .countdown { display:flex; flex:0 1 auto; gap:4px; min-width:0; }
+  .count { width:36px; min-width:0; padding:4px 1px; }
+  .count strong { font-size:15px; }
+  .count small { font-size:8px; }
+  .countdown-label, .top-icon { display:none; }
+  .user-chip { min-width:0; margin-left:auto; gap:5px; }
+  .user-chip>div { max-width:76px; }
+  .user-chip .avatar { width:27px; height:27px; }
+  .appearance-toggle { min-width:36px; min-height:36px; padding:6px 8px; }
+  .content { padding:0 12px 26px; }
 
-/* APEX mobile refinement – navigation, info controls, KPI cards and chart */
-/* Reset global button dimensions that were stretching the tiny info buttons. */
-.stats-kpi .stats-info,
-.stats-panel .stats-info,
-.stats-detail-view .stats-info,
-.stats-donut-legend .stats-info {
-  appearance:none!important;
-  -webkit-appearance:none!important;
-  box-sizing:border-box!important;
-  display:inline-flex!important;
-  align-items:center!important;
-  justify-content:center!important;
-  flex:0 0 18px!important;
-  width:18px!important;
-  min-width:18px!important;
-  max-width:18px!important;
-  height:18px!important;
-  min-height:18px!important;
-  max-height:18px!important;
-  aspect-ratio:1/1!important;
-  padding:0!important;
-  margin:0 0 0 5px!important;
-  border:1px solid #9aabba!important;
-  border-radius:50%!important;
-  background:#edf3f8!important;
-  color:#42576a!important;
-  font-family:inherit!important;
-  font-size:11px!important;
-  font-weight:700!important;
-  line-height:1!important;
-  letter-spacing:0!important;
-  box-shadow:none!important;
-  vertical-align:middle!important;
-  transform:none!important;
-}
-.stats-kpi .stats-info::after,
-.stats-panel .stats-info::after,
-.stats-detail-view .stats-info::after,
-.stats-donut-legend .stats-info::after {
-  width: min(230px, calc(100vw - 42px));
-  max-width:calc(100vw - 42px);
-  z-index:100;
-}
-
-@media(max-width:760px){
-  /* Compact, touch-friendly horizontal navigation without oversized clipped buttons. */
-  .sidebar{padding:9px 12px 7px!important;}
-  .brand{min-height:42px!important;padding:0 5px 7px!important;margin:0 0 6px!important;}
-  .brand-logo{font-size:21px!important;}
-  .brand-sub{font-size:9px!important;letter-spacing:2px!important;}
-  .nav{
-    display:flex!important;
-    flex-wrap:nowrap!important;
-    gap:6px!important;
-    width:100%!important;
-    overflow-x:auto!important;
-    overflow-y:hidden!important;
-    padding:2px 1px 5px!important;
-    scrollbar-width:none!important;
-    -webkit-overflow-scrolling:touch;
-    scroll-snap-type:x proximity;
+  /* Statistics overview cards: stable two-column rhythm without cramped text. */
+  #statsPage .stats-hero { padding:18px 16px; min-height:0; border-radius:14px; }
+  #statsPage .stats-hero h1 { font-size:clamp(23px,6vw,30px); line-height:1.12; }
+  #statsPage .stats-hero p { max-width:38ch; font-size:12px; line-height:1.5; }
+  #statsPage .stats-refresh { min-height:38px; margin-top:12px; }
+  #statsPage .stats-group-filter { display:grid; grid-template-columns:1fr; gap:8px; padding:13px; }
+  #statsPage .stats-group-filter label { font-size:12px; }
+  #statsPage .stats-control { width:100%; max-width:100%; min-height:42px; box-sizing:border-box; }
+  #statsPage .stats-group-filter p { margin:0; font-size:11px; }
+  #statsPage .stats-section-tabs {
+    display:flex; flex-wrap:nowrap; gap:5px; max-width:100%; overflow-x:auto;
+    overflow-y:hidden; padding:5px; margin:10px 0 12px;
+    scrollbar-width:none; -webkit-overflow-scrolling:touch;
+    scroll-snap-type:x proximity; touch-action:pan-x;
   }
-  .nav::-webkit-scrollbar{display:none!important}
-  .nav button{
-    flex:0 0 auto!important;
-    min-height:40px!important;
-    padding:8px 11px!important;
-    border-radius:9px!important;
-    font-size:12px!important;
-    line-height:1.15!important;
-    white-space:nowrap!important;
-    scroll-snap-align:start;
+  #statsPage .stats-section-tabs::-webkit-scrollbar { display:none; }
+  #statsPage .stats-section-tabs button {
+    flex:0 0 auto; min-height:40px; padding:9px 13px;
+    font-size:12px; white-space:nowrap; scroll-snap-align:start;
   }
-  .nav button span:first-child{width:auto!important;margin-right:5px!important;font-size:14px!important;}
-  .nav .divider{display:none!important}
-
-  /* KPI cards: predictable title/icon/value flow; info remains a small inline control. */
-  .stats-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;}
-  .stats-kpi{position:relative;display:grid!important;grid-template-columns:34px minmax(0,1fr)!important;align-items:center!important;gap:9px!important;min-width:0!important;padding:12px 10px!important;}
-  .stats-kpi-icon{grid-column:1;grid-row:1 / span 3;width:34px!important;height:34px!important;font-size:17px!important;}
-  .stats-kpi>div{grid-column:2;min-width:0!important;gap:3px!important;}
-  .stats-kpi small{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:3px!important;font-size:10px!important;line-height:1.3!important;}
-  .stats-kpi strong{font-size:clamp(17px,5vw,21px)!important;line-height:1.15!important;overflow-wrap:anywhere!important;}
-  .stats-kpi span:not(.stats-kpi-icon){font-size:10px!important;line-height:1.35!important;}
-  .stats-kpi .stats-info{width:17px!important;min-width:17px!important;height:17px!important;min-height:17px!important;flex-basis:17px!important;font-size:10px!important;}
-
-  /* Keep the line chart and its race labels together in a horizontal swipe area. */
-  #pointsChart{width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;}
-  #pointsChart .stats-line-chart{width:680px!important;min-width:680px!important;height:175px!important;overflow:hidden!important;}
-  #pointsChart .stats-line-chart svg{width:100%!important;height:100%!important;display:block!important;}
-  #pointsChart .stats-event-labels{display:flex!important;flex-wrap:nowrap!important;gap:0!important;width:680px!important;min-width:680px!important;overflow:visible!important;padding:8px 0 2px!important;}
-  #pointsChart .stats-event-labels>span{flex:0 0 calc(680px / 24)!important;min-width:0!important;max-width:none!important;font-size:9px!important;white-space:nowrap!important;text-align:center!important;}
-  #pointsChart .stats-event-labels small{font-size:8px!important;}
-  .stats-trend-panel{min-width:0!important;overflow:hidden!important;}
-  .stats-panel-heading{align-items:flex-start!important;flex-wrap:wrap!important;}
-  .stats-footnote{font-size:11px!important;line-height:1.45!important;}
-
-  /* Donut: prevent the center value from disappearing against a dark center. */
-  .stats-donut-wrap{grid-template-columns:minmax(104px,.85fr) minmax(0,1.15fr)!important;gap:9px!important;padding:10px!important;}
-  .stats-donut{width:min(100%,118px)!important;}
-  .stats-donut:before{background:#fff!important;border-color:#dce4eb!important;}
-  .stats-donut-center strong{color:#17232e!important;font-size:21px!important;}
-  .stats-donut-center span{color:#657684!important;}
-  .stats-donut-legend{min-width:0!important;gap:8px!important;}
-  .stats-donut-legend>div{grid-template-columns:8px minmax(0,1fr) auto!important;font-size:10px!important;}
-}
-@media(max-width:390px){
-  .stats-kpi{grid-template-columns:29px minmax(0,1fr)!important;padding:10px 8px!important;gap:7px!important;}
-  .stats-kpi-icon{width:29px!important;height:29px!important;font-size:15px!important;}
-  .stats-kpi small{font-size:9px!important;}
-  .stats-kpi .stats-info{width:16px!important;min-width:16px!important;height:16px!important;min-height:16px!important;flex-basis:16px!important;}
-  .stats-donut-wrap{grid-template-columns:100px minmax(0,1fr)!important;}
-  .stats-donut{width:96px!important;}
-}
-
-
-/* Tooltip opens below the info icon; keep it visible outside KPI card bounds. */
-#statsPage .stats-kpi,
-#statsPage .stats-kpi > *,
-#statsPage .stats-panel,
-#statsPage .stats-donut-legend,
-#statsPage .stats-donut-legend > div {
-  overflow:visible!important;
-}
-#statsPage .stats-kpi .stats-info,
-#statsPage .stats-panel .stats-info,
-#statsPage .stats-detail-view .stats-info,
-#statsPage .stats-donut-legend .stats-info {
-  position:relative!important;
-  z-index:20!important;
-}
-#statsPage .stats-info::after {
-  top:calc(100% + 8px)!important;
-  bottom:auto!important;
-  left:0!important;
-  right:auto!important;
-  transform:translateY(-3px)!important;
-  width:220px!important;
-  max-width:min(220px,calc(100vw - 42px))!important;
-  white-space:normal!important;
-}
-#statsPage .stats-info:hover::after,
-#statsPage .stats-info:focus-visible::after {
-  transform:translateY(0)!important;
-  z-index:1001!important;
-}
-@media(max-width:760px) {
-  #statsPage .stats-info::after {
-    width:min(220px,calc(100vw - 42px))!important;
-    max-width:calc(100vw - 42px)!important;
+  #statsPage .stats-kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  #statsPage .stats-kpi {
+    min-height:112px; box-sizing:border-box; padding:12px 10px;
+    display:grid; grid-template-columns:34px minmax(0,1fr); align-content:center;
+    align-items:center; column-gap:9px; row-gap:5px;
   }
+  #statsPage .stats-kpi-icon { width:34px; height:34px; grid-row:1 / span 3; font-size:17px; }
+  #statsPage .stats-kpi>div { min-width:0; gap:3px; }
+  #statsPage .stats-kpi small { display:flex; align-items:center; flex-wrap:wrap; gap:3px; font-size:10px; line-height:1.25; }
+  #statsPage .stats-kpi strong { font-size:clamp(17px,5vw,21px); line-height:1.15; overflow-wrap:anywhere; }
+  #statsPage .stats-kpi span:not(.stats-kpi-icon) { font-size:10px; line-height:1.35; overflow-wrap:anywhere; }
+  #statsPage .stats-main-grid, #statsPage .stats-lower-grid { grid-template-columns:minmax(0,1fr); gap:11px; }
+  #statsPage .stats-panel { min-width:0; padding:14px 12px; border-radius:13px; }
+  #statsPage .stats-panel-heading { align-items:flex-start; gap:8px; margin-bottom:13px; }
+  #statsPage .stats-panel-heading h2 { font-size:15px; line-height:1.25; }
+  #statsPage .stats-legend { flex:0 0 auto; font-size:10px; }
+  #statsPage .stats-event-chart { width:100%; max-width:100%; box-sizing:border-box; overflow-x:auto; overflow-y:hidden; }
+  #statsPage .stats-line-chart { width:100%; min-width:0; height:180px; overflow:hidden; }
+  #statsPage .stats-line-chart svg { display:block; width:100%; height:100%; }
+  #statsPage .stats-footnote { margin-top:12px; font-size:11px; line-height:1.45; }
+  #statsPage .stats-category-list { gap:14px; }
+  #statsPage .stats-donut-wrap { grid-template-columns:minmax(0,1fr); justify-items:center; gap:14px; }
+  #statsPage .stats-donut-legend { width:100%; }
+  #statsPage .stats-player-row { grid-template-columns:26px minmax(0,1fr) auto; gap:8px; }
+  #statsPage .stats-best-row { grid-template-columns:27px minmax(0,1fr) auto; gap:8px; }
+  #statsPage .stats-best-row strong { white-space:normal; line-height:1.3; }
+  #statsPage .stats-info {
+    width:17px; height:17px; min-height:17px; margin-left:3px;
+    flex:0 0 17px; font-size:10px; line-height:1;
+  }
+  #statsPage .stats-info::after { position:fixed; left:50%; bottom:18px; width:min(270px,calc(100vw - 36px)); max-width:calc(100vw - 36px); transform:translate(-50%,6px); }
+  #statsPage .stats-info:focus-visible::after { transform:translate(-50%,0); }
+  #statsPage .stats-detail-view { min-width:0; padding:14px 12px; overflow-x:hidden; }
+  #statsPage .stats-detail-view h2 { font-size:18px; line-height:1.25; }
+  #statsPage .stats-events-toolbar { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+  #statsPage .stats-events-toolbar label { display:grid; gap:5px; min-width:0; font-size:11px; }
+  #statsPage .stats-events-toolbar #statsOfficialStatus { grid-column:1 / -1; margin:0; font-size:10px; line-height:1.4; }
+  #statsPage .stats-official-summary { grid-template-columns:28px minmax(0,1fr) auto; gap:7px; padding:11px 9px; }
+  #statsPage .stats-official-summary > :nth-child(n+4) { grid-column:2 / -1; }
+  #statsPage .stats-compare-grid { grid-template-columns:minmax(0,1fr); gap:9px; }
+  #statsPage .stats-compare-card { padding:13px; min-width:0; overflow-wrap:anywhere; }
+  #statsPage .stats-detail-view table { min-width:560px; }
+  #statsPage .stats-detail-view > div:has(> table) { max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
 }
-
-
-/* Tooltip stacking + centered anchor: prevent the adjacent KPI card from covering it. */
-#statsPage .stats-kpi {
-  position:relative!important;
-  z-index:1;
-}
-#statsPage .stats-kpi:has(.stats-info:hover),
-#statsPage .stats-kpi:has(.stats-info:focus-visible),
-#statsPage .stats-kpi:focus-within {
-  z-index:80!important;
-}
-#statsPage .stats-kpi .stats-info::after {
-  left:50%!important;
-  right:auto!important;
-  transform:translate(-50%,-3px)!important;
-  z-index:200!important;
-}
-#statsPage .stats-kpi .stats-info:hover::after,
-#statsPage .stats-kpi .stats-info:focus-visible::after {
-  transform:translate(-50%,0)!important;
-  z-index:201!important;
+@media (max-width:420px) {
+  .brand-logo { font-size:19px; }
+  .brand-sub { font-size:8px; letter-spacing:1.5px; }
+  .nav button { padding:8px 11px; font-size:12px; }
+  .topbar { gap:4px; padding-left:8px; padding-right:8px; }
+  .count { width:32px; }
+  .user-chip>div { max-width:62px; }
+  #statsPage .stats-kpi { min-height:108px; padding:10px 8px; grid-template-columns:30px minmax(0,1fr); column-gap:7px; }
+  #statsPage .stats-kpi-icon { width:30px; height:30px; font-size:15px; }
+  #statsPage .stats-kpi small { font-size:9px; }
+  #statsPage .stats-kpi span:not(.stats-kpi-icon) { font-size:9px; }
+  #statsPage .stats-panel-heading { flex-wrap:wrap; }
 }
