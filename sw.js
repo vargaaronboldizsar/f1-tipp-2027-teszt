@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'apex-shell-';
-const CACHE_VERSION = 'apex-shell-20261209-google-popup-fix01';
-const SHELL = ['./', './index.html', './app.js?v=20261209-google-popup-fix01', './styles.css?v=20261209-google-popup-fix01', './site.webmanifest'];
+const CACHE_VERSION = 'apex-shell-20261210-light-theme-pass01';
+const SHELL = ['./', './index.html', './app.js?v=20261210-light-theme-pass01', './styles.css?v=20261210-light-theme-pass01', './site.webmanifest'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_VERSION).then(cache => cache.addAll(SHELL)).catch(() => {}));
 });

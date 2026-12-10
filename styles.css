@@ -1846,266 +1846,88 @@ button, .nav button, .account-nav-item { min-height:40px; }
 @media(max-width:600px){.mini-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.mini-stat{border-right:0;border-bottom:1px solid var(--line)}.category{min-height:132px}}
 
 
-/* APEX Tippjáték – világos mód finomhangolása
-   Csak a Tippjáték oldal mezőit és kártyáit érinti. */
-html[data-appearance="light"] #tipsPage .panel,
-html[data-appearance="light"] #tipsPage .tips-input-card,
-html[data-appearance="light"] #tipsPage .tips-reference-panel {
-  background: #ffffff !important;
-  border-color: #dce3ea !important;
-  color: #17232f !important;
-  box-shadow: 0 5px 18px rgba(27,45,61,.045);
+/* APEX LIGHT MODE – calendar, ranking and statistics (latest theme pass) */
+html[data-appearance="light"] #calendarPage .calendar-count,
+html[data-appearance="light"] #calendarPage .calendar-filters,
+html[data-appearance="light"] #calendarPage .calendar-views {
+  background:#f7f9fb !important;border-color:#dce4eb !important;color:#263746 !important;
 }
-html[data-appearance="light"] #tipsPage #tipRaceSelect,
-html[data-appearance="light"] #tipsPage input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
-html[data-appearance="light"] #tipsPage .tips-input-card input {
-  background: #f8fafc !important;
-  color: #17232f !important;
-  border: 1px solid #d5dee7 !important;
-  border-radius: 9px;
-  box-shadow: none;
-  color-scheme: light;
+html[data-appearance="light"] #calendarPage .cal-filter,
+html[data-appearance="light"] #calendarPage .cal-view {color:#526474 !important}
+html[data-appearance="light"] #calendarPage .cal-view.active {
+  background:#e8f0f8 !important;color:#1d4f82 !important;border-color:#9db9d4 !important;
+  box-shadow:inset 0 -2px #3978c8 !important;
 }
-html[data-appearance="light"] #tipsPage #tipRaceSelect:focus,
-html[data-appearance="light"] #tipsPage input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):focus,
-html[data-appearance="light"] #tipsPage .tips-input-card input:focus {
-  background: #ffffff !important;
-  border-color: #3978c8 !important;
-  outline: 0;
-  box-shadow: 0 0 0 3px rgba(57,120,200,.13) !important;
+html[data-appearance="light"] #calendarPage .calendar-next {
+  background:linear-gradient(110deg,#fff,#f5f8fb) !important;
+  border:1px solid #dce4eb !important;border-left:3px solid #e10600 !important;
+  color:#18232d !important;box-shadow:0 5px 18px rgba(27,45,61,.045) !important;
 }
-html[data-appearance="light"] #tipsPage input::placeholder {
-  color: #8795a3 !important;
-  opacity: 1;
+html[data-appearance="light"] #calendarPage .calendar-next :is(h1,h2,h3,strong) {color:#18232d !important}
+html[data-appearance="light"] #calendarPage .calendar-next :is(p,small,span) {color:#657684}
+html[data-appearance="light"] #calendarPage .calendar-race {
+  background:#fff !important;border:1px solid #dce4eb !important;border-left:3px solid #e10600 !important;
+  color:#18232d !important;box-shadow:0 2px 8px rgba(27,45,61,.035) !important;
 }
-html[data-appearance="light"] #tipsPage .tips-input-card h3,
-html[data-appearance="light"] #tipsPage .panel h3 {
-  color: #17232f;
+html[data-appearance="light"] #calendarPage .calendar-race.sprint {border-left-color:#2587ff !important}
+html[data-appearance="light"] #calendarPage .calendar-race :is(.race-number,.race-main small,.race-date,.race-open) {color:#647687 !important}
+html[data-appearance="light"] #calendarPage .calendar-race .race-main strong {color:#18232d !important}
+html[data-appearance="light"] #calendarPage .calendar-race .race-flag {background:#f0f3f6 !important}
+html[data-appearance="light"] #calendarPage .race-type {background:#fff3df !important;color:#80551a !important}
+html[data-appearance="light"] #calendarPage .race-type.sprint {background:#e8f2ff !important;color:#205b9a !important}
+html[data-appearance="light"] #calendarPage :is(.month-grid,.month-day,.track-picker,.track-map-wrap,.track-detail,.track-stat) {
+  background:#fff !important;border-color:#dce4eb !important;color:#18232d !important;
 }
-html[data-appearance="light"] #tipsPage .tips-input-card > p,
-html[data-appearance="light"] #tipsPage #tipRaceInfo,
-html[data-appearance="light"] #tipsPage .tips-field-help {
-  color: #657687;
-}
-html[data-appearance="light"] #tipsPage .tips-input-card label,
-html[data-appearance="light"] #tipsPage .tips-race-select-wrap label {
-  color: #405261;
-}
+html[data-appearance="light"] #calendarPage :is(.month-day small,.track-stat small,.track-detail p) {color:#657684 !important}
+html[data-appearance="light"] #calendarPage :is(.track-stat strong,.track-detail h2) {color:#18232d !important}
 
+/* Ranking cards and expanded event detail tables */
+html[data-appearance="light"] #rankingPage .rank-card,
+html[data-appearance="light"] #rankingPage .rank-card.team-card {
+  background:linear-gradient(145deg,#fff,#f5f8fb) !important;
+  border:1px solid #dce4eb !important;color:#18232d !important;
+  box-shadow:0 5px 18px rgba(27,45,61,.05) !important;
+}
+html[data-appearance="light"] #rankingPage .rank-card :is(.rank-position,.rank-name,.rank-total,strong,span) {
+  color:#18232d !important;
+}
+html[data-appearance="light"] #rankingPage .team-card-glow {opacity:.10 !important}
+html[data-appearance="light"] #rankingPage .rank-first {border-color:#9db9d4 !important}
+html[data-appearance="light"] #rankingPage :is(.score-table,.score-detail-table) :is(th,td) {
+  border-color:#e1e7ed !important;
+}
+html[data-appearance="light"] #rankingPage :is(.score-table,.score-detail-table) th {
+  background:#f0f4f7 !important;color:#526474 !important;
+}
+html[data-appearance="light"] #rankingPage :is(.score-table,.score-detail-table) td {
+  background:#fff !important;color:#263746 !important;
+}
+html[data-appearance="light"] #rankingPage .event-detail-row>td {background:#f3f6f9 !important}
+html[data-appearance="light"] #rankingPage :is(.event-detail-score,.event-detail-note) {
+  background:#fff !important;border:1px solid #dce4eb !important;color:#263746 !important;
+}
+html[data-appearance="light"] #rankingPage :is(.event-detail-score h3,.event-detail-note strong) {color:#18232d !important}
+html[data-appearance="light"] #rankingPage :is(.event-detail-score>p,.event-detail-note p) {color:#657684 !important}
 
-/* APEX – egységes világos téma: naptár, statisztika és ranglista */
-html[data-appearance="light"] .calendar-page,
-html[data-appearance="light"] .score-page,
-html[data-appearance="light"] .apex-stats-page {
-  color: var(--ds-text, #18232d);
+/* Statistics dashboard */
+html[data-appearance="light"] #statsPage .stats-hero {
+  background:linear-gradient(110deg,#fff 0%,#f4f7fa 72%,#fff4f4 100%) !important;
+  border-color:#dce4eb !important;color:#18232d !important;
 }
-html[data-appearance="light"] .calendar-heading p,
-html[data-appearance="light"] .calendar-section-title p,
-html[data-appearance="light"] .calendar-count,
-html[data-appearance="light"] .month-legend,
-html[data-appearance="light"] .track-caption,
-html[data-appearance="light"] .score-status {
-  color: #657684 !important;
+html[data-appearance="light"] #statsPage .stats-hero :is(h1,h2,h3,strong) {color:#18232d !important}
+html[data-appearance="light"] #statsPage .stats-hero :is(p,.stats-live-note) {color:#657684 !important}
+html[data-appearance="light"] #statsPage :is(.stats-panel,.stats-kpi,.stats-card,.stats-chart-card) {
+  background:#fff !important;border:1px solid #dce4eb !important;color:#18232d !important;
+  box-shadow:0 3px 12px rgba(27,45,61,.04) !important;
 }
-html[data-appearance="light"] .calendar-count,
-html[data-appearance="light"] .calendar-filters,
-html[data-appearance="light"] .calendar-views {
-  background: #f7f9fb !important;
-  border-color: #dce4eb !important;
-  color: #263746 !important;
+html[data-appearance="light"] #statsPage :is(.stats-panel-heading h2,.stats-kpi strong,.stats-card strong) {color:#18232d !important}
+html[data-appearance="light"] #statsPage :is(.stats-legend,.stats-kpi small,.stats-card small) {color:#657684 !important}
+html[data-appearance="light"] #statsPage .stats-event-chart {
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 48px,#e7edf2 49px,transparent 50px) !important;
+  border-bottom-color:#dce4eb !important;
 }
-html[data-appearance="light"] .cal-filter,
-html[data-appearance="light"] .cal-view {
-  color: #526474 !important;
-}
-html[data-appearance="light"] .cal-view.active {
-  background: #e8f0f8 !important;
-  color: #1d4f82 !important;
-  border-color: #9db9d4 !important;
-  box-shadow: inset 0 -2px #3978c8 !important;
-}
-html[data-appearance="light"] .calendar-next {
-  background: linear-gradient(110deg,#ffffff,#f5f8fb) !important;
-  border-color: #dce4eb !important;
-  border-left-color: #e10600 !important;
-  color: #18232d !important;
-  box-shadow: 0 5px 18px rgba(27,45,61,.045);
-}
-html[data-appearance="light"] .calendar-next h2,
-html[data-appearance="light"] .calendar-next h3,
-html[data-appearance="light"] .calendar-next strong {
-  color: #18232d !important;
-}
-html[data-appearance="light"] .calendar-next p,
-html[data-appearance="light"] .calendar-next small {
-  color: #657684 !important;
-}
-html[data-appearance="light"] .calendar-race {
-  background: #ffffff !important;
-  border-color: #dce4eb !important;
-  border-left-color: #e10600 !important;
-  color: #18232d !important;
-  box-shadow: 0 2px 8px rgba(27,45,61,.035);
-}
-html[data-appearance="light"] .calendar-race.sprint {
-  border-left-color: #2587ff !important;
-}
-html[data-appearance="light"] .calendar-race:hover,
-html[data-appearance="light"] .calendar-race.selected {
-  background: #f6f9fc !important;
-  border-color: #a9bfd3 !important;
-}
-html[data-appearance="light"] .race-number,
-html[data-appearance="light"] .race-main small,
-html[data-appearance="light"] .race-date,
-html[data-appearance="light"] .race-open {
-  color: #647687 !important;
-}
-html[data-appearance="light"] .race-main strong {
-  color: #18232d !important;
-}
-html[data-appearance="light"] .race-flag {
-  background: #f0f3f6 !important;
-}
-html[data-appearance="light"] .race-type {
-  background: #fff3df !important;
-  color: #80551a !important;
-}
-html[data-appearance="light"] .race-type.sprint {
-  background: #e8f2ff !important;
-  color: #205b9a !important;
-}
-html[data-appearance="light"] .month-grid,
-html[data-appearance="light"] .month-day,
-html[data-appearance="light"] .track-picker,
-html[data-appearance="light"] .track-map-wrap,
-html[data-appearance="light"] .track-detail,
-html[data-appearance="light"] .track-stat {
-  background: #ffffff !important;
-  border-color: #dce4eb !important;
-  color: #18232d !important;
-}
-html[data-appearance="light"] .month-day,
-html[data-appearance="light"] .track-stat {
-  box-shadow: none !important;
-}
-html[data-appearance="light"] .month-day small,
-html[data-appearance="light"] .track-stat small,
-html[data-appearance="light"] .track-detail p,
-html[data-appearance="light"] .track-stats span {
-  color: #657684 !important;
-}
-html[data-appearance="light"] .track-stat strong,
-html[data-appearance="light"] .track-detail h2 {
-  color: #18232d !important;
-}
-
-/* Ranglista: a csapatszín csak díszítőelem, a szöveg minden esetben kontrasztos. */
-html[data-appearance="light"] .score-page .rank-card,
-html[data-appearance="light"] .score-page .rank-card.team-card {
-  background: linear-gradient(145deg,#ffffff,#f5f8fb) !important;
-  border-color: #dce4eb !important;
-  color: #18232d !important;
-  box-shadow: 0 5px 18px rgba(27,45,61,.05) !important;
-}
-html[data-appearance="light"] .score-page .rank-card::before,
-html[data-appearance="light"] .score-page .rank-card::after {
-  opacity: .10 !important;
-}
-html[data-appearance="light"] .score-page .rank-position,
-html[data-appearance="light"] .score-page .rank-name,
-html[data-appearance="light"] .score-page .rank-total,
-html[data-appearance="light"] .score-page .rank-card strong,
-html[data-appearance="light"] .score-page .rank-card span {
-  color: #18232d !important;
-}
-html[data-appearance="light"] .score-page .rank-first {
-  border-color: #9db9d4 !important;
-  box-shadow: 0 0 0 1px rgba(57,120,200,.10) !important;
-}
-html[data-appearance="light"] .score-page .score-table,
-html[data-appearance="light"] .score-page .score-table th,
-html[data-appearance="light"] .score-page .score-table td,
-html[data-appearance="light"] .score-page .score-detail-table th,
-html[data-appearance="light"] .score-page .score-detail-table td {
-  border-color: #e1e7ed !important;
-}
-html[data-appearance="light"] .score-page .score-table th,
-html[data-appearance="light"] .score-page .score-detail-table th {
-  background: #f0f4f7 !important;
-  color: #526474 !important;
-}
-html[data-appearance="light"] .score-page .score-table td,
-html[data-appearance="light"] .score-page .score-detail-table td {
-  background: #ffffff !important;
-  color: #263746 !important;
-}
-html[data-appearance="light"] .score-page .event-detail-row > td {
-  background: #f3f6f9 !important;
-}
-html[data-appearance="light"] .score-page .event-detail-score,
-html[data-appearance="light"] .score-page .event-detail-note {
-  background: #ffffff !important;
-  border-color: #dce4eb !important;
-  color: #263746 !important;
-  box-shadow: 0 2px 8px rgba(27,45,61,.035);
-}
-html[data-appearance="light"] .score-page .event-detail-score h3,
-html[data-appearance="light"] .score-page .event-detail-note strong {
-  color: #18232d !important;
-}
-html[data-appearance="light"] .score-page .event-detail-score > p,
-html[data-appearance="light"] .score-page .event-detail-note p {
-  color: #657684 !important;
-}
-
-/* Statisztika: minden adatpanel, KPI és grafikon világos felületen jelenik meg. */
-html[data-appearance="light"] .apex-stats-page .stats-hero {
-  background: linear-gradient(110deg,#ffffff 0%,#f4f7fa 72%,#fff4f4 100%) !important;
-  border-color: #dce4eb !important;
-  color: #18232d !important;
-  box-shadow: 0 5px 18px rgba(27,45,61,.045);
-}
-html[data-appearance="light"] .apex-stats-page .stats-hero h1,
-html[data-appearance="light"] .apex-stats-page .stats-hero strong {
-  color: #18232d !important;
-}
-html[data-appearance="light"] .apex-stats-page .stats-hero p,
-html[data-appearance="light"] .apex-stats-page .stats-live-note {
-  color: #657684 !important;
-}
-html[data-appearance="light"] .apex-stats-page .stats-panel,
-html[data-appearance="light"] .apex-stats-page .stats-kpi,
-html[data-appearance="light"] .apex-stats-page .stats-card,
-html[data-appearance="light"] .apex-stats-page .stats-chart-card {
-  background: #ffffff !important;
-  border-color: #dce4eb !important;
-  color: #18232d !important;
-  box-shadow: 0 3px 12px rgba(27,45,61,.04);
-}
-html[data-appearance="light"] .apex-stats-page .stats-panel-heading h2,
-html[data-appearance="light"] .apex-stats-page .stats-kpi strong,
-html[data-appearance="light"] .apex-stats-page .stats-card strong {
-  color: #18232d !important;
-}
-html[data-appearance="light"] .apex-stats-page .stats-legend,
-html[data-appearance="light"] .apex-stats-page .stats-kpi small,
-html[data-appearance="light"] .apex-stats-page .stats-card small {
-  color: #657684 !important;
-}
-html[data-appearance="light"] .apex-stats-page .stats-event-chart {
-  background: repeating-linear-gradient(to bottom,transparent 0,transparent 48px,#e7edf2 49px,transparent 50px) !important;
-  border-bottom-color: #dce4eb !important;
-}
-html[data-appearance="light"] .apex-stats-page .stats-section-tabs {
-  background: #f1f5f8 !important;
-  border-color: #dce4eb !important;
-}
-html[data-appearance="light"] .apex-stats-page .stats-section-tabs span {
-  color: #526474 !important;
-}
-html[data-appearance="light"] .apex-stats-page .stats-section-tabs span.active {
-  background: #ffffff !important;
-  color: #1d4f82 !important;
-  box-shadow: 0 1px 4px rgba(27,45,61,.10);
+html[data-appearance="light"] #statsPage .stats-section-tabs {background:#f1f5f8 !important;border-color:#dce4eb !important}
+html[data-appearance="light"] #statsPage .stats-section-tabs span {color:#526474 !important}
+html[data-appearance="light"] #statsPage .stats-section-tabs span.active {
+  background:#fff !important;color:#1d4f82 !important;box-shadow:0 1px 4px rgba(27,45,61,.10) !important;
 }
