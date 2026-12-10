@@ -1951,105 +1951,121 @@ html[data-appearance="light"] #groupsPage #groupsStatus{color:#657684!important}
 html[data-appearance="light"] #groupsPage #myGroupsList .panel{background:#fff!important;color:#18232d!important}
 
 
-/* APEX LIGHT MODE – verified selectors for Calendar, Statistics (all tabs), Groups and Ranking */
-html[data-appearance="light"] #calendarPage .track-detail,
-html[data-appearance="light"] #calendarPage .track-facts,
-html[data-appearance="light"] #calendarPage .track-facts-panel,
-html[data-appearance="light"] #calendarPage .track-map-wrap,
-html[data-appearance="light"] #calendarPage .track-stat,
-html[data-appearance="light"] #calendarPage .track-panel,
-html[data-appearance="light"] #calendarPage .track-detail-head {
-  background:#fff!important;color:#18232d!important;border-color:#dce4eb!important;
-}
-html[data-appearance="light"] #calendarPage .track-detail :is(h1,h2,h3,strong,b),
-html[data-appearance="light"] #calendarPage .track-facts :is(strong,b),
-html[data-appearance="light"] #calendarPage .track-stat strong {color:#18232d!important}
-html[data-appearance="light"] #calendarPage .track-detail :is(p,small,span),
-html[data-appearance="light"] #calendarPage .track-facts,
-html[data-appearance="light"] #calendarPage .track-stat small {color:#657684!important}
-html[data-appearance="light"] #calendarPage .track-map-wrap {background:#f7f9fb!important}
-html[data-appearance="light"] #calendarPage .track-map-wrap img,
-html[data-appearance="light"] #calendarPage .track-map-wrap svg {background:#fff!important}
-html[data-appearance="light"] #calendarPage .track-facts :is(a,button) {color:#245f98!important}
-html[data-appearance="light"] #calendarPage .track-facts,
-html[data-appearance="light"] #calendarPage .track-detail :is(.panel,.card) {border-color:#dce4eb!important}
+/* APEX LIGHT THEME – component-level refinement based on current screenshots */
 
-/* Statistics shared shell – applies to every tab's dynamically rendered content */
-html[data-appearance="light"] #statsPage .stats-group-filter,
-html[data-appearance="light"] #statsPage .stats-section-tabs,
-html[data-appearance="light"] #statsPage .stats-detail-view,
-html[data-appearance="light"] #statsPage .stats-detail-view > *,
-html[data-appearance="light"] #statsPage .stats-panel,
-html[data-appearance="light"] #statsPage .stats-kpi,
-html[data-appearance="light"] #statsPage .stats-compare-card {
-  background-color:#fff!important;color:#18232d!important;border-color:#dce4eb!important;
+/* Calendar: expanded inline circuit detail and OpenF1 section */
+html[data-appearance="light"] #calendarPage .calendar-inline-detail,
+html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-detail {
+  background:#fff!important;color:#1b2732!important;border:1px solid #dce4eb!important;
+  box-shadow:0 8px 24px rgba(20,40,60,.06)!important;
 }
-html[data-appearance="light"] #statsPage :is(h1,h2,h3,h4,strong,b,th) {color:#18232d!important}
-html[data-appearance="light"] #statsPage :is(p,small,label,.stats-muted,.stats-footnote,.stats-empty,.stats-eyebrow,.stats-legend) {color:#657684!important}
-html[data-appearance="light"] #statsPage .stats-control,
-html[data-appearance="light"] #statsPage select,
-html[data-appearance="light"] #statsPage input {
-  background:#f8fafc!important;color:#18232d!important;border:1px solid #d5dee7!important;
+html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-detail-head {
+  background:transparent!important;border-bottom:1px solid #e6ebf0!important;
 }
-html[data-appearance="light"] #statsPage .stats-section-tabs {background:#f1f5f8!important}
-html[data-appearance="light"] #statsPage .stats-section-tabs button {color:#526474!important;background:transparent!important}
-html[data-appearance="light"] #statsPage .stats-section-tabs button.active {background:#e8f0f8!important;color:#1d4f82!important;border-color:#9db9d4!important}
-html[data-appearance="light"] #statsPage .stats-detail-view table,
-html[data-appearance="light"] #statsPage .stats-detail-view th,
-html[data-appearance="light"] #statsPage .stats-detail-view td,
-html[data-appearance="light"] #statsPage .stats-prediction-table,
-html[data-appearance="light"] #statsPage .stats-prediction-table th,
-html[data-appearance="light"] #statsPage .stats-prediction-table td {
-  background:#fff!important;color:#263746!important;border-color:#e1e7ed!important;
+html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-detail-head h2,
+html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-detail-head strong,
+html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-facts strong {
+  color:#18232d!important;
 }
-html[data-appearance="light"] #statsPage .stats-detail-view th,
-html[data-appearance="light"] #statsPage .stats-prediction-table thead th {background:#f0f4f7!important;color:#526474!important}
-html[data-appearance="light"] #statsPage .stats-detail-view tr:nth-child(even) td,
-html[data-appearance="light"] #statsPage .stats-prediction-table tbody tr:nth-child(odd) td {background:#f8fafc!important}
-html[data-appearance="light"] #statsPage .stats-events-toolbar,
-html[data-appearance="light"] #statsPage .stats-official-event,
-html[data-appearance="light"] #statsPage .stats-official-detail,
-html[data-appearance="light"] #statsPage .stats-official-result-cards > div,
-html[data-appearance="light"] #statsPage .stats-official-table-wrap {
-  background:#fff!important;color:#263746!important;border-color:#dce4eb!important;
+html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-detail-head p,
+html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-facts,
+html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-facts small {
+  color:#586b7b!important;
 }
-html[data-appearance="light"] #statsPage .stats-official-summary {background:#fff!important;color:#18232d!important;border-color:#dce4eb!important}
-html[data-appearance="light"] #statsPage .stats-official-summary :is(strong,b) {color:#18232d!important}
-html[data-appearance="light"] #statsPage .stats-official-summary :is(small,.stats-official-fact) {color:#657684!important}
-html[data-appearance="light"] #statsPage .stats-official-detail {background:#f7f9fb!important}
-html[data-appearance="light"] #statsPage .stats-official-result-cards > div {background:#fff!important}
-html[data-appearance="light"] #statsPage .stats-category-list > div,
-html[data-appearance="light"] #statsPage .stats-compare-grid > div {background:#fff!important;color:#18232d!important}
-html[data-appearance="light"] #statsPage .stats-category-label :is(span,b) {color:#263746!important}
-html[data-appearance="light"] #statsPage .stats-player-row,
-html[data-appearance="light"] #statsPage .stats-best-row {background:#fff!important;color:#263746!important;border-color:#e1e7ed!important}
-html[data-appearance="light"] #statsPage .stats-player-row :is(strong,small,b),
-html[data-appearance="light"] #statsPage .stats-best-row :is(strong,small,b) {color:#263746!important}
-html[data-appearance="light"] #statsPage .stats-info {background:#e8f0f8!important;color:#1d4f82!important}
-html[data-appearance="light"] #statsPage .stats-line-chart,
-html[data-appearance="light"] #statsPage .stats-event-chart {background-color:#f8fafc!important;border-color:#dce4eb!important}
+html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-number {
+  background:#f4f7fa!important;color:#526474!important;border-color:#dce4eb!important;
+}
+html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-map-wrap {
+  background:#f7f9fb!important;border:1px solid #e3e9ef!important;border-radius:12px!important;
+}
+html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-svg {
+  background-color:#fff!important;
+  background-image:linear-gradient(#e9eef3 1px,transparent 1px),linear-gradient(90deg,#e9eef3 1px,transparent 1px)!important;
+  border:1px solid #dce4eb!important;
+}
+html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-svg path {stroke:#1e3448!important}
+html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-svg .track-inner {stroke:#e10600!important}
+html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-stat {
+  background:#fff!important;border:1px solid #dce4eb!important;box-shadow:0 2px 8px rgba(20,40,60,.035)!important;
+}
+html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-stat small {color:#738392!important}
+html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-stat strong {color:#18232d!important}
+html[data-appearance="light"] #calendarPage .calendar-inline-detail .track-facts {
+  border-top:1px solid #e6ebf0!important;
+}
+html[data-appearance="light"] #calendarPage .calendar-inline-detail .openf1-session-data {
+  background:#f7f9fb!important;border:1px solid #dce4eb!important;color:#344656!important;
+}
+html[data-appearance="light"] #calendarPage .calendar-inline-detail .openf1-session-data h3 {color:#1b2b39!important}
+html[data-appearance="light"] #calendarPage .calendar-inline-detail .openf1-data-grid>div {
+  background:#fff!important;border:1px solid #dce4eb!important;
+}
+html[data-appearance="light"] #calendarPage .calendar-inline-detail .openf1-data-grid small {color:#718291!important}
+html[data-appearance="light"] #calendarPage .calendar-inline-detail .openf1-data-grid strong {color:#1b2b39!important}
+html[data-appearance="light"] #calendarPage .calendar-inline-detail .openf1-note {color:#617382!important}
+html[data-appearance="light"] #calendarPage .calendar-inline-detail .openf1-link {color:#b30c22!important}
 
-/* Groups page: this is the actual destination of the Csapatok navigation item */
-html[data-appearance="light"] #groupsPage .panel,
-html[data-appearance="light"] #groupsPage .cards > div,
-html[data-appearance="light"] #groupsPage #myGroupsList > div {
-  background:#fff!important;color:#18232d!important;border:1px solid #dce4eb!important;
+/* Statistics detail view: actual root element is #statsDetailView */
+html[data-appearance="light"] #statsDetailView {
+  background:#fff!important;color:#1b2732!important;border:1px solid #dce4eb!important;
+  border-radius:14px!important;box-shadow:0 8px 24px rgba(20,40,60,.055)!important;
 }
-html[data-appearance="light"] #groupsPage :is(h1,h2,h3,.panel-head,strong,b) {color:#18232d!important}
-html[data-appearance="light"] #groupsPage :is(p,label,small) {color:#526474!important}
-html[data-appearance="light"] #groupsPage input:not([type="checkbox"]):not([type="radio"]) {background:#f8fafc!important;color:#18232d!important;border:1px solid #d5dee7!important}
-html[data-appearance="light"] #groupsPage input::placeholder {color:#8795a3!important;opacity:1}
-html[data-appearance="light"] #groupsPage #groupsStatus {color:#657684!important}
-
-/* Ranking page */
-html[data-appearance="light"] #rankingPage .rank-card,
-html[data-appearance="light"] #rankingPage .rank-card.team-card {background:linear-gradient(145deg,#fff,#f5f8fb)!important;border:1px solid #dce4eb!important;color:#18232d!important}
-html[data-appearance="light"] #rankingPage .rank-card :is(.rank-position,.rank-name,.rank-total,strong,span) {color:#18232d!important}
-html[data-appearance="light"] #rankingPage .score-panel,
-html[data-appearance="light"] #rankingPage .event-detail-row>td,
-html[data-appearance="light"] #rankingPage .event-detail-score,
-html[data-appearance="light"] #rankingPage .event-detail-note {background:#fff!important;color:#263746!important;border-color:#dce4eb!important}
-html[data-appearance="light"] #rankingPage .score-table th,
-html[data-appearance="light"] #rankingPage .score-detail-table th {background:#f0f4f7!important;color:#526474!important}
-html[data-appearance="light"] #rankingPage .score-table td,
-html[data-appearance="light"] #rankingPage .score-detail-table td {background:#fff!important;color:#263746!important;border-color:#e1e7ed!important}
+html[data-appearance="light"] #statsDetailView h2,
+html[data-appearance="light"] #statsDetailView h3,
+html[data-appearance="light"] #statsDetailView h4,
+html[data-appearance="light"] #statsDetailView strong,
+html[data-appearance="light"] #statsDetailView b {color:#18232d!important}
+html[data-appearance="light"] #statsDetailView p {color:#5d7080!important}
+html[data-appearance="light"] #statsDetailView label {color:#405363!important}
+html[data-appearance="light"] #statsDetailView .stats-control,
+html[data-appearance="light"] #statsDetailView select {
+  background:#f7f9fb!important;color:#1b2b39!important;border:1px solid #d6e0e8!important;
+  border-radius:9px!important;box-shadow:none!important;
+}
+html[data-appearance="light"] #statsDetailView .stats-compare-grid {gap:14px!important}
+html[data-appearance="light"] #statsDetailView .stats-compare-card {
+  background:linear-gradient(145deg,#fff,#f8fafc)!important;color:#344656!important;
+  border:1px solid #dce4eb!important;border-radius:12px!important;
+  box-shadow:0 3px 12px rgba(20,40,60,.045)!important;
+}
+html[data-appearance="light"] #statsDetailView .stats-compare-card strong {color:#18232d!important;font-size:17px!important}
+html[data-appearance="light"] #statsDetailView .stats-mini-bar {background:#e8edf2!important}
+html[data-appearance="light"] #statsDetailView .stats-data-table {background:#fff!important}
+html[data-appearance="light"] #statsDetailView .stats-data-table th {
+  background:#f1f5f8!important;color:#536777!important;border-bottom:1px solid #dce4eb!important;
+}
+html[data-appearance="light"] #statsDetailView .stats-data-table td {
+  background:#fff!important;color:#344656!important;border-bottom:1px solid #e7edf2!important;
+}
+html[data-appearance="light"] #statsDetailView .stats-category-label {color:#344656!important}
+html[data-appearance="light"] #statsDetailView .stats-category-label b {color:#18232d!important}
+html[data-appearance="light"] #statsDetailView .stats-category-track,
+html[data-appearance="light"] #statsDetailView .stats-player-bar {background:#e8edf2!important}
+html[data-appearance="light"] #statsDetailView .stats-player-row,
+html[data-appearance="light"] #statsDetailView .stats-best-row {background:#f8fafc!important;color:#344656!important;border:1px solid #e2e8ee!important;border-radius:10px!important}
+html[data-appearance="light"] #statsDetailView .stats-player-row :is(strong,b,small),
+html[data-appearance="light"] #statsDetailView .stats-best-row :is(strong,b,small) {color:#344656!important}
+html[data-appearance="light"] #statsDetailView .stats-donut {box-shadow:0 4px 16px rgba(20,40,60,.12)!important}
+html[data-appearance="light"] #statsDetailView .stats-donut:before {
+  background:radial-gradient(circle at 30% 20%,#fff,#f0f4f7 80%)!important;border:1px solid #dce4eb!important;
+}
+html[data-appearance="light"] #statsDetailView .stats-donut-center strong {color:#18232d!important}
+html[data-appearance="light"] #statsDetailView .stats-donut-center span {color:#657684!important}
+html[data-appearance="light"] #statsDetailView .stats-donut-legend {color:#405363!important}
+html[data-appearance="light"] #statsDetailView .stats-donut-legend>div {color:#405363!important}
+html[data-appearance="light"] #statsDetailView .stats-official-event {background:#fff!important;border:1px solid #dce4eb!important}
+html[data-appearance="light"] #statsDetailView .stats-official-summary {background:#fff!important;color:#1b2732!important}
+html[data-appearance="light"] #statsDetailView .stats-official-summary:hover,
+html[data-appearance="light"] #statsDetailView .stats-official-summary.expanded {background:#f5f8fb!important}
+html[data-appearance="light"] #statsDetailView .stats-official-name strong,
+html[data-appearance="light"] #statsDetailView .stats-official-fact strong {color:#1b2732!important}
+html[data-appearance="light"] #statsDetailView .stats-official-name small,
+html[data-appearance="light"] #statsDetailView .stats-official-fact small {color:#667987!important}
+html[data-appearance="light"] #statsDetailView .stats-official-round {background:#edf3f8!important;color:#315b7e!important}
+html[data-appearance="light"] #statsDetailView .stats-official-detail {background:#f8fafc!important;border-top:1px solid #e1e8ee!important}
+html[data-appearance="light"] #statsDetailView .stats-official-result-cards>div {background:#fff!important;border:1px solid #dce4eb!important}
+html[data-appearance="light"] #statsDetailView .stats-official-result-cards small {color:#667987!important}
+html[data-appearance="light"] #statsDetailView .stats-official-result-cards strong {color:#1b2732!important}
+html[data-appearance="light"] #statsDetailView .stats-official-table-wrap {border-color:#dce4eb!important}
+html[data-appearance="light"] #statsDetailView .stats-prediction-table thead th {background:#edf2f6!important;color:#405363!important;border-color:#dce4eb!important}
+html[data-appearance="light"] #statsDetailView .stats-prediction-table tbody td {background:#fff!important;color:#344656!important;border-color:#e4eaf0!important}
