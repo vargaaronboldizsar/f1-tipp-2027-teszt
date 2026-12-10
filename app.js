@@ -1477,6 +1477,35 @@ $('tipsStatus').textContent = isSprint
   }
 }
 
+function updateTipFormLabels() {
+  const option = $('tipRaceSelect')?.selectedOptions?.[0];
+  const isSprint = option?.dataset.eventType === 'sprint';
+  const poleTitle = $('tipPoleDriverTitle');
+  const poleDescription = $('tipPoleDriverDescription');
+  const timeTitle = $('tipPoleTimeTitle');
+  const timeDescription = $('tipPoleTimeDescription');
+  const winnerTitle = $('tipWinnerTitle');
+  const winnerDescription = $('tipWinnerDescription');
+  const referencePanel = $('tipReferencePanel');
+
+  if (poleTitle) poleTitle.textContent = isSprint ? '01 – Sprint pole pozíció' : '01 – Nagydíj pole pozíció';
+  if (poleDescription) poleDescription.textContent = isSprint
+    ? 'Ki szerzi meg a sprint időmérőjén az első rajthelyet?'
+    : 'Ki szerzi meg a nagydíj időmérőjén a pole pozíciót?';
+  if (timeTitle) timeTitle.textContent = isSprint ? '02 – Sprint pole idő' : '02 – Nagydíj pole idő';
+  if (timeDescription) timeDescription.textContent = isSprint
+    ? 'Milyen köridővel szerzi meg a sprint pole pozícióját?'
+    : 'Milyen köridővel szerzi meg a nagydíj pole pozícióját?';
+  if (winnerTitle) winnerTitle.textContent = isSprint ? '03 – Sprint győztese' : '03 – Nagydíj győztese';
+  if (winnerDescription) winnerDescription.textContent = isSprint
+    ? 'Ki nyeri a sprintversenyt?'
+    : 'Ki nyeri a vasárnapi nagydíjat?';
+
+  // A jelenlegi referencia-betöltő a hagyományos GP-időmérő adatait olvassa.
+  // Sprintnél nem mutatjuk ezt sprint-adatként, amíg a Sprint Shootout külön nincs bekötve.
+  if (referencePanel) referencePanel.hidden = isSprint;
+}
+
 function showRaceSchedule() {
   const select = $('tipRaceSelect');
   const option = select.options[select.selectedIndex];
@@ -1596,6 +1625,7 @@ function updateTipLocks() {
 
 
 
+$('tipRaceSelect')?.addEventListener('change', updateTipFormLabels);
 $('tipRaceSelect')?.addEventListener('change', showRaceSchedule);
 $('tipRaceSelect')?.addEventListener('change', loadSavedTip);
 $('tipRaceSelect')?.addEventListener('change', updateTipLocks);
@@ -1623,6 +1653,7 @@ $('tipPoleTime')?.addEventListener('input', event => {
 });
 $('tipPoleTime')?.addEventListener('blur', () => { $('tipPoleTime').value = normalizePoleTimeInput($('tipPoleTime').value); updateTipPredictionWarning(); });
 $('saveTipsButton')?.addEventListener('click', saveTips);
+updateTipFormLabels();
 setInterval(() => {
   updateTipLocks();
 }, 30000);
@@ -2020,6 +2051,7 @@ races.forEach(race => {
       ? `Következő esemény automatikusan kiválasztva · ${races.length} futam és ${drivers.length} pilóta betöltve.`
       : `${races.length} futam és ${drivers.length} pilóta betöltve. Nincs hátralévő esemény a betöltött naptárban.`;
     updateTipLocks();
+    updateTipFormLabels();
     if (raceSelect.value) {
       showRaceSchedule();
       loadSavedTip();
