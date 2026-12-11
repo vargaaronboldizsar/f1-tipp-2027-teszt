@@ -624,6 +624,20 @@ function setHeroBannerKey(key) {
   hero.dataset.bannerKey = key || 'default';
   if (!key) return;
 
+  // Adminból feltöltött banner elsőbbséget élvez a statikus assetekkel szemben.
+  getDoc(doc(db, 'bannerSettings', 'homepage')).then(snapshot => {
+    const configured = snapshot.exists() ? snapshot.data()?.banners?.[key]?.url : null;
+    if (configured && hero.dataset.bannerKey === key) {
+      hero.style.backgroundImage = `url(\"${configured}\")`;
+      hero.style.backgroundSize = 'cover';
+      hero.style.backgroundPosition = '50% 50%';
+      hero.style.backgroundRepeat = 'no-repeat';
+      return;
+    }
+    applyStaticBannerFallback(key, hero);
+  }).catch(() => applyStaticBannerFallback(key, hero));
+}
+function applyStaticBannerFallback(key, hero) {
   // Minden bannerhez ugyanaz a fájlnév-konvenció: a kiterjesztést
   // automatikusan próbáljuk, ezért WebP, PNG, JPG és JPEG is használható.
   const configuredFile = FALLBACK_BANNERS[key] || `${key}.webp`;
