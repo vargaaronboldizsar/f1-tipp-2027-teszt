@@ -1,36 +1,94 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import { getFirestore, doc, getDoc, getDocs, collection, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp, query, where } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
-import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-functions.js';
 const ADMIN_EMAIL='vargaaron1994@gmail.com';
 const firebaseConfig={apiKey:'AIzaSyC-QBlvnLLWjajTbu02zINRYT-b-mnKH-I',authDomain:'f1-tipp-2027-teszt.firebaseapp.com',projectId:'f1-tipp-2027-teszt',storageBucket:'f1-tipp-2027-teszt.firebasestorage.app',messagingSenderId:'933738803255',appId:'1:933738803255:web:2435d9402387acee300fb2'};
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),functions=getFunctions(app,'us-central1'),provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
-const callAdminListAuthUsers=httpsCallable(functions,'apexAdminListAuthUsers');
-const callAdminDeleteGroup=httpsCallable(functions,'apexAdminDeleteGroup');
-const callAdminDeletePlayer=httpsCallable(functions,'apexAdminDeletePlayer');
-const $=id=>document.getElementById(id);let user=null,players=[],groups=[],selectedGroup=null,events=[],selectedEvent=null,importData=null,authUsers=[];
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
+const $=id=>document.getElementById(id);let user=null,players=[],groups=[],selectedGroup=null,events=[],selectedEvent=null,importData=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function msg(id,s,kind=''){const el=$(id);if(el){el.textContent=s;el.className='status '+kind;}}
 function admin(u){return !!u&&u.emailVerified&&String(u.email||'').toLowerCase()===ADMIN_EMAIL;}
 function show(yes){$('loginPanel').classList.toggle('hidden',yes);$('adminPanel').classList.toggle('hidden',!yes);$('account').classList.toggle('hidden',!yes);}
 
 async function deleteDocsInChunks(refs){
-  for(let i=0;i<refs.length;i+=400){const batch=writeBatch(db);refs.slice(i,i+400).forEach(r=>batch.delete(r));await batch.commit();}
+  const unique=[...new Map(refs.map(r=>[r.path,r])).values()];
+  for(let i=0;i<unique.length;i+=400){
+    const batch=writeBatch(db);
+    unique.slice(i,i+400).forEach(r=>batch.delete(r));
+    await batch.commit();
+  }
+  return unique.length;
 }
-async function deleteQueryDocs(q){const snap=await getDocs(q);await deleteDocsInChunks(snap.docs.map(d=>d.ref));return snap.size;}
-async function deletePlayerData(uid,deleteAuthAccount=false){
-  const result=await callAdminDeletePlayer({uid,deleteAuthAccount});
-  if(!result.data?.deleted)throw Error('A szerver nem igazolta vissza a játékos törlését.');
-  return result.data;
+async function deleteCollectionDocs(ref){
+  const snap=await getDocs(ref);
+  await deleteDocsInChunks(snap.docs.map(d=>d.ref));
+  return snap.size;
 }
 async function deleteGroupCascade(groupId){
-  const result=await callAdminDeleteGroup({groupId});
-  if(!result.data?.deleted && !result.data?.alreadyMissing)throw Error('A szerver nem igazolta vissza a csoport törlését.');
-  const verify=await getDoc(doc(db,'groups',groupId));
-  if(verify.exists())throw Error('A csoport Firestore-dokumentuma a törlés után is létezik.');
-  return result.data;
+  const groupRef=doc(db,'groups',groupId);
+  const before=await getDoc(groupRef);
+  if(!before.exists())return {alreadyMissing:true,members:0,tips:0};
+  // Az alkalmazás jelenlegi adatmodelljében a groups alkollekciói: members és tips.
+  const [members,tips]=await Promise.all([
+    getDocs(collection(db,'groups',groupId,'members')),
+    getDocs(collection(db,'groups',groupId,'tips'))
+  ]);
+  await deleteDocsInChunks([...members.docs.map(d=>d.ref),...tips.docs.map(d=>d.ref)]);
+  await deleteDoc(groupRef);
+  const [after,memberCheck,tipCheck]=await Promise.all([
+    getDoc(groupRef),
+    getDocs(collection(db,'groups',groupId,'members')),
+    getDocs(collection(db,'groups',groupId,'tips'))
+  ]);
+  if(after.exists()||!memberCheck.empty||!tipCheck.empty){
+    throw Error('A törlés utáni ellenőrzés sikertelen. A csoport vagy valamelyik ismert alkollekciója még létezik.');
+  }
+  return {deleted:true,members:members.size,tips:tips.size};
 }
-
+async function deletePlayerData(uid){
+  if(uid===user.uid)throw Error('A saját adminfiókodat nem törölheted innen.');
+  const groupsSnap=await getDocs(collection(db,'groups'));
+  let removedMemberships=0,removedGroupTips=0;
+  const groupRefs=[];
+  for(const g of groupsSnap.docs){
+    const memberRef=doc(db,'groups',g.id,'members',uid);
+    const [memberSnap,tipsSnap]=await Promise.all([
+      getDoc(memberRef),
+      getDocs(query(collection(db,'groups',g.id,'tips'),where('uid','==',uid)))
+    ]);
+    if(memberSnap.exists()){groupRefs.push(memberRef);removedMemberships++;}
+    groupRefs.push(...tipsSnap.docs.map(d=>d.ref));
+    removedGroupTips+=tipsSnap.size;
+  }
+  await deleteDocsInChunks(groupRefs);
+  const userRef=doc(db,'users',uid);
+  const [personalTips,personalScores,seasonPredictions,eventScores,bonusScores]=await Promise.all([
+    getDocs(collection(db,'users',uid,'tips')),
+    getDocs(collection(db,'users',uid,'scores')),
+    getDocs(collection(db,'users',uid,'seasonPredictions')),
+    getDocs(query(collection(db,'eventScores'),where('uid','==',uid))),
+    getDocs(query(collection(db,'bonusScores'),where('uid','==',uid)))
+  ]);
+  const nestedRefs=[...personalTips.docs,...personalScores.docs,...seasonPredictions.docs].map(d=>d.ref);
+  await deleteDocsInChunks(nestedRefs);
+  const rankRef=doc(db,'leaderboard',uid);
+  const profileSnap=await getDoc(userRef);
+  const rankSnap=await getDoc(rankRef);
+  const otherRefs=[...eventScores.docs.map(d=>d.ref),...bonusScores.docs.map(d=>d.ref)];
+  if(profileSnap.exists())otherRefs.push(userRef);
+  if(rankSnap.exists())otherRefs.push(rankRef);
+  await deleteDocsInChunks(otherRefs);
+  const [profileAfter,rankAfter,tipAfter,scoreAfter,seasonAfter]=await Promise.all([
+    getDoc(userRef),getDoc(rankRef),
+    getDocs(collection(db,'users',uid,'tips')),
+    getDocs(collection(db,'users',uid,'scores')),
+    getDocs(collection(db,'users',uid,'seasonPredictions'))
+  ]);
+  if(profileAfter.exists()||rankAfter.exists()||!tipAfter.empty||!scoreAfter.empty||!seasonAfter.empty){
+    throw Error('A törlés utáni ellenőrzés sikertelen: maradt játékoshoz tartozó Firestore-adat.');
+  }
+  return {deleted:true,removedMemberships,removedGroupTips,personalTips:personalTips.size,personalScores:personalScores.size,eventScores:eventScores.size,bonusScores:bonusScores.size,authDeleted:false};
+}
 async function deleteEventScores(eventKey){
   // Remove public score rows for the selected event and private per-user score rows.
   const [publicByRace,publicByEvent,bonusByRace,bonusByEvent,roster]=await Promise.all([
@@ -53,33 +111,34 @@ onAuthStateChanged(auth,async u=>{user=u;if(!u){show(false);msg('loginStatus','B
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id==='tab-'+b.dataset.tab));});
 async function loadOverview(){const [p,g,e26,e27]=await Promise.all([getDocs(collection(db,'leaderboard')),getDocs(collection(db,'groups')),getDoc(doc(db,'officialSchedule','2026')),getDoc(doc(db,'officialSchedule','2027'))]);$('countPlayers').textContent=p.size;$('countGroups').textContent=g.size;$('countEvents').textContent=e27.exists()?(e27.data().events||[]).length:0;$('countEvents26').textContent=e26.exists()?(e26.data().events||[]).length:0;msg('overviewStatus','Az adatok sikeresen betöltődtek.');}
 async function loadPlayers(){
-  // Auth-fiókokat kizárólag a szerveroldali Admin SDK kérdez le.
-  const [rankSnap,profileSnap]=await Promise.all([getDocs(collection(db,'leaderboard')),getDocs(collection(db,'users'))]);
-  try {
-    const authResult=await callAdminListAuthUsers();
-    authUsers=authResult.data?.users||[];
-    msg('authUsersStatus',`Authentication ellenőrzés kész: ${authUsers.length} valódi belépési fiók${authResult.data?.truncated?' (a lista 10 000 fióknál csonkolva)':''}.`,'ok');
-  } catch(authError) {
-    authUsers=[];
-    msg('authUsersStatus','A Firebase Authentication lista nem érhető el. Ellenőrizd, hogy az apexAdminListAuthUsers Cloud Function települt-e: '+authError.message,'warn');
-  }
+  // Spark csomagban a böngésző nem kérdezheti le az összes Firebase Auth-fiókot.
+  // Csak a tényleges Firestore-profil és ranglistarekord kerül összevonásra.
+  const [rankSnap,profileSnap]=await Promise.all([
+    getDocs(collection(db,'leaderboard')),
+    getDocs(collection(db,'users'))
+  ]);
   const profiles=new Map(profileSnap.docs.map(d=>[d.id,d.data()]));
-  const authMap=new Map(authUsers.map(u=>[u.uid,u]));
-  const allIds=new Set([...rankSnap.docs.map(d=>d.id),...profileSnap.docs.map(d=>d.id),...authUsers.map(u=>u.uid)]);
+  const allIds=new Set([...rankSnap.docs.map(d=>d.id),...profileSnap.docs.map(d=>d.id)]);
   players=[...allIds].map(uid=>{
-    const rankDoc=rankSnap.docs.find(d=>d.id===uid),profile=profiles.get(uid)||null,authUser=authMap.get(uid)||null,rank=rankDoc?.data()||{};
-    return {uid,...rank,...(profile||{}),profileExists:!!profile,leaderboardExists:!!rankDoc,authExists:!!authUser,email:authUser?.email||profile?.email||rank.email||'',authUser};
+    const rankDoc=rankSnap.docs.find(d=>d.id===uid),profile=profiles.get(uid)||null,rank=rankDoc?.data()||{};
+    return {uid,...rank,...(profile||{}),profileExists:!!profile,leaderboardExists:!!rankDoc,email:profile?.email||rank.email||''};
   });
+  msg('authUsersStatus','Spark-kompatibilis mód: az e-mail a Firestore privát profilból származik. Más felhasználók Authentication-fiókjának létezése és utolsó belépése innen nem ellenőrizhető.','warn');
   renderPlayers();
 }
-
-function renderPlayers(){const q=($('playerSearch').value||'').toLowerCase();$('playersBody').innerHTML=players.filter(p=>[p.username,p.displayName,p.email,p.uid,p.team].some(v=>String(v||'').toLowerCase().includes(q))).map(p=>{const profileStatus=p.profileExists?(p.leaderboardExists?'Profil + ranglista':'Profil, nincs ranglistán'):(p.leaderboardExists?'Csak ranglistás rekord':'Csak Auth-fiók');const authStatus=p.authExists?(p.authUser.disabled?'Letiltott Auth-fiók':'Aktív Auth-fiók'):'Nincs Auth-fiók';const last=p.authUser?.lastSignInTime?new Date(p.authUser.lastSignInTime).toLocaleString('hu-HU'):'—';return `<tr><td>${esc(p.username||p.displayName||p.authUser?.displayName||'Névtelen')}</td><td>${esc(p.email||'Nincs e-mail')}</td><td>${esc(p.team||'—')}</td><td><span class="pill">${esc(profileStatus)}</span></td><td><span class="pill">${esc(authStatus)}</span></td><td>${esc(last)}</td><td><span class="hint">${esc(p.uid)}</span></td><td><div class="actions"><button class="secondary" data-edit-player="${esc(p.uid)}">Szerkeszt</button><button class="danger" data-delete-player="${esc(p.uid)}">Törlés</button></div></td></tr>`;}).join('')||'<tr><td colspan="8">Nincs találat.</td></tr>';}
-
-$('playerSearch').oninput=renderPlayers;$('playersBody').onclick=async e=>{const edit=e.target.closest('[data-edit-player]'),del=e.target.closest('[data-delete-player]');if(edit){const p=players.find(x=>x.uid===edit.dataset.editPlayer);if(!p)return;$('playerUid').value=p.uid;$('playerName').value=p.username||p.displayName||'';$('playerEmail').value=p.email||'';$('playerTeam').value=p.team||'ferrari';return;}if(del){const p=players.find(x=>x.uid===del.dataset.deletePlayer);if(!p)return;const label=p.username||p.displayName||p.uid;if(!confirm(`Végleg törlöd ${label} összes Firestore-játékadatát, ranglistáját, tippjeit, pontjait és csoporttagságait?`))return;const deleteAuthAccount=confirm('A Firebase Authentication belépési fiókot is töröljem? OK = igen, Mégse = csak a játékadatok törlése.');try{del.disabled=true;const result=await deletePlayerData(p.uid,deleteAuthAccount);await Promise.all([loadPlayers(),loadGroups(),loadOverview()]);msg('overviewStatus',`Törlés ellenőrizve. Csoporttagság: ${result.removedMemberships}, csoporttippek: ${result.removedGroupTips}, Auth-fiók törölve: ${result.authDeleted?'igen':'nem'}.`,'ok');}catch(err){alert('Játékos törlése nem teljesült: '+err.message+' Ellenőrizd a Firestore Rules jogosultságokat.');}finally{del.disabled=false;}}};
+function renderPlayers(){
+  const q=($('playerSearch').value||'').toLowerCase();
+  $('playersBody').innerHTML=players.filter(p=>[p.username,p.displayName,p.email,p.uid,p.team].some(v=>String(v||'').toLowerCase().includes(q))).map(p=>{
+    const profileStatus=p.profileExists?(p.leaderboardExists?'Profil + ranglista':'Profil, nincs ranglistán'):(p.leaderboardExists?'Csak ranglistás rekord':'Ismeretlen');
+    const authStatus='Nem ellenőrizhető Spark csomagból';
+    return `<tr><td>${esc(p.username||p.displayName||'Névtelen')}</td><td>${esc(p.email||'Nincs e-mail a profilban')}</td><td>${esc(p.team||'—')}</td><td><span class="pill">${esc(profileStatus)}</span></td><td><span class="pill">${esc(authStatus)}</span></td><td>—</td><td><span class="hint">${esc(p.uid)}</span></td><td><div class="actions"><button class="secondary" data-edit-player="${esc(p.uid)}">Szerkeszt</button><button class="danger" data-delete-player="${esc(p.uid)}">Törlés</button></div></td></tr>`;
+  }).join('')||'<tr><td colspan="8">Nincs találat.</td></tr>';
+}
+$('playerSearch').oninput=renderPlayers;$('playersBody').onclick=async e=>{const edit=e.target.closest('[data-edit-player]'),del=e.target.closest('[data-delete-player]');if(edit){const p=players.find(x=>x.uid===edit.dataset.editPlayer);if(!p)return;$('playerUid').value=p.uid;$('playerName').value=p.username||p.displayName||'';$('playerEmail').value=p.email||'';$('playerTeam').value=p.team||'ferrari';return;}if(del){const p=players.find(x=>x.uid===del.dataset.deletePlayer);if(!p)return;const label=p.username||p.displayName||p.uid;if(!confirm(`Végleg törlöd ${label} összes Firestore-játékadatát, ranglistáját, tippjeit, pontjait és csoporttagságait? A Firebase Authentication-belépési fiók nem törlődik.`))return;try{del.disabled=true;const result=await deletePlayerData(p.uid);await Promise.all([loadPlayers(),loadGroups(),loadOverview()]);msg('overviewStatus',`Firestore-törlés visszaellenőrizve. Csoporttagság: ${result.removedMemberships}, csoporttippek: ${result.removedGroupTips}. A Firebase Authentication-fiók ettől még megmarad.`,'ok');}catch(err){alert('Játékos törlése nem teljesült: '+err.message+' Ellenőrizd a Firestore Rules jogosultságokat.');}finally{del.disabled=false;}}};
 $('clearPlayer').onclick=()=>['playerUid','playerName','playerEmail'].forEach(id=>$(id).value='');
 $('savePlayer').onclick=async()=>{try{const uid=$('playerUid').value.trim(),name=$('playerName').value.trim(),email=$('playerEmail').value.trim(),team=$('playerTeam').value;if(!uid||!name)throw Error('UID és megjelenített név kötelező.');if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw Error('Érvénytelen e-mail-cím.');await setDoc(doc(db,'leaderboard',uid),{username:name,displayName:name,team,updatedAt:serverTimestamp()},{merge:true});const profileData={username:name,displayName:name,team,updatedAt:serverTimestamp()};if(email)profileData.email=email;await setDoc(doc(db,'users',uid),profileData,{merge:true});await loadPlayers();await loadOverview();msg('overviewStatus','Játékos mentve.');}catch(e){alert('Játékos mentése sikertelen: '+e.message);}};
 async function loadGroups(){const snap=await getDocs(collection(db,'groups'));groups=snap.docs.map(d=>({id:d.id,...d.data()}));$('groupsBody').innerHTML=groups.map(g=>`<tr><td>${esc(g.name||g.id)}</td><td>${esc(g.season||'—')}</td><td><div class="actions"><button class="secondary" data-group="${esc(g.id)}">Kezelés</button><button class="danger" data-delete-group="${esc(g.id)}">Törlés</button></div></td></tr>`).join('')||'<tr><td colspan="3">Nincs csoport.</td></tr>';}
-$('groupsBody').onclick=async e=>{const b=e.target.closest('[data-group]'),del=e.target.closest('[data-delete-group]');if(b){selectGroup(b.dataset.group);return;}if(del){const g=groups.find(x=>x.id===del.dataset.deleteGroup);if(!g)return;if(!confirm(`Biztosan törlöd a(z) „${g.name||g.id}” csoportot és az összes tag-/csoporttipp-rekordját? Ez nem vonható vissza.`))return;try{del.disabled=true;await deleteGroupCascade(g.id);if(selectedGroup?.id===g.id){selectedGroup=null;$('groupId').value='';$('membersBody').innerHTML='';}await Promise.all([loadGroups(),loadOverview()]);msg('groupStatus','A szerver visszaigazolta: a csoport és minden alkollekciója törölve.','ok');}catch(err){msg('groupStatus','Csoport törlése sikertelen: '+err.message,'warn');}finally{del.disabled=false;}}};
+$('groupsBody').onclick=async e=>{const b=e.target.closest('[data-group]'),del=e.target.closest('[data-delete-group]');if(b){selectGroup(b.dataset.group);return;}if(del){const g=groups.find(x=>x.id===del.dataset.deleteGroup);if(!g)return;if(!confirm(`Biztosan törlöd a(z) „${g.name||g.id}” csoportot és az összes tag-/csoporttipp-rekordját? Ez nem vonható vissza.`))return;try{del.disabled=true;await deleteGroupCascade(g.id);if(selectedGroup?.id===g.id){selectedGroup=null;$('groupId').value='';$('membersBody').innerHTML='';}await Promise.all([loadGroups(),loadOverview()]);msg('groupStatus','A Firestore visszaellenőrizte: a csoport, tagjai és csoporttippjei törölve.','ok');}catch(err){msg('groupStatus','Csoport törlése sikertelen: '+err.message,'warn');}finally{del.disabled=false;}}};
 async function selectGroup(id){selectedGroup=groups.find(g=>g.id===id);if(!selectedGroup)return;$('groupId').value=id;$('groupName').value=selectedGroup.name||'';$('groupSeason').value=String(selectedGroup.season||2027);$('groupStatus').value=selectedGroup.status||'active';await loadMembers();}
 async function loadMembers(){if(!selectedGroup)return;const snap=await getDocs(collection(db,'groups',selectedGroup.id,'members'));$('membersBody').innerHTML=snap.docs.map(d=>{const m=d.data();return`<tr><td>${esc(m.username||m.displayName||'—')}</td><td><span class="hint">${esc(d.id)}</span></td><td>${esc(m.role||'member')}</td><td><button class="danger" data-remove-member="${esc(d.id)}">Eltávolítás</button></td></tr>`;}).join('')||'<tr><td colspan="4">Nincs tag.</td></tr>';}
 $('membersBody').onclick=async e=>{const b=e.target.closest('[data-remove-member]');if(!b||!selectedGroup)return;if(!confirm('Biztosan eltávolítod a tagot ebből a csoportból?'))return;try{await deleteDoc(doc(db,'groups',selectedGroup.id,'members',b.dataset.removeMember));await loadMembers();}catch(err){msg('groupStatus','Tag eltávolítása sikertelen: '+err.message,'warn');}};
