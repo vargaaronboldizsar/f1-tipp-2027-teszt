@@ -177,37 +177,101 @@ async function recalculate(ev,official,seasonOverride){
 }
 $('saveButton').onclick=async()=>{try{if(!selectedEvent)throw Error('Válassz eseményt.');const o={poleDriverId:$('poleDriverId').value.trim(),poleDriverName:$('poleDriverName').value.trim(),poleTime:$('poleTime').value.trim(),winnerDriverId:$('winnerDriverId').value.trim(),winnerDriverName:$('winnerDriverName').value.trim()};if(!o.poleDriverId||!o.poleDriverName||!o.winnerDriverId||!o.winnerDriverName||parseTime(o.poleTime)===null)throw Error('Minden mező kötelező; pole idő: 1:32.456.');const key=String(selectedEvent.key),ref=doc(db,'officialResults',key),oldSnap=await getDoc(ref),old=oldSnap.exists()?oldSnap.data():{},qualifying=(old.qualifying||[]).filter(x=>+x.position!==1),results=(old.results||[]).filter(x=>+x.position!==1);qualifying.push({position:'1',Driver:driver(o.poleDriverId,o.poleDriverName),[selectedEvent.sprint?'SQ3':'Q3']:o.poleTime});results.push({position:'1',Driver:driver(o.winnerDriverId,o.winnerDriverName)});await setDoc(ref,{season:Number($('season').value),eventKey:key,round:Number(selectedEvent.round),sprint:!!selectedEvent.sprint,name:selectedEvent.name||key,qualifying,results,manualOverride:true,manualUpdatedAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});const count=await recalculate(selectedEvent,o);msg('adminStatus',`Eredmény mentve, ${count} játékos pontozása frissítve.`,'ok');}catch(e){msg('adminStatus','Hiba: '+e.message,'warn');}};
 function parseCsv(text){const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());const parse=line=>{const out=[];let v='',q=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'&&line[i+1]==='"'&&q){v+='"';i++;}else if(c==='"')q=!q;else if(c===','&&!q){out.push(v.trim());v='';}else v+=c;}out.push(v.trim());return out;};const head=parse(lines.shift()).map(x=>x.toLowerCase());return lines.map(line=>Object.fromEntries(parse(line).map((v,i)=>[head[i],v])));}
-$('previewImport').onclick=async()=>{try{const f=$('importFile').files[0];if(!f)throw Error('Válassz fájlt.');const raw=await f.text(),type=$('importType').value;importData=type==='players'?parseCsv(raw):JSON.parse(raw);const count=Array.isArray(importData)?importData.length:0;if(!count)throw Error('A fájl nem tartalmaz feldolgozható tömböt/sort.');$('importPreview').textContent=JSON.stringify(importData.slice(0,5),null,2)+`\n\nÖsszes rekord: ${count}`;$('runImport').disabled=false;msg('importStatus','Előnézet elkészült. Ellenőrizd az adatokat importálás előtt.','ok');}catch(e){importData=null;$('runImport').disabled=true;msg('importStatus','Előnézeti hiba: '+e.message,'warn');}};
-$('runImport').onclick=async()=>{try{if(!Array.isArray(importData)||!importData.length)throw Error('Nincs előnézetelt adat.');const type=$('importType').value,season=Number($('importSeason').value);if(!confirm(`${importData.length} rekord importálása?`))return;if(type==='players'){let b=writeBatch(db),n=0;for(const p of importData){if(!p.uid||!p.username)throw Error('Minden játékos rekordhoz uid és username kell.');b.set(doc(db,'leaderboard',String(p.uid)),{username:p.username,displayName:p.username,team:p.team||'ferrari',season,updatedAt:serverTimestamp()},{merge:true});const privateProfile={username:p.username,displayName:p.username,team:p.team||'ferrari',season,updatedAt:serverTimestamp()};if(p.email)privateProfile.email=String(p.email).trim();b.set(doc(db,'users',String(p.uid)),privateProfile,{merge:true});n+=2;if(n>=400){await b.commit();b=writeBatch(db);n=0;}}if(n)await b.commit();await loadPlayers();}else if(type==='results'){let b=writeBatch(db),n=0;for(const r of importData){if(!r.eventKey||!Array.isArray(r.qualifying)||!Array.isArray(r.results))throw Error('Minden eredmény rekordhoz eventKey, qualifying és results tömb kell.');b.set(doc(db,'officialResults',String(r.eventKey)),{...r,season,manualOverride:true,manualUpdatedAt:serverTimestamp()},{merge:true});if(++n>=450){await b.commit();b=writeBatch(db);n=0;}}if(n)await b.commit();const sched=await getDoc(doc(db,'officialSchedule',String(season))),list=sched.exists()?sched.data().events||[]:[];let rescored=0;for(const r of importData){const ev=list.find(x=>String(x.key)===String(r.eventKey));if(!ev)continue;const q=(r.qualifying||[]).find(x=>Number(x.position)===1),w=(r.results||[]).find(x=>Number(x.position)===1),qd=q?.Driver||{},wd=w?.Driver||{},time=q?.Q3||q?.SQ3||q?.Q2||q?.SQ2||q?.Q1||q?.SQ1;if(qd.driverId&&wd.driverId&&time&&parseTime(time)!==null)rescored+=await recalculate(ev,{poleDriverId:qd.driverId,winnerDriverId:wd.driverId,poleTime:time},season);}msg('importStatus',`Eredmények importálva: ${importData.length}. Újrapontozott tippek: ${rescored}.`,'ok');}else{await setDoc(doc(db,'seasonalEvents',String(season)),{season,events:importData,updatedAt:serverTimestamp()},{merge:true});}await loadOverview();msg('importStatus',`Sikeres import: ${importData.length} rekord.`,'ok');}catch(e){msg('importStatus','Importálási hiba: '+e.message,'warn');}};
-async function loadBanners(){
-  const snap=await getDocs(collection(db,'bannerSettings'));
-  const rows=snap.docs.map(d=>({key:d.id,...d.data()}));
-  $('bannersBody').innerHTML=rows.map(v=>`<tr><td>${esc(v.key)}</td><td class="hint">${esc(v.updatedAt||'Mentve')}</td><td><div class="actions"><button class="secondary" data-banner="${esc(v.key)}">Kiválaszt</button><button class="danger" data-delete-banner="${esc(v.key)}">Törlés</button></div></td></tr>`).join('')||'<tr><td colspan="3">Még nincs adminból feltöltött banner.</td></tr>';
+
+function importNorm(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
+function importDriverId(v){const n=importNorm(v);if(!n||n==='nem tippelt'||n==='na')return '';const words=n.split(' ');const last=words[words.length-1];const aliases={max:'verstappen',verstappan:'verstappen',russel:'russell',kimi:'antonelli','andrea kimi':'antonelli'};return aliases[n]||aliases[last]||last;}
+function importPoleTime(v){if(v===null||v===undefined)return '';let s=String(v).trim().replace(/[;,]/g,':').replace(/\s/g,'').replace(/[.:]+$/,'');if(!s||importNorm(s)==='nem tippelt'||s==='na')return '';if(/^\d{1,2}:\d{2}:\d{3}$/.test(s)){const p=s.split(':');s=`${p[0]}:${p[1]}.${p[2]}`;}if(/^\d{1,2}:\d{2}\.\d{1,3}$/.test(s)){const [a,b]=s.split('.');return `${a}.${b.padEnd(3,'0')}`;}return '';}
+const importAliases={
+'australia':['australia','australian','ausztralia','melbourne'],'china':['china','chinese','kina','shanghai'],'japan':['japan','japanese','japan'], 'miami':['miami'],
+'canada':['canada','kanada','montreal'],'monaco':['monaco'],'barcelona':['barcelona','spain','spanyol'],'austria':['austria','ausztria','spielberg'],
+'great britain':['silverstone','britain','british','united kingdom','nagy britannia','egyesult kiralysag'],'belgium':['belgium','belgium','belgium','spa'],
+'hungary':['hungary','hungarian','hungaroring','magyarorszag'],'netherlands':['netherlands','dutch','holland','hollandia','zandvoort'],
+'italy':['italy','olaszorszag','monza'],'madrid':['madrid','spain'],'azerbaijan':['azerbaijan','azerbaijani','baku'],
+'bahrain':['malaj','malaysia','bahrein','bahrain'],'singapore':['singapore','singaporean','szingapur'],'united states':['austin','united states','usa'],
+'mexico':['mexico','mexiko'],'brazil':['brazil','brazilia','sao paulo'],'qatar':['qatar','katar'],'abu dhabi':['abu dhabi','abu dzabi']
+};
+function guessImportEvent(label,evs){
+ const n=importNorm(label),sprint=n.includes('sprint');
+ const aliases=Object.values(importAliases).flat().filter(a=>n.includes(importNorm(a)));
+ let candidates=evs.filter(e=>!!e.sprint===sprint);
+ if(n.includes('malaj')) candidates=candidates.filter(e=>/bahrain|bahrein|malay|malaj/i.test(importNorm(e.name||e.raceName||e.key)));
+ else {
+  const match=candidates.filter(e=>{const en=importNorm(e.name||e.raceName||e.key);return aliases.some(a=>en.includes(importNorm(a))||importNorm(a).includes(en));});
+  if(match.length)candidates=match;
+ }
+ return candidates.length===1?candidates[0]:null;
 }
-$('bannersBody').onclick=async e=>{const b=e.target.closest('[data-banner]'),del=e.target.closest('[data-delete-banner]');if(b){$('bannerKey').value=b.dataset.banner;return;}if(del){const key=del.dataset.deleteBanner;if(!confirm(`Biztosan törlöd a(z) ${key} bannert? Ez a Firestore bannerSettings/${key} dokumentumot törli.`))return;try{await deleteDoc(doc(db,'bannerSettings',key));await loadBanners();msg('bannerStatus',`A(z) ${key} banner törölve.`,'ok');}catch(err){msg('bannerStatus','Banner törlése sikertelen: '+err.message,'warn');}}};
-async function compressBanner(file){
-  const bitmap=await createImageBitmap(file);let scale=Math.min(1,1800/bitmap.width,900/bitmap.height),blob=null;
-  for(let attempt=0;attempt<7;attempt++){
-    const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-    const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#101820';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
-    const quality=Math.max(.48,.82-attempt*.06);blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',quality));
-    if(blob&&blob.size<=470*1024)break;scale*=.82;
+function renderAronPreview(){
+ const rows=importData.rows,evs=importData.events;
+ const opts=evs.map(e=>`<option value="${esc(e.key)}">${esc((e.name||e.raceName||e.key)+(e.sprint?' · Sprint':' · GP'))}</option>`).join('');
+ $('importPreview').innerHTML=`<div class="hint">Beolvasott tipprekordok: ${rows.length}. Az eseménypárosítást ellenőrizd, különösen a csillagos Maláj pótfutamnál.</div><div class="tablewrap"><table style="min-width:850px"><thead><tr><th>Excel esemény</th><th>APEX esemény</th><th>Pole idő</th><th>Pole versenyző</th><th>Futamgyőztes</th><th>Megjegyzés</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${esc(r.label)}</td><td><select data-import-event="${i}"><option value="">— válassz —</option>${opts}</select></td><td>${esc(r.poleTime||'—')}</td><td>${esc(r.poleDriver||'—')}</td><td>${esc(r.winnerDriver||'—')}</td><td>${esc(r.note||'')}</td></tr>`).join('')}</tbody></table></div><p class="hint">A személyes tippek felülíródnak a kiválasztott eseményazonosítókon. A csoporttippek ugyanazokkal az azonosítókkal frissülnek.</p>`;
+ rows.forEach((r,i)=>{const sel=$('importPreview').querySelector(`[data-import-event="${i}"]`);if(r.eventKey)sel.value=r.eventKey;});
+}
+$('previewImport').onclick=async()=>{
+ try{
+  const f=$('importFile').files[0];if(!f)throw Error('Válassz fájlt.');
+  const type=$('importType').value;
+  if(type==='aron2026xlsx'){
+   if(!/\.xlsx$/i.test(f.name))throw Error('Ehhez az importhoz .xlsx fájl szükséges.');
+   if(!window.XLSX)throw Error('Az Excel-olvasó könyvtár nem töltődött be. Ellenőrizd az internetkapcsolatot, majd frissítsd az oldalt.');
+   const bytes=await f.arrayBuffer(),book=XLSX.read(bytes,{type:'array',cellDates:false}),sheet=book.Sheets['Tippverseny']||book.Sheets[book.SheetNames[0]];
+   if(!sheet)throw Error('Nem található munkalap.');
+   const matrix=XLSX.utils.sheet_to_json(sheet,{header:1,raw:false,defval:null});
+   const sched=await getDoc(doc(db,'officialSchedule','2026'));if(!sched.exists())throw Error('Hiányzik az officialSchedule/2026 naptár.');
+   const evs=sched.data().events||[];if(!evs.length)throw Error('Az officialSchedule/2026 nem tartalmaz eseményeket.');
+   const rows=[];
+   for(let ri=1;ri<matrix.length;ri++){
+    const line=matrix[ri]||[],label=String(line[0]||'').trim();if(!label)continue;
+    const rawTime=line[16],rawPole=line[18],rawWinner=line[20];
+    const poleTime=importPoleTime(rawTime),poleDriver=importDriverId(rawPole),winnerDriver=importDriverId(rawWinner);
+    if(!poleTime&&!poleDriver&&!winnerDriver)continue;
+    const ev=guessImportEvent(label,evs);
+    rows.push({sourceRow:ri+1,label,poleTime,poleDriver,winnerDriver,eventKey:ev?String(ev.key):'',note:label.toLowerCase().includes('maláj')?'★ Maláj pótfutam – külön eseményként kezelendő':(!ev?'Esemény párosítása ellenőrzendő':'')});
+   }
+   if(!rows.length)throw Error('Nem találtam Áronhoz tartozó tippeket a Q/S/U oszlopokban.');
+   importData={mode:'aron2026xlsx',rows,events:evs};
+   renderAronPreview();
+   $('runImport').disabled=false;
+   msg('importStatus',`Előnézet kész: ${rows.length} esemény. Importálás előtt ellenőrizd az összes eseménypárosítást.`,'ok');
+   return;
   }
-  bitmap.close?.();if(!blob||blob.size>470*1024)throw Error('A kép tömörítés után is túl nagy. Válassz kisebb képet.');
-  return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('A kép beolvasása nem sikerült.'));reader.readAsDataURL(blob);});
-}
-$('uploadBanner').onclick=async()=>{try{
-  const key=$('bannerKey').value.trim().toLowerCase().replace(/[^a-z0-9-]/g,'-').replace(/^-+|-+$/g,''),file=$('bannerFile').files[0];
-  if(!key||!file)throw Error('Bannerkulcs és kép is kötelező.');
-  if(!file.type.startsWith('image/'))throw Error('Csak képfájl tölthető fel.');
-  msg('bannerStatus','Kép optimalizálása…');const url=await compressBanner(file);
-  // Firebase Storage nélkül, egy külön Firestore dokumentumban tároljuk a tömörített képet.
-  await setDoc(doc(db,'bannerSettings',key),{key,url,mimeType:'image/webp',updatedAt:new Date().toISOString(),updatedBy:user.uid});
-  await loadBanners();msg('bannerStatus',`A(z) ${key} banner mentve és aktiválva. (Firestore, Storage/billing nélkül.)`,'ok');
-}catch(e){msg('bannerStatus','Feltöltési hiba: '+e.message,'warn');}};
-function renderSeasonalRows(year,arr){$('seasonalRows').innerHTML=(arr||[]).map(ev=>`<tr><td>${esc(ev.name||ev.id)}</td><td>${esc(ev.startDate||'')} – ${esc(ev.endDate||'')}</td><td>${esc(ev.bannerKey||'—')}</td><td><button class="danger" data-delete-seasonal="${esc(ev.id)}">Törlés</button></td></tr>`).join('')||'<tr><td colspan="4">Nincs szezonális esemény.</td></tr>';}
-$('seasonalRows').onclick=async e=>{const b=e.target.closest('[data-delete-seasonal]');if(!b)return;const year=$('seasonalYear').value,id=b.dataset.deleteSeasonal;if(!confirm(`Törlöd a(z) ${id} szezonális eseményt a ${year}-es listából?`))return;try{const ref=doc(db,'seasonalEvents',year),snap=await getDoc(ref),arr=snap.exists()?snap.data().events||[]:[],next=arr.filter(x=>String(x.id)!==String(id));await setDoc(ref,{season:Number(year),events:next,updatedAt:serverTimestamp()},{merge:true});$('seasonalJson').value=JSON.stringify(next,null,2);renderSeasonalRows(year,next);msg('seasonalStatus','Szezonális esemény törölve.','ok');}catch(err){msg('seasonalStatus','Törlés sikertelen: '+err.message,'warn');}};
-$('deleteSeasonalButton').onclick=async()=>{const year=$('seasonalYear').value;if(!confirm(`Biztosan törlöd a teljes ${year}-es szezonális eseménylistát?`))return;try{await deleteDoc(doc(db,'seasonalEvents',year));$('seasonalJson').value='[]';renderSeasonalRows(year,[]);msg('seasonalStatus',`A ${year}-es szezonális lista törölve.`,'ok');}catch(err){msg('seasonalStatus','Törlés sikertelen: '+err.message,'warn');}};
-$('seasonalFile').onchange=async()=>{const f=$('seasonalFile').files[0];if(f)$('seasonalJson').value=await f.text();};
-$('loadSeasonal').onclick=async()=>{try{const y=$('seasonalYear').value,s=await getDoc(doc(db,'seasonalEvents',y));const arr=s.exists()?s.data().events||[]:[];$('seasonalJson').value=JSON.stringify(arr,null,2);renderSeasonalRows(y,arr);msg('seasonalStatus',s.exists()?'Betöltve.':'Nincs még mentett eseménylista.');}catch(e){msg('seasonalStatus',e.message,'warn');}};
-$('saveSeasonal').onclick=async()=>{try{const y=Number($('seasonalYear').value),arr=JSON.parse($('seasonalJson').value);if(!Array.isArray(arr))throw Error('A JSON gyökéreleme tömb legyen.');for(const e of arr)if(!e.id||!e.startDate||!e.endDate||!e.bannerKey)throw Error('Minden eseménynél id, startDate, endDate és bannerKey szükséges.');await setDoc(doc(db,'seasonalEvents',String(y)),{season:y,events:arr,updatedAt:serverTimestamp()},{merge:true});renderSeasonalRows(y,arr);msg('seasonalStatus',`${arr.length} szezonális esemény mentve.`,'ok');}catch(e){msg('seasonalStatus','Mentési hiba: '+e.message,'warn');}};
+  const raw=await f.text();importData=type==='players'?parseCsv(raw):JSON.parse(raw);
+  const count=Array.isArray(importData)?importData.length:0;if(!count)throw Error('A fájl nem tartalmaz feldolgozható tömböt/sort.');
+  $('importPreview').textContent=JSON.stringify(importData.slice(0,5),null,2)+`\n\nÖsszes rekord: ${count}`;$('runImport').disabled=false;msg('importStatus','Előnézet elkészült. Ellenőrizd az adatokat importálás előtt.','ok');
+ }catch(e){importData=null;$('runImport').disabled=true;msg('importStatus','Előnézeti hiba: '+e.message,'warn');}
+};
+$('runImport').onclick=async()=>{
+ try{
+  if(importData?.mode==='aron2026xlsx'){
+   const rows=importData.rows.map((r,i)=>({...r,eventKey:$('importPreview').querySelector(`[data-import-event="${i}"]`)?.value||''}));
+   const missing=rows.filter(r=>!r.eventKey);if(missing.length)throw Error(`Nincs esemény hozzárendelve: ${missing.map(x=>x.label).join(', ')}`);
+   const unique=new Set(rows.map(r=>r.eventKey));if(unique.size!==rows.length)throw Error('Két Excel-sor ugyanahhoz az APEX-eseményhez lett rendelve. Javítsd a párosítást.');
+   const groupsSnap=await getDocs(collection(db,'groups')),memberGroups=[];
+   for(const g of groupsSnap.docs){const m=await getDoc(doc(db,'groups',g.id,'members',user.uid));if(m.exists())memberGroups.push({id:g.id,username:m.data().username||m.data().displayName||user.displayName||'Áron'});}
+   if(!memberGroups.length)throw Error('A bejelentkezett fiók egyik csoportban sem tag. A személyes tippek importja önmagában nem készítene csoport-ranglistát.');
+   const summary=rows.map(r=>`${r.label} → ${importData.events.find(e=>String(e.key)===r.eventKey)?.name||r.eventKey}: ${[r.poleTime&&'pole idő',r.poleDriver&&'pole versenyző',r.winnerDriver&&'győztes'].filter(Boolean).join(', ')}`).join('\n');
+   if(!confirm(`Áron 2026-os tippjeinek importja.\n\n${rows.length} esemény, ${memberGroups.length} csoport.\nA meglévő személyes és csoporttippek az érintett eseményeken FELÜLÍRÓDNAK.\n\n${summary}\n\nFolytatod?`))return;
+   const batchLimit=400;let batch=writeBatch(db),ops=0,writtenPersonal=0,writtenGroups=0;
+   for(const r of rows){
+    const ev=importData.events.find(e=>String(e.key)===r.eventKey);if(!ev)throw Error('Ismeretlen eseményazonosító: '+r.eventKey);
+    const tip={raceId:r.eventKey,raceName:r.label.toLowerCase().includes('maláj')?'★ Maláj (Bahrein) – pótfutam':(ev.name||ev.raceName||r.label),eventType:ev.sprint?'sprint':'gp',poleDriver:r.poleDriver||'',poleTime:r.poleTime||'',winnerDriver:r.winnerDriver||'',updatedAt:serverTimestamp(),importSource:'F1 barátok tippverseny',importSeason:2026,...(r.label.toLowerCase().includes('maláj')?{historicalNote:'A 2026-os Bahrein helyett Malajziában rendezett pótfutam; nem azonos a jövőbeni Bahreini Nagydíjjal.'}:{})};
+    batch.set(doc(db,'users',user.uid,'tips',r.eventKey),tip);ops++;writtenPersonal++;
+    for(const g of memberGroups){batch.set(doc(db,'groups',g.id,'tips',`${user.uid}_${r.eventKey}`),{...tip,uid:user.uid,username:g.username,groupId:g.id});ops++;writtenGroups++;}
+    if(ops>=batchLimit){await batch.commit();batch=writeBatch(db);ops=0;}
+   }
+   if(ops)await batch.commit();
+   const checks=await Promise.all(rows.map(async r=>{const p=await getDoc(doc(db,'users',user.uid,'tips',r.eventKey));return p.exists()&&p.data().importSource==='F1 barátok tippverseny';}));
+   const groupChecks=await Promise.all(rows.flatMap(r=>memberGroups.map(g=>getDoc(doc(db,'groups',g.id,'tips',`${user.uid}_${r.eventKey}`)))));
+   if(checks.some(x=>!x)||groupChecks.some(x=>!x.exists()||x.data().importSource!=='F1 barátok tippverseny'))throw Error('Az import lefutott, de az utóellenőrzés legalább egy személyes vagy csoportos rekordnál hibát talált. Ellenőrizd a jogosultságokat és az adatokat.');
+   msg('importStatus',`Import sikeres. Személyes tippek: ${writtenPersonal}; csoportos másolatok: ${writtenGroups}; minden rekord visszaellenőrizve.`,'ok');
+   $('runImport').disabled=true;
+   return;
+  }
+  if(!Array.isArray(importData)||!importData.length)throw Error('Nincs előnézetelt adat.');
+  const type=$('importType').value,season=Number($('importSeason').value);if(!confirm(`${importData.length} rekord importálása?`))return;
+  if(type==='players'){let b=writeBatch(db),n=0;for(const p of importData){if(!p.uid||!p.username)throw Error('Minden játékos rekordhoz uid és username kell.');b.set(doc(db,'leaderboard',String(p.uid)),{username:p.username,displayName:p.username,team:p.team||'ferrari',season,updatedAt:serverTimestamp()},{merge:true});const privateProfile={username:p.username,displayName:p.username,team:p.team||'ferrari',season,updatedAt:serverTimestamp()};if(p.email)privateProfile.email=String(p.email).trim();b.set(doc(db,'users',String(p.uid)),privateProfile,{merge:true});n+=2;if(n>=400){await b.commit();b=writeBatch(db);n=0;}}if(n)await b.commit();await loadPlayers();}
+  else if(type==='results'){let b=writeBatch(db),n=0;for(const r of importData){if(!r.eventKey||!Array.isArray(r.qualifying)||!Array.isArray(r.results))throw Error('Minden eredmény rekordhoz eventKey, qualifying és results tömb kell.');b.set(doc(db,'officialResults',String(r.eventKey)),{...r,season,manualOverride:true,manualUpdatedAt:serverTimestamp()},{merge:true});if(++n>=400){await b.commit();b=writeBatch(db);n=0;}}if(n)await b.commit();await loadEvents();}
+  else if(type==='seasonal'){let b=writeBatch(db),n=0;for(const r of importData){if(!r.id||!r.title)throw Error('Minden szezonális eseményhez id és title kell.');b.set(doc(db,'seasonalEvents',String(r.id)),r,{merge:true});if(++n>=400){await b.commit();b=writeBatch(db);n=0;}}if(n)await b.commit();}
+  msg('importStatus','Import sikeresen befejeződött.','ok');
+ }catch(e){msg('importStatus','Importálási hiba: '+e.message+' (ellenőrizd a Firestore Rules jogosultságokat is).','warn');}
+};
