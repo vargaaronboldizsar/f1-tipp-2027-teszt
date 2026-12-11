@@ -1,32 +1,34 @@
-APEX központi admin – javított csomag
+APEX – JAVÍTOTT ADMIN ÉS CSOPORTTÖRLÉS v4
 
-A csomag kizárólag a módosított/új fájlokat tartalmazza.
+A JAVÍTÁS LÉNYEGE
+- A csoporttörlés már nem böngészőoldali, részleges Firestore-törlés: védett Cloud Function végzi Firebase Admin SDK-val, recursiveDelete-tel. Ez a csoport összes alkollekcióját is törli, majd visszaellenőrzi a parent dokumentum eltűnését.
+- A játékoslista most a leaderboard + users + valódi Firebase Authentication felhasználólistát egyesíti. E-mail, Auth állapot, emailVerified, utolsó belépés és provider látható.
+- A játékostörlés szerveroldali, a felhasználó összes Firestore alkollekcióját rekurzívan törli, a csoporttagságokat és csoporttippeket is eltávolítja. Külön megerősítést kér, ha az Authentication-fiókot is törölni akarod.
+- A főoldali csoportlista onSnapshot figyelést használ, így a már nyitva lévő játékosoldalról is eltűnik a szerver által törölt csoport.
+- Nincs Storage-függőség és nincs új Firestore Rules módosítási igény a callable admin műveletekhez. A callable függvények szerveroldali Admin SDK-val dolgoznak.
 
-GitHub repository gyökérmappájába:
-- admin.html (új)
-- admin.js (új)
-- app.js (meglévő felülírása)
-- scoring.js (meglévő felülírása)
+GITHUB – a repository gyökerébe másold a következőket, az azonos nevű fájlokat felülírva:
+  admin.html
+  admin.js
+  app.js
+  index.html
+  sw.js
+  functions/index.js
+  .github/workflows/deploy-apex-admin-functions.yml
 
-A GitHub gyökér az a mappa, ahol az index.html található. Más fájlt ne törölj.
+A functions/package.json és firebase.json nem változott, ezeket nem kell cserélni.
+Ne tölts fel új firestore.rules fájlt ehhez a javításhoz.
 
-Firebase:
-- NINCS szükség Firebase Storage-ra.
-- NINCS szükség Blaze csomagra vagy számlázási fiókra.
-- A bannerképek automatikusan tömörített WebP adatként, külön Firestore dokumentumba kerülnek (bannerSettings/{bannerKey}).
-- A Firestore Rules fájl ebben a csomagban a szükséges admin hozzáféréseket tartalmazza, de publikálás előtt össze kell vetni a Firebase Console-ban látható jelenlegi éles szabályokkal. A szabályok teljes cseréje az egész app hozzáférését érinti.
+DEPLOY SORREND
+1. Commitold a fenti fájlokat a GitHub repository-ba.
+2. GitHub → Actions → „Deploy APEX admin functions” → Run workflow.
+   A workflow a meglévő FIREBASE_SERVICE_ACCOUNT_JSON GitHub Secretet használja.
+   Három callable functiont telepít: apexAdminListAuthUsers, apexAdminDeleteGroup, apexAdminDeletePlayer.
+3. Várd meg, hogy a workflow zöld (Success) legyen. Ha piros, NE próbálj törölni; küldd el a workflow hibáját.
+4. Nyisd meg az admin oldalt Ctrl+F5-tel. A Játékosok táblában az Auth állapot és az utolsó belépés is megjelenik.
+5. Először csak tesztcsoporttal próbáld ki a törlést. A törlés után a Cloud Function ellenőrzi, hogy a csoport dokumentuma valóban eltűnt-e. A főoldali csoportlista élő frissítéssel követi a törlést.
 
-Admin belépés: kizárólag a vargaaron1994@gmail.com ellenőrzött Firebase Auth fiókja. A Firestore Rules is ellenőrzi az emailt és az email_verified claimet.
-
-Funkciók és korlátok:
-- Játékoslista: meglévő Firebase UID-hoz hoz létre/módosít leaderboard- és profilrekordot. Nem hoz létre Firebase Authentication fiókot; a játékosnak előbb regisztrálnia kell az appban.
-- Csoportok: csoport létrehozása/szerkesztése, tag hozzáadása és eltávolítása.
-- Tömeges import: játékos CSV, hivatalos eredmény JSON és szezonális esemény JSON, előnézettel.
-- Eredménypontozás: a személyes users/{uid}/scores és a nyilvános eventScores rekordokat is frissíti, mert az app a ranglistát az eventScores kollekcióból számolja.
-- Banner: külön Firestore dokumentumonként ment, a képet WebP-re tömöríti; a Firestore dokumentum méretkorlátja miatt a tömörített kép legfeljebb kb. 470 KB lehet.
-- A ranglista pontösszesítő a szezonmezővel rendelkező új rekordokat a kiválasztott szezon szerint szűri; a régi szezon nélküli rekordokat kompatibilitásból a 2026-os számításban hagyja.
-
-Telepítési URL:
-https://vargaaronboldizsar.github.io/f1-tipp-2027-teszt/admin.html
-
-Ellenőrzés: JavaScript szintaktikai ellenőrzés lefutott. Firebase éles mentést, jogosultságot és GitHub Pages deployt ebből a környezetből nem lehetett végrehajtani; ezeket a telepítés után kell kipróbálni.
+FONTOS
+- A Cloud Functions telepítéséhez a Firebase projektben engedélyezett Cloud Functions/Google Cloud környezet és a szükséges jogosultságok kellenek. A projekt már tartalmaz claim2026Import callable functiont és Functions workflow-t; ezt a meglévő infrastruktúrát használjuk.
+- A játékos törlésekor az Auth-fiók törlése külön, második megerősítés. A saját adminfiók törlése tiltott.
+- A forrásfájlok JavaScript szintaktikai ellenőrzésen átmentek. Éles adatbázison végzett törlési tesztet nem állítunk addig, amíg a workflow-t nem futtattad le és a tesztcsoport törlését nem igazoltuk.

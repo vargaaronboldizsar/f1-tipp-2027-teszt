@@ -33,6 +33,8 @@ const functions = getFunctions(app, 'us-central1');
 const claim2026Import = httpsCallable(functions, 'claim2026Import');
 const claim2026Attempts = new Set();
 let currentUser = null;
+let myGroupsUnsubscribe = null;
+let myGroupsRenderVersion = 0;
 let pendingGoogleCredential = null;
 // A ranglista/statisztika állapotváltozói a navigációs események előtt inicializálódjanak.
 let statsSnapshotData = { users: [], scores: [], leaderboard: [], events: [], components: [], officialEvents: null, tipsByEvent: {} };
@@ -624,20 +626,6 @@ function setHeroBannerKey(key) {
   hero.dataset.bannerKey = key || 'default';
   if (!key) return;
 
-  // Adminból kezelt banner külön Firestore dokumentumból jön (Storage/billing nélkül).
-  getDoc(doc(db, 'bannerSettings', key)).then(snapshot => {
-    const configured = snapshot.exists() ? snapshot.data()?.url : null;
-    if (configured && hero.dataset.bannerKey === key) {
-      hero.style.backgroundImage = `url(\"${configured}\")`;
-      hero.style.backgroundSize = 'cover';
-      hero.style.backgroundPosition = '50% 50%';
-      hero.style.backgroundRepeat = 'no-repeat';
-      return;
-    }
-    applyStaticBannerFallback(key, hero);
-  }).catch(() => applyStaticBannerFallback(key, hero));
-}
-function applyStaticBannerFallback(key, hero) {
   // Minden bannerhez ugyanaz a fájlnév-konvenció: a kiterjesztést
   // automatikusan próbáljuk, ezért WebP, PNG, JPG és JPEG is használható.
   const configuredFile = FALLBACK_BANNERS[key] || `${key}.webp`;
@@ -1838,142 +1826,87 @@ function escapeGroupText(value) {
 async function loadMyGroups() {
   const status = $('groupsStatus');
   const list = $('myGroupsList');
-
   if (!status || !list) return;
 
   if (!currentUser) {
-    status.textContent =
-      'A csoportok megtekintéséhez jelentkezz be Google-fiókkal.';
+    if (myGroupsUnsubscribe) { myGroupsUnsubscribe(); myGroupsUnsubscribe = null; }
+    status.textContent = 'A csoportok megtekintéséhez jelentkezz be Google-fiókkal.';
     list.innerHTML = '';
     return;
   }
 
+  // Explicit újratöltéskor újraindítjuk a figyelőt; a csoportdokumentumok
+  // változását (különösen törlését) ezután élőben követjük.
+  if (myGroupsUnsubscribe) { myGroupsUnsubscribe(); myGroupsUnsubscribe = null; }
+  myGroupsRenderVersion++;
   status.textContent = 'Csoportok betöltése…';
   list.innerHTML = '';
 
-  try {
-   
-console.log('Csoportbetöltés: lekérés indul');
-
-const groupsSnap = await getDocs(collection(db, 'groups'));
-
-console.log('Csoportbetöltés: sikeres', groupsSnap.size, 'csoport');
-
-    const groups = [];
-
-    for (const groupDoc of groupsSnap.docs) {
-      const memberRef = doc(
-        db, 'groups', groupDoc.id, 'members', currentUser.uid
-      );
-      
-console.log('Tagság ellenőrzése:', groupDoc.id);
-      const memberSnap = await getDoc(memberRef);
-      console.log('Tagság lekérdezve:', memberSnap.exists());
-
-      if (memberSnap.exists()) {
-        groups.push({
-          id: groupDoc.id,
-          ...groupDoc.data(),
-          member: memberSnap.data()
-        });
+  myGroupsUnsubscribe = onSnapshot(collection(db, 'groups'), async groupsSnap => {
+    const renderVersion = ++myGroupsRenderVersion;
+    try {
+      const groups = [];
+      for (const groupDoc of groupsSnap.docs) {
+        const memberRef = doc(db, 'groups', groupDoc.id, 'members', currentUser.uid);
+        const memberSnap = await getDoc(memberRef);
+        if (memberSnap.exists()) groups.push({ id: groupDoc.id, ...groupDoc.data(), member: memberSnap.data() });
+        if (renderVersion !== myGroupsRenderVersion) return;
       }
-    }
 
-    if (!groups.length) {
-      status.textContent =
-        'Még nem vagy tagja egyetlen csoportnak sem.';
-      return;
-    }
+      if (!groups.length) {
+        status.textContent = 'Még nem vagy tagja egyetlen csoportnak sem.';
+        list.innerHTML = '';
+        return;
+      }
 
-    status.textContent = `Csoportjaid: ${groups.length}`;
+      status.textContent = `Csoportjaid: ${groups.length}`;
+      list.innerHTML = groups.map(g => `
+        <div class="panel" style="padding:20px;margin-bottom:16px">
+          <div class="panel-head">${escapeGroupText(g.name || 'Névtelen csoport')}</div>
+          <p style="color:var(--muted)">Szezon: ${escapeGroupText(g.season || 2026)} · Szerepkör: ${g.member.role === 'admin' ? 'Adminisztrátor' : 'Tag'}</p>
+          <p>Meghívókód</p>
+          <div style="font-size:24px;font-weight:800;letter-spacing:3px;margin:8px 0 14px">${escapeGroupText(g.inviteCode || 'Nincs kód')}</div>
+          <button class="secondary" data-copy-invite="${escapeGroupText(g.inviteCode || '')}">Kód másolása</button>
+          <h3 style="margin-top:24px">Csoporttagok</h3>
+          <div data-members="${g.id}">Tagok betöltése…</div>
+        </div>`).join('');
 
-    list.innerHTML = groups.map(g => `
-      <div class="panel" style="padding:20px;margin-bottom:16px">
-        <div class="panel-head">
-          ${escapeGroupText(g.name || 'Névtelen csoport')}
-        </div>
-
-        <p style="color:var(--muted)">
-          Szezon: ${escapeGroupText(g.season || 2026)}
-          · Szerepkör:
-          ${g.member.role === 'admin' ? 'Adminisztrátor' : 'Tag'}
-        </p>
-
-        <p>Meghívókód</p>
-        <div style="font-size:24px;font-weight:800;letter-spacing:3px;margin:8px 0 14px">
-          ${escapeGroupText(g.inviteCode || 'Nincs kód')}
-        </div>
-
-        <button class="secondary"
-          data-copy-invite="${escapeGroupText(g.inviteCode || '')}">
-          Kód másolása
-        </button>
-
-        <h3 style="margin-top:24px">Csoporttagok</h3>
-        <div data-members="${g.id}">Tagok betöltése…</div>
-      </div>
-    `).join('');
-
-    list.querySelectorAll('[data-copy-invite]').forEach(button => {
-      button.addEventListener('click', async () => {
-        const code = button.dataset.copyInvite;
-
-        try {
-          await navigator.clipboard.writeText(code);
-          toast('Meghívókód másolva: ' + code);
-        } catch {
-          toast('Meghívókód: ' + code);
-        }
+      list.querySelectorAll('[data-copy-invite]').forEach(button => {
+        button.addEventListener('click', async () => {
+          const code = button.dataset.copyInvite;
+          try { await navigator.clipboard.writeText(code); toast('Meghívókód másolva: ' + code); }
+          catch { toast('Meghívókód: ' + code); }
+        });
       });
-    });
 
-    for (const g of groups) {
-      const memberList = list.querySelector(
-        `[data-members="${g.id}"]`
-      );
-
-      try {
-        const membersSnap = await getDocs(
-          collection(db, 'groups', g.id, 'members')
-        );
-
-        const members = membersSnap.docs.map(d => ({
-          uid: d.id,
-          ...d.data()
-        }));
-
-        members.sort((a, b) => {
-          if (a.role === 'admin' && b.role !== 'admin') return -1;
-          if (b.role === 'admin' && a.role !== 'admin') return 1;
-
-          return (a.username || '').localeCompare(
-            b.username || '', 'hu'
-          );
-        });
-
-        memberList.innerHTML = members.length
-          ? members.map(m => `
-              <div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border,#26313b)">
-                <span>${escapeGroupText(m.username || 'Versenyző')}</span>
-                <span style="color:var(--muted)">
-                  ${m.role === 'admin' ? 'Admin' : 'Tag'}
-                </span>
-              </div>
-            `).join('')
-          : 'Még nincs tag a csoportban.';
-      } catch (error) {
-        console.error('Taglista betöltési hiba:', error);
-        memberList.textContent =
-          'A taglista nem tölthető be. Ellenőrizd a Firestore Rules szabályokat.';
+      for (const g of groups) {
+        if (renderVersion !== myGroupsRenderVersion) return;
+        const memberList = list.querySelector(`[data-members="${g.id}"]`);
+        if (!memberList) continue;
+        try {
+          const membersSnap = await getDocs(collection(db, 'groups', g.id, 'members'));
+          const members = membersSnap.docs.map(d => ({ uid: d.id, ...d.data() }));
+          members.sort((a, b) => a.role === 'admin' && b.role !== 'admin' ? -1 : b.role === 'admin' && a.role !== 'admin' ? 1 : (a.username || '').localeCompare(b.username || '', 'hu'));
+          if (renderVersion !== myGroupsRenderVersion) return;
+          memberList.innerHTML = members.length ? members.map(m => `
+            <div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border,#26313b)">
+              <span>${escapeGroupText(m.username || 'Versenyző')}</span>
+              <span style="color:var(--muted)">${m.role === 'admin' ? 'Admin' : 'Tag'}</span>
+            </div>`).join('') : 'Még nincs tag a csoportban.';
+        } catch (error) {
+          console.error('Taglista betöltési hiba:', error);
+          memberList.textContent = 'A taglista nem tölthető be. Ellenőrizd a Firestore Rules szabályokat.';
+        }
       }
+    } catch (error) {
+      console.error('Csoportbetöltési hiba:', error);
+      status.textContent = 'Nem sikerült betölteni a csoportokat. Ellenőrizd a Firestore biztonsági szabályokat.';
     }
-  } catch (error) {
-    console.error('Csoportbetöltési hiba:', error);
-    status.textContent =
-      'Nem sikerült betölteni a csoportokat. Ellenőrizd a Firestore biztonsági szabályokat.';
-  }
+  }, error => {
+    console.error('Élő csoportfrissítés hibája:', error);
+    status.textContent = 'A csoportlista élő frissítése nem sikerült. Frissítsd az oldalt.';
+  });
 }
-
 
 
 async function loadTipData() {
