@@ -220,7 +220,11 @@ $('previewImport').onclick=async()=>{
    const sched=await getDoc(doc(db,'officialSchedule','2026'));if(!sched.exists())throw Error('Hiányzik az officialSchedule/2026 naptár.');
    const evs=sched.data().events||[];if(!evs.length)throw Error('Az officialSchedule/2026 nem tartalmaz eseményeket.');
    const rows=[];
-   for(let ri=1;ri<matrix.length;ri++){
+   // A munkalap 2–32. sorai tartalmazzák a futam- és sprinttippeket.
+   // A 62. sortól kezdődő szezonbónusz kérdések szándékosan kimaradnak:
+   // ezeket külön importfolyamat kezeli, nem rendelhetők GP/Sprint eseményhez.
+   const firstRaceRowIndex=1,lastRaceRowIndex=Math.min(31,matrix.length-1);
+   for(let ri=firstRaceRowIndex;ri<=lastRaceRowIndex;ri++){
     const line=matrix[ri]||[],label=String(line[0]||'').trim();if(!label)continue;
     const rawTime=line[16],rawPole=line[18],rawWinner=line[20];
     const poleTime=importPoleTime(rawTime),poleDriver=importDriverId(rawPole),winnerDriver=importDriverId(rawWinner);
@@ -234,7 +238,7 @@ $('previewImport').onclick=async()=>{
    importData={mode:'aron2026xlsx',rows,events:evs,memberGroups};
    renderAronPreview();
    $('runImport').disabled=false;
-   msg('importStatus',`Előnézet kész: ${rows.length} esemény. Importálás előtt ellenőrizd az összes eseménypárosítást.`,'ok');
+   msg('importStatus',`Előnézet kész: ${rows.length} futam-/sprinttipp. A szezonbónusz kérdések szándékosan kimaradtak; azokat külön kezeljük. Importálás előtt ellenőrizd az összes eseménypárosítást.`,'ok');
    return;
   }
   const raw=await f.text();importData=type==='players'?parseCsv(raw):JSON.parse(raw);
