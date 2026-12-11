@@ -202,10 +202,10 @@ function guessImportEvent(label,evs){
  return candidates.length===1?candidates[0]:null;
 }
 function renderAronPreview(){
- const rows=importData.rows,evs=importData.events;
+ const rows=importData.rows,evs=importData.events,memberGroups=importData.memberGroups||[];
  const opts=evs.map(e=>`<option value="${esc(e.key)}">${esc((e.name||e.raceName||e.key)+(e.sprint?' · Sprint':' · GP'))}</option>`).join('');
- $('importPreview').innerHTML=`<div class="hint">Beolvasott tipprekordok: ${rows.length}. Az eseménypárosítást ellenőrizd, különösen a csillagos Maláj pótfutamnál.</div><div class="tablewrap"><table style="min-width:850px"><thead><tr><th>Excel esemény</th><th>APEX esemény</th><th>Pole idő</th><th>Pole versenyző</th><th>Futamgyőztes</th><th>Megjegyzés</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${esc(r.label)}</td><td><select data-import-event="${i}"><option value="">— válassz —</option>${opts}</select></td><td>${esc(r.poleTime||'—')}</td><td>${esc(r.poleDriver||'—')}</td><td>${esc(r.winnerDriver||'—')}</td><td>${esc(r.note||'')}</td></tr>`).join('')}</tbody></table></div><p class="hint">A személyes tippek felülíródnak a kiválasztott eseményazonosítókon. A csoporttippek ugyanazokkal az azonosítókkal frissülnek.</p>`;
- rows.forEach((r,i)=>{const sel=$('importPreview').querySelector(`[data-import-event="${i}"]`);if(r.eventKey)sel.value=r.eventKey;});
+ const groupOpts=memberGroups.map(g=>`<option value="${esc(g.id)}">${esc(g.name||g.id)}</option>`).join('');
+ $('importPreview').innerHTML=`<div class="hint">Beolvasott tipprekordok: ${rows.length}. A biztonság kedvéért minden eseményt kézzel kell hozzárendelni; automatikus, bizonytalan párosítás nincs.</div><div class="field"><label for="aronTargetGroup">Célcsoport – kizárólag ide kerülnek a csoporttippek</label><select id="aronTargetGroup"><option value="">— válassz csoportot —</option>${groupOpts}</select></div><div class="tablewrap"><table style="min-width:850px"><thead><tr><th>Excel esemény</th><th>APEX esemény</th><th>Pole idő</th><th>Pole versenyző</th><th>Futamgyőztes</th><th>Megjegyzés</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${esc(r.label)}</td><td><select data-import-event="${i}"><option value="">— válassz —</option>${opts}</select></td><td>${esc(r.poleTime||'—')}</td><td>${esc(r.poleDriver||'—')}</td><td>${esc(r.winnerDriver||'—')}</td><td>${esc(r.note||'')}</td></tr>`).join('')}</tbody></table></div><p class="hint">A személyes tippek Áron bejelentkezett UID-jához kerülnek. A csoportmásolat kizárólag a fent kiválasztott csoportba kerül. A meglévő tippek azonos eseményazonosítón felülíródhatnak.</p>`;
 }
 $('previewImport').onclick=async()=>{
  try{
@@ -225,11 +225,13 @@ $('previewImport').onclick=async()=>{
     const rawTime=line[16],rawPole=line[18],rawWinner=line[20];
     const poleTime=importPoleTime(rawTime),poleDriver=importDriverId(rawPole),winnerDriver=importDriverId(rawWinner);
     if(!poleTime&&!poleDriver&&!winnerDriver)continue;
-    const ev=guessImportEvent(label,evs);
-    rows.push({sourceRow:ri+1,label,poleTime,poleDriver,winnerDriver,eventKey:ev?String(ev.key):'',note:label.toLowerCase().includes('maláj')?'★ Maláj pótfutam – külön eseményként kezelendő':(!ev?'Esemény párosítása ellenőrzendő':'')});
+    rows.push({sourceRow:ri+1,label,poleTime,poleDriver,winnerDriver,eventKey:'',note:label.toLowerCase().includes('maláj')?'★ Maláj pótfutam – külön eseményként kezelendő':'Esemény kézi hozzárendelése szükséges'});
    }
    if(!rows.length)throw Error('Nem találtam Áronhoz tartozó tippeket a Q/S/U oszlopokban.');
-   importData={mode:'aron2026xlsx',rows,events:evs};
+   const groupsSnap=await getDocs(collection(db,'groups')),memberGroups=[];
+   for(const g of groupsSnap.docs){const m=await getDoc(doc(db,'groups',g.id,'members',user.uid));if(m.exists())memberGroups.push({id:g.id,name:g.data().name||g.id,username:m.data().username||m.data().displayName||user.displayName||'Áron'});}
+   if(!memberGroups.length)throw Error('A bejelentkezett fiók egyik csoportban sem tag.');
+   importData={mode:'aron2026xlsx',rows,events:evs,memberGroups};
    renderAronPreview();
    $('runImport').disabled=false;
    msg('importStatus',`Előnézet kész: ${rows.length} esemény. Importálás előtt ellenőrizd az összes eseménypárosítást.`,'ok');
@@ -246,24 +248,26 @@ $('runImport').onclick=async()=>{
    const rows=importData.rows.map((r,i)=>({...r,eventKey:$('importPreview').querySelector(`[data-import-event="${i}"]`)?.value||''}));
    const missing=rows.filter(r=>!r.eventKey);if(missing.length)throw Error(`Nincs esemény hozzárendelve: ${missing.map(x=>x.label).join(', ')}`);
    const unique=new Set(rows.map(r=>r.eventKey));if(unique.size!==rows.length)throw Error('Két Excel-sor ugyanahhoz az APEX-eseményhez lett rendelve. Javítsd a párosítást.');
-   const groupsSnap=await getDocs(collection(db,'groups')),memberGroups=[];
-   for(const g of groupsSnap.docs){const m=await getDoc(doc(db,'groups',g.id,'members',user.uid));if(m.exists())memberGroups.push({id:g.id,username:m.data().username||m.data().displayName||user.displayName||'Áron'});}
-   if(!memberGroups.length)throw Error('A bejelentkezett fiók egyik csoportban sem tag. A személyes tippek importja önmagában nem készítene csoport-ranglistát.');
+   if(user.email?.toLowerCase()!=='vargaaron1994@gmail.com')throw Error('A bejelentkezett e-mail nem Áron engedélyezett fiókja.');
+   const profileSnap=await getDoc(doc(db,'users',user.uid));
+   if(profileSnap.exists()&&profileSnap.data().email&&String(profileSnap.data().email).toLowerCase()!==user.email.toLowerCase())throw Error('A users profil e-mailje nem egyezik a bejelentkezett fiókkal; import leállítva.');
+   const targetGroupId=$('aronTargetGroup')?.value||'';if(!targetGroupId)throw Error('Válassz ki pontosan egy célcsoportot.');
+   const targetGroup=importData.memberGroups.find(g=>g.id===targetGroupId);if(!targetGroup)throw Error('A kiválasztott csoportban a bejelentkezett fiók nem tag.');
+   const memberCheck=await getDoc(doc(db,'groups',targetGroupId,'members',user.uid));if(!memberCheck.exists())throw Error('A csoporttagság időközben megváltozott; import leállítva.');
    const summary=rows.map(r=>`${r.label} → ${importData.events.find(e=>String(e.key)===r.eventKey)?.name||r.eventKey}: ${[r.poleTime&&'pole idő',r.poleDriver&&'pole versenyző',r.winnerDriver&&'győztes'].filter(Boolean).join(', ')}`).join('\n');
-   if(!confirm(`Áron 2026-os tippjeinek importja.\n\n${rows.length} esemény, ${memberGroups.length} csoport.\nA meglévő személyes és csoporttippek az érintett eseményeken FELÜLÍRÓDNAK.\n\n${summary}\n\nFolytatod?`))return;
-   const batchLimit=400;let batch=writeBatch(db),ops=0,writtenPersonal=0,writtenGroups=0;
+   if(!confirm(`Áron 2026-os tippjeinek importja.\n\nBejelentkezett fiók: ${user.email}\nCélcsoport: ${targetGroup.name}\n${rows.length} esemény.\nA meglévő személyes és a kiválasztott csoport tippjei az érintett eseményeken FELÜLÍRÓDNAK.\n\n${summary}\n\nFolytatod?`))return;
+   const writes=[];
    for(const r of rows){
     const ev=importData.events.find(e=>String(e.key)===r.eventKey);if(!ev)throw Error('Ismeretlen eseményazonosító: '+r.eventKey);
     const tip={raceId:r.eventKey,raceName:r.label.toLowerCase().includes('maláj')?'★ Maláj (Bahrein) – pótfutam':(ev.name||ev.raceName||r.label),eventType:ev.sprint?'sprint':'gp',poleDriver:r.poleDriver||'',poleTime:r.poleTime||'',winnerDriver:r.winnerDriver||'',updatedAt:serverTimestamp(),importSource:'F1 barátok tippverseny',importSeason:2026,...(r.label.toLowerCase().includes('maláj')?{historicalNote:'A 2026-os Bahrein helyett Malajziában rendezett pótfutam; nem azonos a jövőbeni Bahreini Nagydíjjal.'}:{})};
-    batch.set(doc(db,'users',user.uid,'tips',r.eventKey),tip);ops++;writtenPersonal++;
-    for(const g of memberGroups){batch.set(doc(db,'groups',g.id,'tips',`${user.uid}_${r.eventKey}`),{...tip,uid:user.uid,username:g.username,groupId:g.id});ops++;writtenGroups++;}
-    if(ops>=batchLimit){await batch.commit();batch=writeBatch(db);ops=0;}
+    writes.push({ref:doc(db,'users',user.uid,'tips',r.eventKey),data:tip});
+    writes.push({ref:doc(db,'groups',targetGroupId,'tips',`${user.uid}_${r.eventKey}`),data:{...tip,uid:user.uid,username:targetGroup.username,groupId:targetGroupId}});
    }
-   if(ops)await batch.commit();
+   for(let i=0;i<writes.length;i+=450){const batch=writeBatch(db);for(const w of writes.slice(i,i+450))batch.set(w.ref,w.data,{merge:true});await batch.commit();}
    const checks=await Promise.all(rows.map(async r=>{const p=await getDoc(doc(db,'users',user.uid,'tips',r.eventKey));return p.exists()&&p.data().importSource==='F1 barátok tippverseny';}));
-   const groupChecks=await Promise.all(rows.flatMap(r=>memberGroups.map(g=>getDoc(doc(db,'groups',g.id,'tips',`${user.uid}_${r.eventKey}`)))));
-   if(checks.some(x=>!x)||groupChecks.some(x=>!x.exists()||x.data().importSource!=='F1 barátok tippverseny'))throw Error('Az import lefutott, de az utóellenőrzés legalább egy személyes vagy csoportos rekordnál hibát talált. Ellenőrizd a jogosultságokat és az adatokat.');
-   msg('importStatus',`Import sikeres. Személyes tippek: ${writtenPersonal}; csoportos másolatok: ${writtenGroups}; minden rekord visszaellenőrizve.`,'ok');
+   const groupChecks=await Promise.all(rows.map(r=>getDoc(doc(db,'groups',targetGroupId,'tips',`${user.uid}_${r.eventKey}`))));
+   if(checks.some(x=>!x)||groupChecks.some(x=>!x.exists()||x.data().importSource!=='F1 barátok tippverseny'))throw Error('Az import lefutott, de az utóellenőrzés legalább egy személyes vagy célcsoportos rekordnál hibát talált. Ellenőrizd a jogosultságokat és az adatokat.');
+   msg('importStatus',`Import sikeres. Személyes tippek: ${rows.length}; a kiválasztott csoportba írt másolatok: ${rows.length}; minden rekord visszaellenőrizve.`,'ok');
    $('runImport').disabled=true;
    return;
   }
