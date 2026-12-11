@@ -1449,42 +1449,44 @@ async function saveTips() {
       return;
     }
 
+    const tipSeason = Number(option.dataset.season || 2026);
     const tipData = {
-  raceId,
-  raceName: option.dataset.raceName || option.textContent,
-  eventType: isSprint ? 'sprint' : 'gp',
-  poleDriver,
-  poleTime,
-  winnerDriver,
-  updatedAt: serverTimestamp()
-};
+      raceId,
+      raceName: option.dataset.raceName || option.textContent,
+      eventType: isSprint ? 'sprint' : 'gp',
+      season: tipSeason,
+      year: tipSeason,
+      poleDriver,
+      poleTime,
+      winnerDriver,
+      updatedAt: serverTimestamp()
+    };
 
-// Az eredeti, privát tipp mentése.
-await setDoc(tipRef, tipData);
+    // A személyes tipp az elsődleges rekord.
+    await setDoc(tipRef, tipData, { merge: true });
 
-// A tipp megosztása minden olyan csoportban,
-// amelynek a bejelentkezett játékos tagja.
-const groupsSnap = await getDocs(collection(db, 'groups'));
-
-for (const groupDoc of groupsSnap.docs) {
-  const memberRef = doc(
-    db, 'groups', groupDoc.id, 'members', currentUser.uid
-  );
-
-  const memberSnap = await getDoc(memberRef);
-  if (!memberSnap.exists()) continue;
-
-  await setDoc(
-    doc(db, 'groups', groupDoc.id, 'tips',
-        `${currentUser.uid}_${raceId}`),
-    {
-      ...tipData,
-      uid: currentUser.uid,
-      username: memberSnap.data().username || 'Versenyző',
-      groupId: groupDoc.id
+    // Csak azonos szezonú, nem lezárt csoportokba osztjuk meg.
+    const groupsSnap = await getDocs(collection(db, 'groups'));
+    const eligibleGroups = [];
+    for (const groupDoc of groupsSnap.docs) {
+      const groupData = groupDoc.data() || {};
+      if (Number(groupData.season || 2026) !== tipSeason || groupData.status === 'closed') continue;
+      const memberSnap = await getDoc(doc(db, 'groups', groupDoc.id, 'members', currentUser.uid));
+      if (memberSnap.exists()) eligibleGroups.push({ id: groupDoc.id, member: memberSnap.data() || {} });
     }
-  );
-}
+
+    for (const group of eligibleGroups) {
+      await setDoc(
+        doc(db, 'groups', group.id, 'tips', `${currentUser.uid}_${raceId}`),
+        {
+          ...tipData,
+          uid: currentUser.uid,
+          username: group.member.username || group.member.displayName || currentUser.displayName || 'Versenyző',
+          groupId: group.id
+        },
+        { merge: true }
+      );
+    }
 
 $('tipsStatus').textContent = isSprint
   ? 'Sprinttippek sikeresen elmentve!'
@@ -1965,6 +1967,7 @@ races.forEach(race => {
     option.dataset.sprintDate = race.Sprint?.date || '';
     option.dataset.sprintTime = race.Sprint?.time || '';
     option.dataset.eventType = eventType;
+    option.dataset.season = '2026';
 
     raceSelect.appendChild(option);
   }
@@ -2095,6 +2098,7 @@ async function loadStatsGroups() {
       if (memberSnap.exists()) {
         groups.push({
           id: groupDoc.id,
+          ...groupDoc.data(),
           name: groupDoc.data().name || 'Névtelen csoport'
         });
       }
@@ -2133,12 +2137,17 @@ async function syncMyHistoricalTipsToGroups() {
   if (!currentUser || !statsGroups.length) return;
 
   try {
+    // A tippfelület jelenleg a raceCalendars/2026 naptárból épül fel.
+    // Csak ugyanahhoz a szezonhoz tartozó, nem lezárt csoportba szinkronizálunk.
+    const tipSeason = 2026;
     const personalTipsSnap = await getDocs(
       collection(db, 'users', currentUser.uid, 'tips')
     );
     if (personalTipsSnap.empty) return;
 
     for (const group of statsGroups) {
+      const groupSeason = Number(group.season || 2026);
+      if (groupSeason !== tipSeason || group.status === 'closed') continue;
       const memberSnap = await getDoc(
         doc(db, 'groups', group.id, 'members', currentUser.uid)
       );
@@ -2150,19 +2159,19 @@ async function syncMyHistoricalTipsToGroups() {
           db, 'groups', group.id, 'tips', `${currentUser.uid}_${tipDoc.id}`
         );
         const groupTipSnap = await getDoc(groupTipRef);
-        // A már megosztott rekordot nem írjuk felül; a saveTips kezeli a frissítést.
+        // A már meglévő csoporttippet nem írjuk felül automatikusan.
         if (groupTipSnap.exists()) continue;
 
         await setDoc(groupTipRef, {
           ...(tipDoc.data() || {}),
           uid: currentUser.uid,
           username: memberData.username || memberData.displayName || currentUser.displayName || 'Versenyző',
-          groupId: group.id
+          groupId: group.id,
+          season: tipSeason
         });
       }
     }
   } catch (error) {
-    // A szinkronizálás hibája ne állítsa le a saját statisztika betöltését.
     console.warn('A régi tippek csoportos megosztása nem teljes:', error.message);
   }
 }
