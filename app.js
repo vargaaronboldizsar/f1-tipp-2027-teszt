@@ -624,9 +624,9 @@ function setHeroBannerKey(key) {
   hero.dataset.bannerKey = key || 'default';
   if (!key) return;
 
-  // Adminból feltöltött banner elsőbbséget élvez a statikus assetekkel szemben.
-  getDoc(doc(db, 'bannerSettings', 'homepage')).then(snapshot => {
-    const configured = snapshot.exists() ? snapshot.data()?.banners?.[key]?.url : null;
+  // Adminból kezelt banner külön Firestore dokumentumból jön (Storage/billing nélkül).
+  getDoc(doc(db, 'bannerSettings', key)).then(snapshot => {
+    const configured = snapshot.exists() ? snapshot.data()?.url : null;
     if (configured && hero.dataset.bannerKey === key) {
       hero.style.backgroundImage = `url(\"${configured}\")`;
       hero.style.backgroundSize = 'cover';

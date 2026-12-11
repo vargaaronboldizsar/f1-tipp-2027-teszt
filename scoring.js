@@ -30,6 +30,8 @@ export function buildLeaderboard(
   }
 
   for (const score of eventScores) {
+    // Az új pontrekordok szezonmezővel készülnek; a régi, szezon nélküli 2026-os rekordok kompatibilisek maradnak.
+    if (score?.season != null && Number(score.season) !== Number(season)) continue;
     const row = rows.get(score?.uid);
     if (!row) continue;
 
