@@ -2551,7 +2551,33 @@ const components = [
             if (!existing || (hasTip(p) && !hasTip(existing)) || (hasTip(p) === hasTip(existing) && hasScore(p) && !hasScore(existing))) canonicalByName.set(key,p);
           }
           const canonicalPlayers = [...canonicalByName.values()];
-          const tipFor = player => eventTips.find(t => t.uid === player.uid) || eventTips.find(t => String(t.name||'').trim().toLocaleLowerCase('hu') === String(player.name||'').trim().toLocaleLowerCase('hu')) || null;
+          // Több, ugyanarra az eseményre illeszkedő régi tipp esetén
+          // a kanonikus, UID + eseménykulcs dokumentumot részesítjük előnyben.
+          // Ez biztosítja, hogy az admin javító által frissített rekord jelenjen meg,
+          // ne egy korábbi, alias alapján illeszkedő importmásolat.
+          const tipFor = player => {
+            const candidates = eventTips.filter(t =>
+              t.uid === player.uid ||
+              (!t.uid && String(t.name||'').trim().toLocaleLowerCase('hu') === String(player.name||'').trim().toLocaleLowerCase('hu'))
+            );
+            const rank = t => {
+              const docId = String(t._tipDocId || '');
+              const raceId = String(t.raceId || '');
+              const eventKey = String(ev.key || '');
+              let score = 0;
+              if (docId === `${player.uid}_${eventKey}`) score += 1000;
+              if (raceId === eventKey) score += 500;
+              if (String(t.eventType || '').toLowerCase() === (ev.sprint ? 'sprint' : 'gp')) score += 100;
+              if (t.manuallyCorrected === true) score += 50;
+              const updated = t.updatedAt?.toMillis?.() || (t.updatedAt?.seconds ? t.updatedAt.seconds * 1000 : 0);
+              return { score, updated };
+            };
+            candidates.sort((a,b) => {
+              const ra=rank(a), rb=rank(b);
+              return rb.score-ra.score || rb.updated-ra.updated;
+            });
+            return candidates[0] || null;
+          };
           const timeToMs = value => { const m=String(value||'').trim().match(/^(?:(\d+):)?(\d{1,2})\.(\d{3})$/); return m ? ((Number(m[1]||0)*60+Number(m[2]))*1000+Number(m[3])) : null; };
           const deltaLabel = (guess, official) => { const a=timeToMs(guess), b=timeToMs(official); if(a===null||b===null)return ''; const diff=a-b; if(diff===0)return 'Pontos idő'; const seconds=(Math.abs(diff)/1000).toFixed(3); return `${diff>0?'+':'−'}${seconds} mp eltérés`; };
           const detailRows=canonicalPlayers.map(player=>{
