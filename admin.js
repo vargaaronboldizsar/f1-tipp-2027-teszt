@@ -116,7 +116,27 @@ function parseTime(v){const m=String(v||'').trim().match(/^(\d+):(\d{2})\.(\d{3}
 function driver(id,name){const p=name.trim().split(/\s+/),familyName=p.pop(),givenName=p.join(' ');return{driverId:id.trim(),code:id.trim().slice(0,3).toUpperCase(),givenName,familyName};}
 $('loginButton').onclick=async()=>{try{const r=await signInWithPopup(auth,provider);if(!admin(r.user)){msg('loginStatus',`Hozzáférés megtagadva. Csak ${ADMIN_EMAIL} használhatja.`,'warn');await signOut(auth);}}catch(e){msg('loginStatus','Belépési hiba: '+e.message,'warn');}};
 $('logoutButton').onclick=()=>signOut(auth);
-onAuthStateChanged(auth,async u=>{user=u;if(!u){show(false);msg('loginStatus','Bejelentkezés szükséges.');return;}if(!admin(u)){show(false);msg('loginStatus',`Hozzáférés megtagadva. Csak ${ADMIN_EMAIL} használhatja.`,'warn');return;}show(true);$('accountEmail').textContent=u.email;try{await Promise.all([loadOverview(),loadPlayers(),loadGroups(),loadEvents(),loadBanners()]);fillSingleTipOptions();await loadSingleTipEvents();}catch(e){console.error(e);msg('overviewStatus','Betöltési hiba: '+e.message,'warn');}});
+onAuthStateChanged(auth,async u=>{
+  user=u;
+  if(!u){show(false);msg('loginStatus','Bejelentkezés szükséges.');return;}
+  if(!admin(u)){show(false);msg('loginStatus',`Hozzáférés megtagadva. Csak ${ADMIN_EMAIL} használhatja.`,'warn');return;}
+  show(true);$('accountEmail').textContent=u.email;
+  // A javító saját betöltése nem függhet az áttekintés vagy a bannerek sikerétől.
+  const core=await Promise.allSettled([loadPlayers(),loadGroups()]);
+  const playerResult=core[0],groupResult=core[1];
+  if(playerResult.status==='fulfilled'&&groupResult.status==='fulfilled'){
+    fillSingleTipOptions();
+  }else{
+    const errors=[];
+    if(playerResult.status==='rejected')errors.push('Játékosok: '+playerResult.reason.message);
+    if(groupResult.status==='rejected')errors.push('Csoportok: '+groupResult.reason.message);
+    msg('singleTipStatus','A játékos/csoport lista betöltése nem sikerült. '+errors.join(' | '),'warn');
+  }
+  loadSingleTipEvents().catch(e=>msg('singleTipStatus','Az eseménylista nem tölthető be: '+e.message,'warn'));
+  const other=await Promise.allSettled([loadOverview(),loadEvents(),loadBanners()]);
+  const failed=other.filter(x=>x.status==='rejected');
+  if(failed.length){console.error('Admin részbetöltési hiba:',failed.map(x=>x.reason));msg('overviewStatus','Egyes admin adatok nem töltődtek be: '+failed.map(x=>x.reason?.message||x.reason).join(' | '),'warn');}
+});
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id==='tab-'+b.dataset.tab));});
 async function loadOverview(){const [p,g,e26,e27]=await Promise.all([getDocs(collection(db,'leaderboard')),getDocs(collection(db,'groups')),getDoc(doc(db,'officialSchedule','2026')),getDoc(doc(db,'officialSchedule','2027'))]);$('countPlayers').textContent=p.size;$('countGroups').textContent=g.size;$('countEvents').textContent=e27.exists()?(e27.data().events||[]).length:0;$('countEvents26').textContent=e26.exists()?(e26.data().events||[]).length:0;msg('overviewStatus','Az adatok sikeresen betöltődtek.');}
 async function loadPlayers(){
@@ -172,6 +192,17 @@ async function loadSingleTipEvents(){
   ['tipEditPoleDriver','tipEditPoleTime','tipEditWinner'].forEach(id=>$(id).value='');
   msg('singleTipStatus',`${list.length} esemény betöltve a ${season}-os szezonból. Válaszd ki a jelenlegi eseményt és töltsd be a tippet.`,'ok');
 }
+$('refreshSingleTipLists').onclick=async()=>{
+  const btn=$('refreshSingleTipLists');
+  try{
+    btn.disabled=true;msg('singleTipStatus','Játékosok, csoportok és események frissítése…','pending');
+    await Promise.all([loadPlayers(),loadGroups()]);
+    fillSingleTipOptions();
+    await loadSingleTipEvents();
+    msg('singleTipStatus',`${players.length} játékos és ${groups.length} csoport betöltve. Válaszd ki a javítandó tippet.`,'ok');
+  }catch(e){msg('singleTipStatus','Lista frissítése sikertelen: '+e.message,'warn');}
+  finally{btn.disabled=false;}
+};
 $('tipEditSeason').onchange=()=>loadSingleTipEvents().catch(e=>msg('singleTipStatus','Eseménylista betöltése sikertelen: '+e.message,'warn'));
 $('loadSingleTip').onclick=async()=>{
   const btn=$('loadSingleTip');
