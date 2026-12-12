@@ -215,11 +215,14 @@ $('loadSingleTip').onclick=async()=>{
     const snap=await getDoc(doc(db,'users',uid,'tips',sourceKey));
     if(!snap.exists())throw Error('Ehhez a játékoshoz ezen az eseményen nem található személyes tipp.');
     const tip=snap.data()||{};
+    const groupTipSnap=await getDoc(doc(db,'groups',groupId,'tips',`${uid}_${sourceKey}`));
+    const groupTip=groupTipSnap.exists()?groupTipSnap.data():null;
+    const mismatch=groupTip&&(['poleDriver','poleTime','winnerDriver'].some(k=>String(groupTip[k]||'')!==String(tip[k]||'')));
     $('tipEditPoleDriver').value=tip.poleDriver||'';$('tipEditPoleTime').value=tip.poleTime||'';$('tipEditWinner').value=tip.winnerDriver||'';
     $('tipEditTargetEvent').value=sourceKey;
     singleTipLoaded={uid,sourceKey,groupId,tip,member:member.data()||{}};
     const p=players.find(x=>x.uid===uid);
-    msg('singleTipStatus',`Tipp betöltve: ${p?.username||p?.displayName||uid} · ${$('tipEditSourceEvent').selectedOptions[0]?.textContent}. Ellenőrizd a mezőket és a helyes eseményt.`,'ok');
+    msg('singleTipStatus',`Tipp betöltve: ${p?.username||p?.displayName||uid} · ${$('tipEditSourceEvent').selectedOptions[0]?.textContent}.${mismatch?' FIGYELEM: a személyes és csoportmásolat eltér; mentéskor mindkettőt egységesítem.':''}`,'ok');
   }catch(e){singleTipLoaded=null;msg('singleTipStatus','Betöltési hiba: '+e.message,'warn');}
   finally{btn.disabled=false;}
 };
@@ -228,7 +231,7 @@ $('saveSingleTip').onclick=async()=>{
   try{
     btn.disabled=true;
     if(!singleTipLoaded)throw Error('Előbb töltsd be a javítandó tippet.');
-    const {uid,sourceKey,groupId,tip,member}=singleTipLoaded;
+    const {uid,sourceKey,groupId,tip}=singleTipLoaded;
     if($('tipEditPlayer').value!==uid||$('tipEditSourceEvent').value!==sourceKey||$('tipEditGroup').value!==groupId)throw Error('A játékos, az eredeti esemény vagy a csoport megváltozott. Töltsd be újra a tippet.');
     const targetKey=$('tipEditTargetEvent').value;
     if(!targetKey)throw Error('Válaszd ki a helyes eseményt.');
@@ -238,31 +241,81 @@ $('saveSingleTip').onclick=async()=>{
     const targetEvents=scheduleSnap.data().events||[];
     const targetEvent=targetEvents.find(e=>String(e.key)===targetKey),sourceEvent=targetEvents.find(e=>String(e.key)===sourceKey);
     if(!targetEvent||!sourceEvent)throw Error('Az eredeti vagy a cél esemény nem található a szezon naptárában.');
-    const poleDriver=$('tipEditPoleDriver').value.trim().toLowerCase(),poleTime=$('tipEditPoleTime').value.trim(),winnerDriver=$('tipEditWinner').value.trim().toLowerCase();
+    const poleDriver=$('tipEditPoleDriver').value.trim().toLowerCase();
+    const poleTime=$('tipEditPoleTime').value.trim();
+    const winnerDriver=$('tipEditWinner').value.trim().toLowerCase();
     if(poleTime&&parseTime(poleTime)===null)throw Error('A pole-idő formátuma legyen m:ss.SSS, például 1:32.456.');
     if(!poleDriver&&!poleTime&&!winnerDriver)throw Error('Legalább egy tippmező legyen kitöltve.');
     const memberCheck=await getDoc(doc(db,'groups',groupId,'members',uid));
     if(!memberCheck.exists())throw Error('A játékos már nem tagja a kiválasztott csoportnak.');
     const p=players.find(x=>x.uid===uid),g=groups.find(x=>x.id===groupId);
-    const playerName=p?.username||p?.displayName||member.username||member.displayName||'Játékos';
+    const playerName=p?.username||p?.displayName||memberCheck.data()?.username||'Játékos';
     const groupUsername=memberCheck.data()?.username||memberCheck.data()?.displayName||playerName;
-    const targetTip={...tip,raceId:targetKey,raceName:targetEvent.name||targetEvent.raceName||targetKey,eventType:targetEvent.sprint?'sprint':'gp',poleDriver,poleTime,winnerDriver,updatedAt:serverTimestamp(),manuallyCorrected:true,manuallyCorrectedAt:serverTimestamp()};
-    const sourcePersonalRef=doc(db,'users',uid,'tips',sourceKey),targetPersonalRef=doc(db,'users',uid,'tips',targetKey);
-    const sourceGroupRef=doc(db,'groups',groupId,'tips',`${uid}_${sourceKey}`),targetGroupRef=doc(db,'groups',groupId,'tips',`${uid}_${targetKey}`);
+    const targetTip={
+      ...tip,uid,raceId:targetKey,eventKey:targetKey,
+      raceName:targetEvent.name||targetEvent.raceName||targetKey,
+      eventType:targetEvent.sprint?'sprint':'gp',season,year:season,
+      poleDriver,poleTime,winnerDriver,updatedAt:serverTimestamp(),
+      manuallyCorrected:true,manuallyCorrectedAt:serverTimestamp()
+    };
+    const sourcePersonalRef=doc(db,'users',uid,'tips',sourceKey);
+    const targetPersonalRef=doc(db,'users',uid,'tips',targetKey);
+    const targetGroupRef=doc(db,'groups',groupId,'tips',`${uid}_${targetKey}`);
     const move=sourceKey!==targetKey;
-    const description=`Játékos: ${playerName}\nCsoport: ${g?.name||groupId}\n${sourceEvent.name||sourceKey} → ${targetEvent.name||targetKey}\nPole: ${poleDriver||'—'}\nPole-idő: ${poleTime||'—'}\nGyőztes: ${winnerDriver||'—'}\n${move?'A régi esemény személyes és csoporttippje törlődik.':'Csak a kiválasztott esemény személyes és csoporttippje frissül.'}`;
+    // A nyilvános statisztika a csoport teljes tips kollekcióját olvassa.
+    // Régi importokból maradhatott azonos uid/raceId párosú, eltérő dokumentumazonosítójú másolat.
+    // Ezek miatt a kliens a régi rekordot választhatja ki deduplikáláskor. Mentés előtt feltérképezzük.
+    const allGroupTips=await getDocs(collection(db,'groups',groupId,'tips'));
+    const duplicates=allGroupTips.docs.filter(d=>{
+      const data=d.data()||{};
+      const docId=d.id;
+      const samePlayer=(data.uid===uid)||docId.startsWith(`${uid}_`);
+      const sameEvent=String(data.raceId||data.eventKey||docId.slice(uid.length+1))===targetKey;
+      return samePlayer&&sameEvent&&docId!==`${uid}_${targetKey}`;
+    });
+    const description=`Játékos: ${playerName}\nCsoport: ${g?.name||groupId}\n${sourceEvent.name||sourceKey} → ${targetEvent.name||targetKey}\nPole: ${poleDriver||'—'}\nPole-idő: ${poleTime||'—'}\nGyőztes: ${winnerDriver||'—'}\n${move?'A régi esemény személyes és csoporttippje törlődik.':''}\nAz esetleges régi, duplikált csoportmásolatokat is eltávolítjuk: ${duplicates.length}.`;
     if(!confirm(`Biztosan mented ezt az egyetlen tippet?\n\n${description}\n\nMás eseményhez tartozó tippek nem módosulnak.`))return;
     const batch=writeBatch(db);
     batch.set(targetPersonalRef,targetTip,{merge:true});
     batch.set(targetGroupRef,{...targetTip,uid,username:groupUsername,groupId},{merge:true});
-    if(move){batch.delete(sourcePersonalRef);batch.delete(sourceGroupRef);batch.delete(doc(db,'users',uid,'scores',sourceKey));batch.delete(doc(db,'eventScores',`${uid}_${sourceKey}`));}
+    for(const d of duplicates)batch.delete(d.ref);
+    if(move){
+      batch.delete(sourcePersonalRef);
+      // A forrás esemény összes régi, az adott játékoshoz tartozó csoportmásolatát eltávolítjuk.
+      const sourceDuplicates=allGroupTips.docs.filter(d=>{
+        const data=d.data()||{},docId=d.id;
+        return ((data.uid===uid)||docId.startsWith(`${uid}_`)) &&
+          String(data.raceId||data.eventKey||docId.slice(uid.length+1))===sourceKey;
+      });
+      for(const d of sourceDuplicates)batch.delete(d.ref);
+      batch.delete(doc(db,'users',uid,'scores',sourceKey));
+      batch.delete(doc(db,'eventScores',`${uid}_${sourceKey}`));
+    }
     await batch.commit();
-    const [personalCheck,groupCheck]=await Promise.all([getDoc(targetPersonalRef),getDoc(targetGroupRef)]);
-    const matches=s=>s.exists()&&s.data().poleDriver===poleDriver&&s.data().poleTime===poleTime&&s.data().winnerDriver===winnerDriver&&s.data().raceId===targetKey;
-    if(!matches(personalCheck)||!matches(groupCheck))throw Error('A mentés lefutott, de az utóellenőrzés nem egyezett. Ellenőrizd a Firestore rekordokat.');
-    if(move){const [oldPersonal,oldGroup]=await Promise.all([getDoc(sourcePersonalRef),getDoc(sourceGroupRef)]);if(oldPersonal.exists()||oldGroup.exists())throw Error('Az új tipp mentése sikerült, de a régi eseményről nem sikerült mindkét rekordot eltávolítani.');}
-    singleTipLoaded={...singleTipLoaded,sourceKey:targetKey,tip:targetTip};$('tipEditSourceEvent').value=targetKey;$('tipEditTargetEvent').value=targetKey;
-    msg('singleTipStatus',`Sikeres javítás: ${playerName} egyetlen tippje frissült${move?' és átkerült a helyes eseményre':''}. A személyes és a kiválasztott csoportrekord visszaellenőrizve. ${season===2026?'Ezután futtasd újra a 2026-os pontozást.':''}`,'ok');
+    const [personalCheck,groupCheck,afterGroupTips]=await Promise.all([
+      getDoc(targetPersonalRef),getDoc(targetGroupRef),getDocs(collection(db,'groups',groupId,'tips'))
+    ]);
+    const matches=s=>s.exists()&&s.data().poleDriver===poleDriver&&s.data().poleTime===poleTime&&s.data().winnerDriver===winnerDriver&&String(s.data().raceId||s.data().eventKey)===targetKey;
+    const matchingGroupRecords=afterGroupTips.docs.filter(d=>{
+      const data=d.data()||{};
+      return data.uid===uid&&String(data.raceId||data.eventKey)===targetKey;
+    });
+    if(!matches(personalCheck)||!matches(groupCheck)||matchingGroupRecords.length!==1||!matches({exists:()=>true,data:()=>matchingGroupRecords[0]?.data()||{}})){
+      throw Error(`Mentés után eltérés maradt. Személyes rekord: ${personalCheck.exists()?'megvan':'hiányzik'}; célcsoport rekord: ${groupCheck.exists()?'megvan':'hiányzik'}; azonos eseményű csoportmásolatok: ${matchingGroupRecords.length}. Nem jelölöm sikeresnek.`);
+    }
+    if(move){
+      const [oldPersonal,oldGroupTips]=await Promise.all([
+        getDoc(sourcePersonalRef),getDocs(collection(db,'groups',groupId,'tips'))
+      ]);
+      const oldGroupRecords=oldGroupTips.docs.filter(d=>{
+        const data=d.data()||{};
+        return data.uid===uid&&String(data.raceId||data.eventKey)===sourceKey;
+      });
+      if(oldPersonal.exists()||oldGroupRecords.length)throw Error('Az új tipp mentése sikerült, de a régi eseményhez még maradt rekord.');
+    }
+    singleTipLoaded={...singleTipLoaded,sourceKey:targetKey,tip:targetTip};
+    $('tipEditSourceEvent').value=targetKey;$('tipEditTargetEvent').value=targetKey;
+    msg('singleTipStatus',`Sikeres javítás: ${playerName} tippje frissült. Személyes rekord és pontosan 1 csoportmásolat visszaellenőrizve. ${duplicates.length?'Régi duplikált csoportmásolat törölve. ':''}${season===2026?'Most futtasd újra a 2026-os pontozást.':''}`,'ok');
   }catch(e){msg('singleTipStatus','Tippjavítási hiba: '+e.message,'warn');}
   finally{btn.disabled=false;}
 };
