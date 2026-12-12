@@ -175,6 +175,82 @@ async function recalculate(ev,official,seasonOverride){
   for(let i=0;i<writes.length;i+=400){const batch=writeBatch(db);for(const w of writes.slice(i,i+400)){if(w.delete)batch.delete(w.ref);else batch.set(w.ref,w.data,{merge:true});}await batch.commit();}
   return scored;
 }
+// 2026: külön, visszafogott újrapontozás. Csak olyan játékoshoz ír, akinek van tippje;
+// a hiányzó tippekhez tartozó meglévő pontokat nem törli. A 2027-es logikát nem érinti.
+let prepared2026Recalc=null;
+function firstDriverId(rows){const row=(rows||[]).find(x=>Number(x.position)===1);return String(row?.Driver?.driverId||'').trim();}
+function firstPoleTime(rows){const row=(rows||[]).find(x=>Number(x.position)===1);return String(row?.Q3||row?.SQ3||row?.Q2||row?.SQ2||'').trim();}
+async function prepare2026Recalc(){
+  if(Number($('season').value)!==2026)throw Error('A szezonválasztóban előbb állítsd be a 2026-os szezont.');
+  const scheduleSnap=await getDoc(doc(db,'officialSchedule','2026'));
+  if(!scheduleSnap.exists())throw Error('Hiányzik az officialSchedule/2026.');
+  const seasonEvents=scheduleSnap.data().events||[];
+  if(!seasonEvents.length)throw Error('Az officialSchedule/2026 üres.');
+  const rosterSnap=await getDocs(collection(db,'leaderboard'));
+  if(rosterSnap.empty)throw Error('A leaderboard üres.');
+  const roster=rosterSnap.docs.map(d=>({uid:d.id,...d.data()}));
+  const ready=[],skipped=[];let tipCount=0;
+  for(const ev of seasonEvents){
+    const key=String(ev.key||'');if(!key){skipped.push('Ismeretlen eseményazonosító');continue;}
+    const resultSnap=await getDoc(doc(db,'officialResults',key));
+    if(!resultSnap.exists()){skipped.push(`${ev.name||key}: nincs hivatalos eredmény`);continue;}
+    const raw=resultSnap.data()||{};
+    const official={poleDriverId:firstDriverId(raw.qualifying),poleTime:firstPoleTime(raw.qualifying),winnerDriverId:firstDriverId(raw.results)};
+    if(!official.poleDriverId||!official.winnerDriverId||parseTime(official.poleTime)===null){skipped.push(`${ev.name||key}: hiányos hivatalos eredmény`);continue;}
+    const tipped=[];
+    for(const player of roster){
+      const tipSnap=await getDoc(doc(db,'users',player.uid,'tips',key));
+      if(tipSnap.exists())tipped.push({player,tip:tipSnap.data()||{}});
+    }
+    if(!tipped.length){skipped.push(`${ev.name||key}: nincs személyes tipp`);continue;}
+    ready.push({ev,key,official,tipped});tipCount+=tipped.length;
+  }
+  return {ready,skipped,tipCount,rosterCount:roster.length,eventCount:seasonEvents.length};
+}
+$('preview2026RecalcButton').onclick=async()=>{
+  const btn=$('preview2026RecalcButton');btn.disabled=true;$('run2026RecalcButton').disabled=true;
+  try{
+    prepared2026Recalc=await prepare2026Recalc();
+    const p=prepared2026Recalc;
+    const lines=p.ready.map(x=>`✓ ${x.ev.name||x.key}: ${x.tipped.length} játékos`).concat(p.skipped.map(x=>`– ${x}`));
+    msg('recalc2026Status',`2026-es előnézet kész.\n${p.ready.length}/${p.eventCount} esemény pontozható · ${p.tipCount} tipp · ${p.rosterCount} ranglistás játékos.\n\n${lines.join('\n')}\n\nA művelet csak a meglévő 2026-os tippekhez készít pontrekordokat; 2027-et és a tippeket nem módosítja.`,'ok');
+    $('run2026RecalcButton').disabled=!p.tipCount;
+  }catch(e){prepared2026Recalc=null;msg('recalc2026Status','Előnézeti hiba: '+e.message,'warn');}
+  finally{btn.disabled=false;}
+};
+$('run2026RecalcButton').onclick=async()=>{
+  if(!prepared2026Recalc) return msg('recalc2026Status','Előbb készíts előnézetet.','warn');
+  const p=prepared2026Recalc;
+  if(!confirm(`2026-os újrapontozás indítása?\n\n${p.ready.length} esemény, ${p.tipCount} személyes tipp.\nA 2026-os szabály: pole-találat 1 pont, legközelebbi pole-idő 1 pont, futamgyőztes 2 pont, mindhárom együtt +1 pont.\n\nA tippek nem változnak. A 2027-es szezonhoz nem nyúl. Folytatod?`))return;
+  const btn=$('run2026RecalcButton');btn.disabled=true;$('preview2026RecalcButton').disabled=true;
+  try{
+    const writes=[];let scored=0;
+    for(const item of p.ready){
+      const {ev,key,official,tipped}=item,actual=parseTime(official.poleTime);
+      const valid=tipped.map(x=>parseTime(x.tip.poleTime)).filter(x=>x!==null);
+      const closest=valid.length?Math.min(...valid.map(x=>Math.abs(x-actual))):null;
+      for(const {player,tip} of tipped){
+        const polePoints=tip.poleDriver===official.poleDriverId?1:0;
+        const guessed=parseTime(tip.poleTime);
+        const timePoints=guessed!==null&&closest!==null&&Math.abs(guessed-actual)===closest?1:0;
+        const winnerPoints=tip.winnerDriver===official.winnerDriverId?2:0;
+        const bonus=polePoints===1&&timePoints===1&&winnerPoints===2?1:0;
+        const points=polePoints+timePoints+winnerPoints+bonus;
+        const common={uid:player.uid,username:player.username||player.displayName||'Játékos',raceId:key,eventKey:key,raceName:ev.name||ev.raceName||key,eventType:ev.sprint?'sprint':'gp',season:2026,year:2026,polePoints,timePoints,winnerPoints,bonus,total:points,totalPoints:points,points,scoringVersion:'2026-legacy-v1',scoredAt:serverTimestamp(),source:'admin-2026-season-recalculation'};
+        writes.push({ref:doc(db,'users',player.uid,'scores',key),data:common});
+        writes.push({ref:doc(db,'eventScores',`${player.uid}_${key}`),data:common});scored++;
+      }
+    }
+    for(let i=0;i<writes.length;i+=400){const batch=writeBatch(db);for(const w of writes.slice(i,i+400))batch.set(w.ref,w.data,{merge:true});await batch.commit();}
+    // Visszaolvasás: csak akkor jelezzünk sikert, ha a publikus ranglistarekordok is olvashatók.
+    let verified=0;for(const item of p.ready){for(const {player} of item.tipped){const snap=await getDoc(doc(db,'eventScores',`${player.uid}_${item.key}`));if(snap.exists()&&Number(snap.data().season)===2026)verified++;}}
+    if(verified!==scored)throw Error(`A visszaellenőrzés eltérést talált: ${verified}/${scored} publikus pontrekord olvasható.`);
+    msg('recalc2026Status',`2026-os újrapontozás sikeres. ${scored} játékos–esemény pontozva, ${verified} publikus rekord visszaellenőrizve. A tippek és a 2027-es adatok változatlanok.`,'ok');
+    prepared2026Recalc=null;$('run2026RecalcButton').disabled=true;
+  }catch(e){msg('recalc2026Status','Újrapontozási hiba: '+e.message,'warn');}
+  finally{$('preview2026RecalcButton').disabled=false;}
+};
+
 $('saveButton').onclick=async()=>{try{if(!selectedEvent)throw Error('Válassz eseményt.');const o={poleDriverId:$('poleDriverId').value.trim(),poleDriverName:$('poleDriverName').value.trim(),poleTime:$('poleTime').value.trim(),winnerDriverId:$('winnerDriverId').value.trim(),winnerDriverName:$('winnerDriverName').value.trim()};if(!o.poleDriverId||!o.poleDriverName||!o.winnerDriverId||!o.winnerDriverName||parseTime(o.poleTime)===null)throw Error('Minden mező kötelező; pole idő: 1:32.456.');const key=String(selectedEvent.key),ref=doc(db,'officialResults',key),oldSnap=await getDoc(ref),old=oldSnap.exists()?oldSnap.data():{},qualifying=(old.qualifying||[]).filter(x=>+x.position!==1),results=(old.results||[]).filter(x=>+x.position!==1);qualifying.push({position:'1',Driver:driver(o.poleDriverId,o.poleDriverName),[selectedEvent.sprint?'SQ3':'Q3']:o.poleTime});results.push({position:'1',Driver:driver(o.winnerDriverId,o.winnerDriverName)});await setDoc(ref,{season:Number($('season').value),eventKey:key,round:Number(selectedEvent.round),sprint:!!selectedEvent.sprint,name:selectedEvent.name||key,qualifying,results,manualOverride:true,manualUpdatedAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});const count=await recalculate(selectedEvent,o);msg('adminStatus',`Eredmény mentve, ${count} játékos pontozása frissítve.`,'ok');}catch(e){msg('adminStatus','Hiba: '+e.message,'warn');}};
 function parseCsv(text){const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());const parse=line=>{const out=[];let v='',q=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'&&line[i+1]==='"'&&q){v+='"';i++;}else if(c==='"')q=!q;else if(c===','&&!q){out.push(v.trim());v='';}else v+=c;}out.push(v.trim());return out;};const head=parse(lines.shift()).map(x=>x.toLowerCase());return lines.map(line=>Object.fromEntries(parse(line).map((v,i)=>[head[i],v])));}
 
