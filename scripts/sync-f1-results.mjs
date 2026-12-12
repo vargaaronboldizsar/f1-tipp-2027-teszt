@@ -84,13 +84,45 @@ function normalizeAlphaQualifying(json, prefix) {
     return mapped;
   }).filter(x => x.position && x.Driver.driverId);
 }
+let alphaRoundIdsByNumber = null;
+async function loadAlphaRoundIds() {
+  if (alphaRoundIdsByNumber) return alphaRoundIdsByNumber;
+
+  // A Jolpica /core/rounds végpont NEM támogat year vagy round_number
+  // szűrőparamétert. Az előző verzió ezért HTTP 400-at kapott.
+  // Az összes oldalt lekérjük, majd helyben szűrünk szezonra és fordulóra.
+  const matches = new Map();
+  const pageSize = 100;
+  for (let offset = 0; offset < 10000; offset += pageSize) {
+    const json = await fetchJson(`${ALPHA_BASE}/core/rounds/?limit=${pageSize}&offset=${offset}`);
+    const rows = arr(json?.results, json?.data?.results, json?.data, json?.items);
+    if (!rows.length) break;
+
+    for (const x of rows) {
+      const seasonValue = val(
+        x?.season?.year, x?.season?.season, x?.seasonYear, x?.season_year,
+        x?.year, typeof x?.season === 'string' ? x.season : undefined
+      );
+      const roundNumber = Number(val(x?.roundNumber, x?.round_number, x?.round, x?.number));
+      const id = val(x?.id, x?.apiId, x?.api_id, x?.roundId, x?.round_id);
+      if (Number(seasonValue) === SEASON && Number.isFinite(roundNumber) && id) {
+        matches.set(roundNumber, String(id));
+      }
+    }
+
+    const pagination = json?.pagination || json?.meta || {};
+    const total = Number(val(pagination?.count, pagination?.total, json?.count, json?.total, 0));
+    if (rows.length < pageSize || (total && offset + rows.length >= total)) break;
+    await delay(150);
+  }
+  alphaRoundIdsByNumber = matches;
+  return matches;
+}
 async function alphaRoundId(round) {
-  const json = await fetchJson(`${ALPHA_BASE}/core/rounds/?year=${SEASON}&round_number=${round}&limit=100`);
-  const rows = arr(json?.results, json?.data?.results, json?.data, json?.items);
-  const match = rows.find(x => Number(val(x?.roundNumber, x?.round_number, x?.round, x?.number)) === round);
-  const id = val(match?.id, match?.apiId, match?.api_id, match?.roundId, match?.round_id);
-  if (!id) throw new Error(`Alpha API: nem található round_id a ${SEASON}. szezon ${round}. fordulójához.`);
-  return String(id);
+  const ids = await loadAlphaRoundIds();
+  const id = ids.get(round);
+  if (!id) throw new Error(`Alpha API: nem található round_id a ${SEASON}. szezon ${round}. fordulójához az összes lekért forduló között.`);
+  return id;
 }
 let ergastDriverByName = null;
 async function loadErgastDriverMap() {
