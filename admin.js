@@ -152,14 +152,33 @@ function clearResult(){['poleDriverId','poleDriverName','poleTime','winnerDriver
 $('season').onchange=()=>loadEvents().catch(e=>msg('adminStatus',e.message,'warn'));$('event').onchange=async()=>{const key=$('event').value;selectedEvent=events.find(x=>String(x.key)===key)||null;if(!selectedEvent){clearResult();return;}const s=await getDoc(doc(db,'officialResults',key)),d=s.exists()?s.data():{},q=(d.qualifying||[]).find(x=>+x.position===1),r=(d.results||[]).find(x=>+x.position===1),pd=q?.Driver||{},wd=r?.Driver||{};$('poleDriverId').value=pd.driverId||'';$('poleDriverName').value=`${pd.givenName||''} ${pd.familyName||''}`.trim();$('poleTime').value=q?.Q3||q?.SQ3||q?.Q2||q?.SQ2||'';$('winnerDriverId').value=wd.driverId||'';$('winnerDriverName').value=`${wd.givenName||''} ${wd.familyName||''}`.trim();$('eventMeta').textContent=`${selectedEvent.name||key} · ${selectedEvent.date||''}`;};$('deleteResultButton').onclick=async()=>{if(!selectedEvent) return msg('adminStatus','Előbb válassz eseményt.','warn');const key=String(selectedEvent.key);if(!confirm(`Törlöd a(z) ${selectedEvent.name||key} hivatalos eredményét és az ehhez az eseményhez tárolt pontszámokat? A leadott tippek megmaradnak.`))return;try{await deleteDoc(doc(db,'officialResults',key));await deleteEventScores(key);clearResult();msg('adminStatus','Hivatalos eredmény és kapcsolódó pontszámok törölve. A tippek megmaradtak.','ok');}catch(e){msg('adminStatus','Törlés sikertelen: '+e.message,'warn');}};$('reloadButton').onclick=()=>loadEvents().then(()=>loadOverview()).catch(e=>msg('adminStatus',e.message,'warn'));
 async function recalculate(ev,official,seasonOverride){
   const season=Number(seasonOverride ?? $('season').value),eventKey=String(ev.key);
-  const roster=(await getDocs(collection(db,'leaderboard'))).docs.map(d=>({uid:d.id,...d.data()}));
-  if(!roster.length)throw Error('A leaderboard üres.');
-  const tips=await Promise.all(roster.map(async p=>{const s=await getDoc(doc(db,'users',p.uid,'tips',eventKey));return{p,t:s.exists()?s.data():null};}));
+  // A pre_registered játékosnak lehet users/{uid} profilja és leadott tippje,
+  // miközben még nincs leaderboard rekordja. A két forrást egyesítjük.
+  const [rankSnap,profileSnap]=await Promise.all([
+    getDocs(collection(db,'leaderboard')),
+    getDocs(collection(db,'users'))
+  ]);
+  const rankById=new Map(rankSnap.docs.map(d=>[d.id,d.data()]));
+  const profileById=new Map(profileSnap.docs.map(d=>[d.id,d.data()]));
+  const allIds=new Set([...rankById.keys(),...profileById.keys()]);
+  const candidates=[...allIds].map(uid=>({
+    uid,
+    ...(rankById.get(uid)||{}),
+    ...(profileById.get(uid)||{}),
+    username:profileById.get(uid)?.username||profileById.get(uid)?.displayName||rankById.get(uid)?.username||rankById.get(uid)?.displayName||'Játékos'
+  }));
+  const loaded=await Promise.all(candidates.map(async p=>{
+    const snap=await getDoc(doc(db,'users',p.uid,'tips',eventKey));
+    return {p,t:snap.exists()?snap.data():null,hasRank:rankById.has(p.uid)};
+  }));
+  // Pontozzuk a ténylegesen leadott tippeket. Régi leaderboard rekordnál
+  // a hiányzó tipphez tartozó elavult pontot is eltávolítjuk.
+  const tips=loaded.filter(x=>x.t||x.hasRank);
+  if(!tips.length)throw Error('Ehhez az eseményhez egyetlen leadott tipp sem található a Firestore-ban.');
   const actual=parseTime(official.poleTime);if(actual===null)throw Error('Hibás pole idő.');
   const valid=tips.map(x=>parseTime(x.t?.poleTime)).filter(x=>x!==null);
   const closest=valid.length?Math.min(...valid.map(x=>Math.abs(x-actual))):null;
-  // Az alkalmazás publikus ranglistája az eventScores kollekcióból számol.
-  // A személyes profil a users/{uid}/scores kollekciót olvassa; mindkettőt frissítjük.
+  // Személyes pontok + publikus eseménypontok + leaderboard jelenlét.
   const writes=[];let scored=0;
   for(const {p,t} of tips){
     const personalRef=doc(db,'users',p.uid,'scores',eventKey);
@@ -172,7 +191,11 @@ async function recalculate(ev,official,seasonOverride){
     const bonus=pp===1&&tp===1&&wp===2?1:0;
     const points=pp+tp+wp+bonus;
     const common={uid:p.uid,username:p.username||p.displayName||'Játékos',raceId:eventKey,raceName:ev.name||ev.raceName||eventKey,eventType:ev.sprint?'sprint':'gp',season,year:season,polePoints:pp,timePoints:tp,winnerPoints:wp,bonus,total:points,totalPoints:points,points,scoredAt:serverTimestamp(),source:'admin-manual'};
-    writes.push({ref:personalRef,data:common},{ref:publicRef,data:common});scored++;
+    writes.push({ref:personalRef,data:common},{ref:publicRef,data:common});
+    // A pre-registered játékos csak akkor kerül a publikus játékoslistára,
+    // ha már van leadott tippje; a meglévő ranglistarekordokat merge-eljük.
+    if(!rankById.has(p.uid))writes.push({ref:doc(db,'leaderboard',p.uid),data:{uid:p.uid,username:common.username,displayName:common.username,team:p.team||'ferrari',season,updatedAt:serverTimestamp(),createdFromScoring:true}});
+    scored++;
   }
   for(let i=0;i<writes.length;i+=400){const batch=writeBatch(db);for(const w of writes.slice(i,i+400)){if(w.delete)batch.delete(w.ref);else batch.set(w.ref,w.data,{merge:true});}await batch.commit();}
   return scored;
