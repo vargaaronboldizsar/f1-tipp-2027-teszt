@@ -228,12 +228,12 @@ $('previewImport').onclick=async()=>{
    const firstRaceRowIndex=1,lastRaceRowIndex=Math.min(31,matrix.length-1);
    for(let ri=firstRaceRowIndex;ri<=lastRaceRowIndex;ri++){
     const line=matrix[ri]||[],label=String(line[0]||'').trim();if(!label)continue;
-    const rawTime=line[4],rawPole=line[6],rawWinner=line[8];
+    const rawTime=line[5],rawPole=line[7],rawWinner=line[9];
     const poleTime=importPoleTime(rawTime),poleDriver=importDriverId(rawPole),winnerDriver=importDriverId(rawWinner);
     if(!poleTime&&!poleDriver&&!winnerDriver)continue;
     rows.push({sourceRow:ri+1,label,poleTime,poleDriver,winnerDriver,eventKey:'',note:label.toLowerCase().includes('maláj')?'★ Maláj pótfutam – külön eseményként kezelendő':'Esemény kézi hozzárendelése szükséges'});
    }
-   if(!rows.length)throw Error('Nem találtam Gerihez tartozó tippeket az E/G/I oszlopokban.');
+   if(!rows.length)throw Error('Nem találtam Gerihez tartozó tippeket az F/H/J oszlopokban.');
    const groupsSnap=await getDocs(collection(db,'groups')),memberGroups=[];
    for(const g of groupsSnap.docs){const m=await getDoc(doc(db,'groups',g.id,'members',GERI_IMPORT_UID));if(m.exists())memberGroups.push({id:g.id,name:g.data().name||g.id,username:m.data().username||m.data().displayName||'Geri'});}
    if(!memberGroups.length)throw Error('A bejelentkezett fiók egyik csoportban sem tag.');
@@ -259,7 +259,7 @@ $('runImport').onclick=async()=>{
    if(!profileSnap.exists())throw Error('Geri users profilja nem található a megadott UID-val; import leállítva.');
    if(String(profileSnap.data().email||'').trim().toLowerCase()!==GERI_IMPORT_EMAIL)throw Error('Geri Firebase-profiljának e-mailje nem egyezik; import leállítva.');
    const targetGroupId=$('aronTargetGroup')?.value||'';if(!targetGroupId)throw Error('Válassz ki pontosan egy célcsoportot.');
-   const targetGroup=importData.memberGroups.find(g=>g.id===targetGroupId);if(!targetGroup)throw Error('A kiválasztott csoportban a bejelentkezett fiók nem tag.');
+   const targetGroup=importData.memberGroups.find(g=>g.id===targetGroupId);if(!targetGroup)throw Error('Geri nem tagja a kiválasztott csoportnak.');
    const memberCheck=await getDoc(doc(db,'groups',targetGroupId,'members',GERI_IMPORT_UID));if(!memberCheck.exists())throw Error('A csoporttagság időközben megváltozott; import leállítva.');
    const summary=rows.map(r=>`${r.label} → ${importData.events.find(e=>String(e.key)===r.eventKey)?.name||r.eventKey}: ${[r.poleTime&&'pole idő',r.poleDriver&&'pole versenyző',r.winnerDriver&&'győztes'].filter(Boolean).join(', ')}`).join('\n');
    if(!confirm(`Geri 2026-os tippjeinek importja.\n\nCélprofil: ${GERI_IMPORT_EMAIL} (${GERI_IMPORT_UID})\nCélcsoport: ${targetGroup.name}\n${rows.length} esemény.\nA meglévő személyes és a kiválasztott csoport tippjei az érintett eseményeken FELÜLÍRÓDNAK.\n\n${summary}\n\nFolytatod?`))return;
