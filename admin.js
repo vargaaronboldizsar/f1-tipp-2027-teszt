@@ -5,8 +5,8 @@ const ADMIN_EMAIL='vargaaron1994@gmail.com';
 const firebaseConfig={apiKey:'AIzaSyC-QBlvnLLWjajTbu02zINRYT-b-mnKH-I',authDomain:'f1-tipp-2027-teszt.firebaseapp.com',projectId:'f1-tipp-2027-teszt',storageBucket:'f1-tipp-2027-teszt.firebasestorage.app',messagingSenderId:'933738803255',appId:'1:933738803255:web:2435d9402387acee300fb2'};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
 const $=id=>document.getElementById(id);let user=null,players=[],groups=[],selectedGroup=null,events=[],selectedEvent=null,importData=null;
-const GERI_IMPORT_UID='pre_wnJY1oQXVp5RPPCZx1MV';
-const GERI_IMPORT_EMAIL='kukker900817g@gmail.com';
+const NANDI_IMPORT_UID='pre_Nd7Kp4mQx9Vt2Lc8Hs6R';
+const NANDI_IMPORT_EMAIL='nandorszabo01@gmail.com';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function msg(id,s,kind=''){const el=$(id);if(el){el.textContent=s;el.className='status '+kind;}}
 function admin(u){return !!u&&u.emailVerified&&String(u.email||'').toLowerCase()===ADMIN_EMAIL;}
@@ -243,13 +243,13 @@ function renderAronPreview(){
  const rows=importData.rows,evs=importData.events,memberGroups=importData.memberGroups||[];
  const opts=evs.map(e=>`<option value="${esc(e.key)}">${esc((e.name||e.raceName||e.key)+(e.sprint?' · Sprint':' · GP'))}</option>`).join('');
  const groupOpts=memberGroups.map(g=>`<option value="${esc(g.id)}">${esc(g.name||g.id)}</option>`).join('');
- $('importPreview').innerHTML=`<div class="hint">Beolvasott tipprekordok: ${rows.length}. A biztonság kedvéért minden eseményt kézzel kell hozzárendelni; automatikus, bizonytalan párosítás nincs.</div><div class="field"><label for="aronTargetGroup">Célcsoport – kizárólag ide kerülnek a csoporttippek</label><select id="aronTargetGroup"><option value="">— válassz csoportot —</option>${groupOpts}</select></div><div class="tablewrap"><table style="min-width:850px"><thead><tr><th>Excel esemény</th><th>APEX esemény</th><th>Pole idő</th><th>Pole versenyző</th><th>Futamgyőztes</th><th>Megjegyzés</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${esc(r.label)}</td><td><select data-import-event="${i}"><option value="">— válassz —</option>${opts}</select></td><td>${esc(r.poleTime||'—')}</td><td>${esc(r.poleDriver||'—')}</td><td>${esc(r.winnerDriver||'—')}</td><td>${esc(r.note||'')}</td></tr>`).join('')}</tbody></table></div><p class="hint">A személyes tippek Geri rögzített UID-jához kerülnek. A csoportmásolat kizárólag a fent kiválasztott csoportba kerül. A meglévő tippek azonos eseményazonosítón felülíródhatnak.</p>`;
+ $('importPreview').innerHTML=`<div class="hint">Beolvasott tipprekordok: ${rows.length}. A biztonság kedvéért minden eseményt kézzel kell hozzárendelni; automatikus, bizonytalan párosítás nincs.</div><div class="field"><label for="aronTargetGroup">Célcsoport – kizárólag ide kerülnek a csoporttippek</label><select id="aronTargetGroup"><option value="">— válassz csoportot —</option>${groupOpts}</select></div><div class="tablewrap"><table style="min-width:850px"><thead><tr><th>Excel esemény</th><th>APEX esemény</th><th>Pole idő</th><th>Pole versenyző</th><th>Futamgyőztes</th><th>Megjegyzés</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${esc(r.label)}</td><td><select data-import-event="${i}"><option value="">— válassz —</option>${opts}</select></td><td>${esc(r.poleTime||'—')}</td><td>${esc(r.poleDriver||'—')}</td><td>${esc(r.winnerDriver||'—')}</td><td>${esc(r.note||'')}</td></tr>`).join('')}</tbody></table></div><p class="hint">A személyes tippek Nándi rögzített UID-jához kerülnek. A csoportmásolat kizárólag a fent kiválasztott csoportba kerül. A meglévő tippek azonos eseményazonosítón felülíródhatnak.</p>`;
 }
 $('previewImport').onclick=async()=>{
  try{
   const f=$('importFile').files[0];if(!f)throw Error('Válassz fájlt.');
   const type=$('importType').value;
-  if(type==='geri2026xlsx'){
+  if(type==='nandi2026xlsx'){
    if(!/\.xlsx$/i.test(f.name))throw Error('Ehhez az importhoz .xlsx fájl szükséges.');
    if(!window.XLSX)throw Error('Az Excel-olvasó könyvtár nem töltődött be. Ellenőrizd az internetkapcsolatot, majd frissítsd az oldalt.');
    const bytes=await f.arrayBuffer(),book=XLSX.read(bytes,{type:'array',cellDates:false}),sheet=book.Sheets['Tippverseny']||book.Sheets[book.SheetNames[0]];
@@ -264,20 +264,20 @@ $('previewImport').onclick=async()=>{
    const firstRaceRowIndex=1,lastRaceRowIndex=Math.min(31,matrix.length-1);
    for(let ri=firstRaceRowIndex;ri<=lastRaceRowIndex;ri++){
     const line=matrix[ri]||[],label=String(line[0]||'').trim();if(!label)continue;
-    // Excel oszlopok: E = Geri pole idő, G = Geri pole pilóta, I = Geri futamgyőztes.
-    // Az F/H/J oszlopok pontszámok, azokat tilos tippként olvasni.
-    const rawTime=line[4],rawPole=line[6],rawWinner=line[8];
+    // Excel oszlopok: K = Nándi pole idő, M = Nándi pole pilóta, O = Nándi futamgyőztes.
+    // A köztes L/N/P oszlopok pontszámok, azokat nem olvassuk be.
+    const rawTime=line[10],rawPole=line[12],rawWinner=line[14];
     const poleTime=importPoleTime(rawTime),poleDriver=importDriverId(rawPole),winnerDriver=importDriverId(rawWinner);
     // A 'Nem tippelt' sor is érvényes eseményrekord: üres tippekkel kell importálni.
     // Csak a teljesen üres Excel-sorokat hagyjuk ki.
     if([rawTime,rawPole,rawWinner].every(v=>v===null||v===undefined||String(v).trim()===''))continue;
     rows.push({sourceRow:ri+1,label,poleTime,poleDriver,winnerDriver,eventKey:'',note:label.toLowerCase().includes('maláj')?'★ Maláj pótfutam – külön eseményként kezelendő':'Esemény kézi hozzárendelése szükséges'});
    }
-   if(!rows.length)throw Error('Nem találtam Gerihez tartozó tippeket az E/G/I oszlopokban.');
+   if(!rows.length)throw Error('Nem találtam Nándihoz tartozó tippeket a K/M/O oszlopokban.');
    const groupsSnap=await getDocs(collection(db,'groups')),memberGroups=[];
-   for(const g of groupsSnap.docs){const m=await getDoc(doc(db,'groups',g.id,'members',GERI_IMPORT_UID));if(m.exists())memberGroups.push({id:g.id,name:g.data().name||g.id,username:m.data().username||m.data().displayName||'Geri'});}
+   for(const g of groupsSnap.docs){const m=await getDoc(doc(db,'groups',g.id,'members',NANDI_IMPORT_UID));if(m.exists())memberGroups.push({id:g.id,name:g.data().name||g.id,username:m.data().username||m.data().displayName||'Nándi'});}
    if(!memberGroups.length)throw Error('A bejelentkezett fiók egyik csoportban sem tag.');
-   importData={mode:'geri2026xlsx',rows,events:evs,memberGroups};
+   importData={mode:'nandi2026xlsx',rows,events:evs,memberGroups};
    renderAronPreview();
    $('runImport').disabled=false;
    msg('importStatus',`Előnézet kész: ${rows.length} futam-/sprinttipp. A szezonbónusz kérdések szándékosan kimaradtak; azokat külön kezeljük. Importálás előtt ellenőrizd az összes eseménypárosítást.`,'ok');
@@ -290,29 +290,29 @@ $('previewImport').onclick=async()=>{
 };
 $('runImport').onclick=async()=>{
  try{
-  if(importData?.mode==='geri2026xlsx'){
+  if(importData?.mode==='nandi2026xlsx'){
    const rows=importData.rows.map((r,i)=>({...r,eventKey:$('importPreview').querySelector(`[data-import-event="${i}"]`)?.value||''}));
    const missing=rows.filter(r=>!r.eventKey);if(missing.length)throw Error(`Nincs esemény hozzárendelve: ${missing.map(x=>x.label).join(', ')}`);
    const unique=new Set(rows.map(r=>r.eventKey));if(unique.size!==rows.length)throw Error('Két Excel-sor ugyanahhoz az APEX-eseményhez lett rendelve. Javítsd a párosítást.');
    if(user.email?.toLowerCase()!=='vargaaron1994@gmail.com')throw Error('Az importot csak az admin fiók indíthatja.');
-   const profileSnap=await getDoc(doc(db,'users',GERI_IMPORT_UID));
-   if(!profileSnap.exists())throw Error('Geri users profilja nem található a megadott UID-val; import leállítva.');
-   if(String(profileSnap.data().email||'').trim().toLowerCase()!==GERI_IMPORT_EMAIL)throw Error('Geri Firebase-profiljának e-mailje nem egyezik; import leállítva.');
+   const profileSnap=await getDoc(doc(db,'users',NANDI_IMPORT_UID));
+   if(!profileSnap.exists())throw Error('Nándi users profilja nem található a megadott UID-val; import leállítva.');
+   if(String(profileSnap.data().email||'').trim().toLowerCase()!==NANDI_IMPORT_EMAIL)throw Error('Nándi Firebase-profiljának e-mailje nem egyezik; import leállítva.');
    const targetGroupId=$('aronTargetGroup')?.value||'';if(!targetGroupId)throw Error('Válassz ki pontosan egy célcsoportot.');
-   const targetGroup=importData.memberGroups.find(g=>g.id===targetGroupId);if(!targetGroup)throw Error('Geri nem tagja a kiválasztott csoportnak.');
-   const memberCheck=await getDoc(doc(db,'groups',targetGroupId,'members',GERI_IMPORT_UID));if(!memberCheck.exists())throw Error('A csoporttagság időközben megváltozott; import leállítva.');
+   const targetGroup=importData.memberGroups.find(g=>g.id===targetGroupId);if(!targetGroup)throw Error('Nándi nem tagja a kiválasztott csoportnak.');
+   const memberCheck=await getDoc(doc(db,'groups',targetGroupId,'members',NANDI_IMPORT_UID));if(!memberCheck.exists())throw Error('A csoporttagság időközben megváltozott; import leállítva.');
    const summary=rows.map(r=>`${r.label} → ${importData.events.find(e=>String(e.key)===r.eventKey)?.name||r.eventKey}: ${[r.poleTime&&'pole idő',r.poleDriver&&'pole versenyző',r.winnerDriver&&'győztes'].filter(Boolean).join(', ')}`).join('\n');
-   if(!confirm(`Geri 2026-os tippjeinek importja.\n\nCélprofil: ${GERI_IMPORT_EMAIL} (${GERI_IMPORT_UID})\nCélcsoport: ${targetGroup.name}\n${rows.length} esemény.\nA meglévő személyes és a kiválasztott csoport tippjei az érintett eseményeken FELÜLÍRÓDNAK.\n\n${summary}\n\nFolytatod?`))return;
+   if(!confirm(`Nándi 2026-os tippjeinek importja.\n\nCélprofil: ${NANDI_IMPORT_EMAIL} (${NANDI_IMPORT_UID})\nCélcsoport: ${targetGroup.name}\n${rows.length} esemény.\nA meglévő személyes és a kiválasztott csoport tippjei az érintett eseményeken FELÜLÍRÓDNAK.\n\n${summary}\n\nFolytatod?`))return;
    const writes=[];
    for(const r of rows){
     const ev=importData.events.find(e=>String(e.key)===r.eventKey);if(!ev)throw Error('Ismeretlen eseményazonosító: '+r.eventKey);
-    const tip={raceId:r.eventKey,raceName:r.label.toLowerCase().includes('maláj')?'★ Maláj (Bahrein) – pótfutam':(ev.name||ev.raceName||r.label),eventType:ev.sprint?'sprint':'gp',poleDriver:r.poleDriver||'',poleTime:r.poleTime||'',winnerDriver:r.winnerDriver||'',updatedAt:serverTimestamp(),importSource:'F1 barátok tippverseny',importSeason:2026,...(r.label.toLowerCase().includes('maláj')?{historicalNote:'A 2026-os Bahrein helyett Malajziában rendezett pótfutam; nem azonos a jövőbeni Bahreini Nagydíjjal.'}:{})};
-    writes.push({ref:doc(db,'users',GERI_IMPORT_UID,'tips',r.eventKey),data:tip});
-    writes.push({ref:doc(db,'groups',targetGroupId,'tips',`${GERI_IMPORT_UID}_${r.eventKey}`),data:{...tip,uid:GERI_IMPORT_UID,username:targetGroup.username,groupId:targetGroupId}});
+    const tip={raceId:r.eventKey,raceName:r.label.toLowerCase().includes('maláj')?'★ Maláj (Bahrein) – pótfutam':(ev.name||ev.raceName||r.label),eventType:ev.sprint?'sprint':'gp',poleDriver:r.poleDriver||'',poleTime:r.poleTime||'',winnerDriver:r.winnerDriver||'',updatedAt:serverTimestamp(),importSource:'F1 barátok tippverseny – Nándi',importSeason:2026,...(r.label.toLowerCase().includes('maláj')?{historicalNote:'A 2026-os Bahrein helyett Malajziában rendezett pótfutam; nem azonos a jövőbeni Bahreini Nagydíjjal.'}:{})};
+    writes.push({ref:doc(db,'users',NANDI_IMPORT_UID,'tips',r.eventKey),data:tip});
+    writes.push({ref:doc(db,'groups',targetGroupId,'tips',`${NANDI_IMPORT_UID}_${r.eventKey}`),data:{...tip,uid:NANDI_IMPORT_UID,username:targetGroup.username,groupId:targetGroupId}});
    }
    for(let i=0;i<writes.length;i+=450){const batch=writeBatch(db);for(const w of writes.slice(i,i+450))batch.set(w.ref,w.data,{merge:true});await batch.commit();}
-   const checks=await Promise.all(rows.map(async r=>{const p=await getDoc(doc(db,'users',GERI_IMPORT_UID,'tips',r.eventKey));if(!p.exists())return false;const d=p.data();return d.importSource==='F1 barátok tippverseny'&&d.poleDriver===(r.poleDriver||'')&&d.poleTime===(r.poleTime||'')&&d.winnerDriver===(r.winnerDriver||'');}));
-   const groupChecks=await Promise.all(rows.map(async r=>{const p=await getDoc(doc(db,'groups',targetGroupId,'tips',`${GERI_IMPORT_UID}_${r.eventKey}`));if(!p.exists())return false;const d=p.data();return d.importSource==='F1 barátok tippverseny'&&d.poleDriver===(r.poleDriver||'')&&d.poleTime===(r.poleTime||'')&&d.winnerDriver===(r.winnerDriver||'');}));
+   const checks=await Promise.all(rows.map(async r=>{const p=await getDoc(doc(db,'users',NANDI_IMPORT_UID,'tips',r.eventKey));if(!p.exists())return false;const d=p.data();return d.importSource==='F1 barátok tippverseny – Nándi'&&d.poleDriver===(r.poleDriver||'')&&d.poleTime===(r.poleTime||'')&&d.winnerDriver===(r.winnerDriver||'');}));
+   const groupChecks=await Promise.all(rows.map(async r=>{const p=await getDoc(doc(db,'groups',targetGroupId,'tips',`${NANDI_IMPORT_UID}_${r.eventKey}`));if(!p.exists())return false;const d=p.data();return d.importSource==='F1 barátok tippverseny – Nándi'&&d.poleDriver===(r.poleDriver||'')&&d.poleTime===(r.poleTime||'')&&d.winnerDriver===(r.winnerDriver||'');}));
    if(checks.some(x=>!x)||groupChecks.some(x=>!x))throw Error('Az import utóellenőrzése hibát talált: legalább egy mentett személyes vagy csoportos tipp értéke nem egyezik az Excelből beolvasott adattal. Az import nem tekinthető sikeresnek.');
    msg('importStatus',`Import sikeres. Személyes tippek: ${rows.length}; a kiválasztott csoportba írt másolatok: ${rows.length}; minden rekord visszaellenőrizve.`,'ok');
    $('runImport').disabled=true;
