@@ -217,7 +217,7 @@ $('saveButton').onclick=async()=>{try{if(!selectedEvent)throw Error('Válassz es
 function parseCsv(text){const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());const parse=line=>{const out=[];let v='',q=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'&&line[i+1]==='"'&&q){v+='"';i++;}else if(c==='"')q=!q;else if(c===','&&!q){out.push(v.trim());v='';}else v+=c;}out.push(v.trim());return out;};const head=parse(lines.shift()).map(x=>x.toLowerCase());return lines.map(line=>Object.fromEntries(parse(line).map((v,i)=>[head[i],v])));}
 
 function importNorm(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
-function importDriverId(v){const n=importNorm(v);if(!n||n==='nem tippelt'||n==='na')return '';const words=n.split(' ');const last=words[words.length-1];const aliases={max:'verstappen',verstappan:'verstappen',russel:'russell',kimi:'antonelli','andrea kimi':'antonelli'};return aliases[n]||aliases[last]||last;}
+function importDriverId(v){const n=importNorm(v);if(!n||n==='nem tippelt'||n==='na'||/^\d+(?:[.,]\d+)?$/.test(n))return '';const words=n.split(' ');const last=words[words.length-1];const aliases={max:'verstappen',verstappan:'verstappen',russel:'russell',kimi:'antonelli','andrea kimi':'antonelli'};return aliases[n]||aliases[last]||last;}
 function importPoleTime(v){if(v===null||v===undefined)return '';let s=String(v).trim().replace(/[;,]/g,':').replace(/\s/g,'').replace(/[.:]+$/,'');if(!s||importNorm(s)==='nem tippelt'||s==='na')return '';if(/^\d{1,2}:\d{2}:\d{3}$/.test(s)){const p=s.split(':');s=`${p[0]}:${p[1]}.${p[2]}`;}if(/^\d{1,2}:\d{2}\.\d{1,3}$/.test(s)){const [a,b]=s.split('.');return `${a}.${b.padEnd(3,'0')}`;}return '';}
 const importAliases={
 'australia':['australia','australian','ausztralia','melbourne'],'china':['china','chinese','kina','shanghai'],'japan':['japan','japanese','japan'], 'miami':['miami'],
@@ -264,12 +264,12 @@ $('previewImport').onclick=async()=>{
    const firstRaceRowIndex=1,lastRaceRowIndex=Math.min(31,matrix.length-1);
    for(let ri=firstRaceRowIndex;ri<=lastRaceRowIndex;ri++){
     const line=matrix[ri]||[],label=String(line[0]||'').trim();if(!label)continue;
-    const rawTime=line[5],rawPole=line[7],rawWinner=line[9];
+    const rawTime=line[4],rawPole=line[6],rawWinner=line[8];
     const poleTime=importPoleTime(rawTime),poleDriver=importDriverId(rawPole),winnerDriver=importDriverId(rawWinner);
     if(!poleTime&&!poleDriver&&!winnerDriver)continue;
     rows.push({sourceRow:ri+1,label,poleTime,poleDriver,winnerDriver,eventKey:'',note:label.toLowerCase().includes('maláj')?'★ Maláj pótfutam – külön eseményként kezelendő':'Esemény kézi hozzárendelése szükséges'});
    }
-   if(!rows.length)throw Error('Nem találtam Gerihez tartozó tippeket az F/H/J oszlopokban.');
+   if(!rows.length)throw Error('Nem találtam Gerihez tartozó tippeket az E/G/I oszlopokban.');
    const groupsSnap=await getDocs(collection(db,'groups')),memberGroups=[];
    for(const g of groupsSnap.docs){const m=await getDoc(doc(db,'groups',g.id,'members',GERI_IMPORT_UID));if(m.exists())memberGroups.push({id:g.id,name:g.data().name||g.id,username:m.data().username||m.data().displayName||'Geri'});}
    if(!memberGroups.length)throw Error('A bejelentkezett fiók egyik csoportban sem tag.');
