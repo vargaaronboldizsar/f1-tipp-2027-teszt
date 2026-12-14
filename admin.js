@@ -264,14 +264,16 @@ $('previewImport').onclick=async()=>{
    const firstRaceRowIndex=1,lastRaceRowIndex=Math.min(31,matrix.length-1);
    for(let ri=firstRaceRowIndex;ri<=lastRaceRowIndex;ri++){
     const line=matrix[ri]||[],label=String(line[0]||'').trim();if(!label)continue;
-    const rawTime=line[5],rawPole=line[7],rawWinner=line[9];
+    // Excel oszlopok: E = Geri pole idő, G = Geri pole pilóta, I = Geri futamgyőztes.
+    // Az F/H/J oszlopok pontszámok, azokat tilos tippként olvasni.
+    const rawTime=line[4],rawPole=line[6],rawWinner=line[8];
     const poleTime=importPoleTime(rawTime),poleDriver=importDriverId(rawPole),winnerDriver=importDriverId(rawWinner);
     // A 'Nem tippelt' sor is érvényes eseményrekord: üres tippekkel kell importálni.
     // Csak a teljesen üres Excel-sorokat hagyjuk ki.
     if([rawTime,rawPole,rawWinner].every(v=>v===null||v===undefined||String(v).trim()===''))continue;
     rows.push({sourceRow:ri+1,label,poleTime,poleDriver,winnerDriver,eventKey:'',note:label.toLowerCase().includes('maláj')?'★ Maláj pótfutam – külön eseményként kezelendő':'Esemény kézi hozzárendelése szükséges'});
    }
-   if(!rows.length)throw Error('Nem találtam Gerihez tartozó tippeket az F/H/J oszlopokban.');
+   if(!rows.length)throw Error('Nem találtam Gerihez tartozó tippeket az E/G/I oszlopokban.');
    const groupsSnap=await getDocs(collection(db,'groups')),memberGroups=[];
    for(const g of groupsSnap.docs){const m=await getDoc(doc(db,'groups',g.id,'members',GERI_IMPORT_UID));if(m.exists())memberGroups.push({id:g.id,name:g.data().name||g.id,username:m.data().username||m.data().displayName||'Geri'});}
    if(!memberGroups.length)throw Error('A bejelentkezett fiók egyik csoportban sem tag.');
@@ -309,9 +311,9 @@ $('runImport').onclick=async()=>{
     writes.push({ref:doc(db,'groups',targetGroupId,'tips',`${GERI_IMPORT_UID}_${r.eventKey}`),data:{...tip,uid:GERI_IMPORT_UID,username:targetGroup.username,groupId:targetGroupId}});
    }
    for(let i=0;i<writes.length;i+=450){const batch=writeBatch(db);for(const w of writes.slice(i,i+450))batch.set(w.ref,w.data,{merge:true});await batch.commit();}
-   const checks=await Promise.all(rows.map(async r=>{const p=await getDoc(doc(db,'users',GERI_IMPORT_UID,'tips',r.eventKey));return p.exists()&&p.data().importSource==='F1 barátok tippverseny';}));
-   const groupChecks=await Promise.all(rows.map(r=>getDoc(doc(db,'groups',targetGroupId,'tips',`${GERI_IMPORT_UID}_${r.eventKey}`))));
-   if(checks.some(x=>!x)||groupChecks.some(x=>!x.exists()||x.data().importSource!=='F1 barátok tippverseny'))throw Error('Az import lefutott, de az utóellenőrzés legalább egy személyes vagy célcsoportos rekordnál hibát talált. Ellenőrizd a jogosultságokat és az adatokat.');
+   const checks=await Promise.all(rows.map(async r=>{const p=await getDoc(doc(db,'users',GERI_IMPORT_UID,'tips',r.eventKey));if(!p.exists())return false;const d=p.data();return d.importSource==='F1 barátok tippverseny'&&d.poleDriver===(r.poleDriver||'')&&d.poleTime===(r.poleTime||'')&&d.winnerDriver===(r.winnerDriver||'');}));
+   const groupChecks=await Promise.all(rows.map(async r=>{const p=await getDoc(doc(db,'groups',targetGroupId,'tips',`${GERI_IMPORT_UID}_${r.eventKey}`));if(!p.exists())return false;const d=p.data();return d.importSource==='F1 barátok tippverseny'&&d.poleDriver===(r.poleDriver||'')&&d.poleTime===(r.poleTime||'')&&d.winnerDriver===(r.winnerDriver||'');}));
+   if(checks.some(x=>!x)||groupChecks.some(x=>!x))throw Error('Az import utóellenőrzése hibát talált: legalább egy mentett személyes vagy csoportos tipp értéke nem egyezik az Excelből beolvasott adattal. Az import nem tekinthető sikeresnek.');
    msg('importStatus',`Import sikeres. Személyes tippek: ${rows.length}; a kiválasztott csoportba írt másolatok: ${rows.length}; minden rekord visszaellenőrizve.`,'ok');
    $('runImport').disabled=true;
    return;
