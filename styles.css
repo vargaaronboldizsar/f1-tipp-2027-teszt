@@ -2275,3 +2275,30 @@ html[data-appearance="dark"] #calendarPage .race-guide-item{background:#101c29;b
 html[data-appearance="dark"] #calendarPage .race-guide-item p{color:#d5e0e9}
 html[data-appearance="dark"] #calendarPage .race-guide-empty{background:#101c29;border-color:#40566c;color:#b6c4d2}
 @media(max-width:760px){#calendarPage .month-cell{min-height:90px;padding:6px!important}#calendarPage .month-event{padding:6px;font-size:9px}#calendarPage .race-guide-grid{grid-template-columns:1fr}}
+
+
+/* APEX calendar v4: restore readable white text on red active controls and sprint badge */
+html[data-appearance="light"] #calendarPage .calendar-filters .cal-filter.active,
+html[data-appearance="light"] #calendarPage .calendar-filters .cal-filter.active:hover,
+html[data-appearance="light"] #calendarPage .calendar-filters .cal-filter.active:focus-visible {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: linear-gradient(115deg, #f20b25, #b9001b) !important;
+  border-color: #c90020 !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+html[data-appearance="light"] #calendarPage .calendar-next-premium .status-pill {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: #e5092b !important;
+  border: 1px solid #d30727 !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+html[data-appearance="dark"] #calendarPage .calendar-filters .cal-filter.active,
+html[data-appearance="dark"] #calendarPage .calendar-next-premium .status-pill {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: 1 !important;
+}
