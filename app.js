@@ -2159,17 +2159,18 @@ async function syncMyHistoricalTipsToGroups() {
         const groupTipRef = doc(
           db, 'groups', group.id, 'tips', `${currentUser.uid}_${tipDoc.id}`
         );
-        const groupTipSnap = await getDoc(groupTipRef);
-        // A már meglévő csoporttippet nem írjuk felül automatikusan.
-        if (groupTipSnap.exists()) continue;
-
+        const personalTip = tipDoc.data() || {};
+        // A személyes tipp az elsődleges adatforrás. Minden statisztika-betöltéskor
+        // egyeztetjük a csoportmásolatot is, hogy egy korábban elavult csoporttipp
+        // ne maradjon bent. A merge megőrzi a csoporthoz tartozó egyéb metaadatokat.
         await setDoc(groupTipRef, {
-          ...(tipDoc.data() || {}),
+          ...personalTip,
           uid: currentUser.uid,
           username: memberData.username || memberData.displayName || currentUser.displayName || 'Versenyző',
           groupId: group.id,
-          season: tipSeason
-        });
+          season: Number(personalTip.season || personalTip.year || tipSeason),
+          syncedFromPersonalAt: serverTimestamp()
+        }, { merge: true });
       }
     }
   } catch (error) {
