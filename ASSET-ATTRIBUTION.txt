@@ -1,0 +1,10 @@
+APEX 2026–2027 pályakatalógus – adatforrások és assetek
+
+Versenynaptár: Formula 1 hivatalos 2026/2027 naptárak (URL-ek a circuit-seed-data.json fájlban).
+Helyszín/cancel státusz: OpenF1 Meetings API (2026) és F1 hivatalos közlemények.
+Pályahossz: FIA List of Licensed Circuits, 2026-11-04 kiadás, valamint hivatalos F1 pályaadatok.
+Kanyarszám: ismert pályaadatok; a szezonhoz tartozó pontos layout-ellenőrzés adminisztrátori feladat.
+Zászló SVG-k: ebben a csomagban egyszerűsített, saját készítésű vektoros jelölők; nem a hivatalos nemzeti zászló-assetek másolatai.
+Pályarajzok: nincsenek hamisított/sematikus rajzok beállítva. Javasolt forrás: F1DB f1-circuits-svg, CC BY 4.0; a letöltött SVG-khez meg kell őrizni az attribúciót.
+
+A hiányzó pályarajzokat a megfelelő szezonlayout kiválasztása után kell letölteni és a mapAssetPath mezőben beállítani.
