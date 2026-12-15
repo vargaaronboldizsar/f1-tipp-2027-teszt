@@ -2197,3 +2197,28 @@ html[data-appearance="light"] #statsDetailView .stats-detail-toggle:hover {color
 @media(max-width:650px) {
   #statsPage .stats-info.is-open::after {position:fixed!important; left:50vw!important; bottom:18px!important; top:auto!important; width:min(280px,calc(100vw - 36px))!important; max-width:calc(100vw - 36px)!important; transform:translate(-50%,0)!important}
 }
+
+
+/* APEX súgóbuborék – stabil viewport-pozíció, hogy kártyák/overflow ne vágják le */
+#statsPage .stats-info::after {
+  position:fixed !important;
+  left:50vw !important;
+  right:auto !important;
+  top:auto !important;
+  bottom:18px !important;
+  width:min(320px,calc(100vw - 32px)) !important;
+  max-width:calc(100vw - 32px) !important;
+  box-sizing:border-box !important;
+  transform:translate(-50%,6px) !important;
+  z-index:2147483000 !important;
+}
+#statsPage .stats-info:hover::after,
+#statsPage .stats-info:focus-visible::after {
+  opacity:0 !important;
+  visibility:hidden !important;
+}
+#statsPage .stats-info.is-open::after {
+  opacity:1 !important;
+  visibility:visible !important;
+  transform:translate(-50%,0) !important;
+}
