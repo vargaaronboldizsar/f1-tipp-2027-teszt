@@ -38,7 +38,7 @@ let myGroupsRenderVersion = 0;
 let pendingGoogleCredential = null;
 // A ranglista/statisztika állapotváltozói a navigációs események előtt inicializálódjanak.
 let statsSnapshotData = { users: [], scores: [], leaderboard: [], events: [], components: [], officialEvents: null, tipsByEvent: {} };
-let statsGroupMode = 'group';
+let statsGroupMode = 'personal';
 let statsSelectedGroupId = '';
 let statsGroups = [];
 let statsGroupMemberUids = null;
@@ -1768,8 +1768,8 @@ function cs(r){return r._eventType==='sprint';}
 function cv(){return calRaces.filter(r=>calFilter==='all'||(calFilter==='sprint'?cs(r):!cs(r)));}
 function cn(r){return String(r.raceName||'Formula 1 futam').replace(/\s*Grand Prix\s*/i,' Nagydíj').replace(/\s+/g,' ').trim();}
 function cmeta(r){const p=profileFor(r);return `<span class="meta-chip">▦ ${ce(cd(r))}</span><span class="meta-chip">⌁ ${p.length?p.length.toFixed(3).replace('.',',')+' km':'–'}</span><span class="meta-chip">◉ ${p.laps||'–'} kör</span>`;}
-function cnext(){const r=calRaces.find(x=>new Date(`${x.date}T${x.time||'12:00:00Z'}`).getTime()>Date.now())||calRaces.at(-1);if(!r)return;$('calendarNext').innerHTML=`<div><span class="status-pill">KÖVETKEZŐ FUTAM</span><h2>${ce(cn(r))}</h2><p>${ce(r.Circuit?.circuitName||'')} · ${ce(r.Circuit?.Location?.locality||'')}, ${ce(r.Circuit?.Location?.country||'')}</p><div class="next-meta">${cmeta(r)}</div></div><div class="race-flag" style="width:72px;height:48px;font-size:36px">${cf(r)}</div>`;}
-function clist(){const rs=cv();$('calendarCount').textContent=`${calRaces.length} futamhétvége · ${calSeasonYear}`;$('calendarListCount').textContent=`${rs.length} esemény`;$('calendarRaceList').innerHTML=rs.map(r=>{let sp=cs(r),key=`${r.round}-${r._eventType||'gp'}`,opened=String(calSelected)===key;return `<div class="calendar-race-wrap"><button class="calendar-race ${sp?'sprint':''} ${opened?'expanded':''}" data-cr="${ce(r.round)}" data-event="${ce(r._eventType||'gp') }" aria-expanded="${opened}"><span class="race-number">${ce(r.round)}.</span><span class="race-flag">${cf(r)}</span><span class="race-main"><strong>${ce(cn(r))}${sp?' – Sprint':''}</strong><small>${ce(r.Circuit?.circuitName||'')} · ${ce(r.Circuit?.Location?.locality||'')}</small></span><span class="race-date">${ce(cd(r,{day:'numeric',month:'short'}))}</span><span class="race-type ${sp?'sprint':''}">${sp?'SPRINT':'NAGYDÍJ'}</span><span class="race-open">${opened?'Bezárás ↑':'Részletek ↓'}</span></button><div class="calendar-inline-detail ${opened?'':'hidden'}" id="inline-detail-${key}"></div></div>`}).join('')||'<div class="loading-state">Nincs esemény ebben a szűrésben.</div>';$('calendarRaceList').querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>ctoggleInline(b.dataset.cr,b.dataset.event));if(calSelected){const r=rs.find(x=>`${x.round}-${x._eventType||'gp'}`===String(calSelected));if(r)renderCircuitDetail(r,`inline-detail-${calSelected}`);}}
+function cnext(){const r=calRaces.filter(x=>new Date(`${x.date}T${x.time||'12:00:00Z'}`).getTime()>Date.now()).sort((a,b)=>a.date.localeCompare(b.date))[0]||calRaces.at(-1);if(!r)return;const sprint=cs(r),country=r.Circuit?.Location?.country||'',locality=r.Circuit?.Location?.locality||'';const date=cd(r,{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('calendarPageTitle').textContent=`${calSeasonYear}-os szezon naptár`;$('calendarNext').innerHTML=`<div class="calendar-next-copy"><span class="status-pill">KÖVETKEZŐ ${sprint?'SPRINT':'NAGYDÍJ'}</span><div class="calendar-next-title-row"><span class="calendar-next-flag">${cf(r)}</span><div><h2>${ce(cn(r))}${sprint?' – Sprint':''}</h2><p>${ce(r.Circuit?.circuitName||'')} <span>·</span> ${ce(locality)}${locality?', ':''}${ce(country)}</p></div></div><div class="next-meta"><span class="meta-chip">▦ ${ce(date)}</span><span class="meta-chip">⌁ ${ce(profileFor(r).length?profileFor(r).length.toFixed(3).replace('.',',')+' km':'Pályaadat betöltés alatt')}</span><span class="meta-chip">${sprint?'SPRINT HÉTVÉGE':'FŐFUTAM'}</span></div></div><div class="calendar-next-art"><span class="calendar-next-round">${String(r.round).padStart(2,'0')}</span><span class="calendar-next-art-label">APEX <b>RACE WEEKEND</b></span></div>`;}
+function clist(){const rs=cv();$('calendarCount').textContent=`${calRaces.length} futamhétvége · ${calSeasonYear}`;$('calendarListCount').textContent=`${rs.length} esemény`;$('calendarRaceList').innerHTML=rs.map(r=>{let sp=cs(r),key=`${r.round}-${r._eventType||'gp'}`,opened=String(calSelected)===key;return `<div class="calendar-race-wrap"><button class="calendar-race ${sp?'sprint':''} ${opened?'expanded':''}" data-cr="${ce(r.round)}" data-event="${ce(r._eventType||'gp') }" aria-expanded="${opened}"><span class="race-number">${String(r.round).padStart(2,'0')}</span><span class="race-flag">${cf(r)}</span><span class="race-main"><strong>${ce(cn(r))}${sp?' – Sprint':''}</strong><small>${ce(r.Circuit?.circuitName||'')} · ${ce(r.Circuit?.Location?.locality||'')}, ${ce(r.Circuit?.Location?.country||'')}</small></span><span class="race-date"><small>${ce(cd(r,{weekday:'short',day:'numeric',month:'short'}))}</small></span><span class="race-type ${sp?'sprint':''}">${sp?'SPRINT':'NAGYDÍJ'}</span><span class="race-open">${opened?'Bezárás ↑':'Részletek ↓'}</span></button><div class="calendar-inline-detail ${opened?'':'hidden'}" id="inline-detail-${key}"></div></div>`}).join('')||'<div class="loading-state">Nincs esemény ebben a szűrésben.</div>';$('calendarRaceList').querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>ctoggleInline(b.dataset.cr,b.dataset.event));if(calSelected){const r=rs.find(x=>`${x.round}-${x._eventType||'gp'}`===String(calSelected));if(r)renderCircuitDetail(r,`inline-detail-${calSelected}`);}}
 function ctoggleInline(round,eventType){const key=`${round}-${eventType||'gp'}`;if(String(calSelected)===key){calSelected=null;clist();return;}calSelected=key;clist();const r=cv().find(x=>`${x.round}-${x._eventType||'gp'}`===key);if(r)renderCircuitDetail(r,`inline-detail-${key}`);}
 
 function cmonth(){let y=calMonth.getUTCFullYear(),m=calMonth.getUTCMonth(),off=(new Date(Date.UTC(y,m,1)).getUTCDay()+6)%7,days=new Date(Date.UTC(y,m+1,0)).getUTCDate(),prev=new Date(Date.UTC(y,m,0)).getUTCDate();$('calendarMonthTitle').textContent=calMonth.toLocaleDateString('hu-HU',{month:'long',year:'numeric',timeZone:'UTC'});let out=['H','K','SZE','CS','P','SZO','V'].map(n=>`<div class="month-day-name">${n}</div>`).join('');for(let i=0;i<42;i++){let d=i-off+1,inside=d>0&&d<=days,num=d<1?prev+d:d>days?d-days:d,key=`${y}-${String(m+1).padStart(2,'0')}-${String(num).padStart(2,'0')}`,ev=inside?cv().filter(r=>r.date===key):[];out+=`<div class="month-cell ${inside?'':'muted'}"><span class="day-num">${num}</span>${ev.map(r=>`<button class="month-event ${cs(r)?'sprint':''}" data-cm="${ce(r.round)}"><span>${cf(r)} ${ce(cn(r))}</span><span>${cs(r)?'Sprint':'Nagydíj'}</span></button>`).join('')}</div>`;}$('calendarMonthGrid').innerHTML=out;$('calendarMonthGrid').querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>cselect(b.dataset.cm));let ev=cv().filter(r=>{let d=new Date(r.date+'T12:00:00Z');return d.getUTCFullYear()===y&&d.getUTCMonth()===m});$('calendarMonthEvents').innerHTML=ev.map(r=>`<button class="calendar-race ${cs(r)?'sprint':''}" data-cr="${ce(r.round)}"><span class="race-number">${r.round}.</span><span class="race-flag">${cf(r)}</span><span class="race-main"><strong>${ce(cn(r))}${cs(r)?' – Sprint':''}</strong><small>${ce(r.Circuit?.circuitName||'')}</small></span><span class="race-date">${ce(cd(r))}</span><span class="race-type ${cs(r)?'sprint':''}">${cs(r)?'SPRINT':'NAGYDÍJ'}</span></button>`).join('')||'<div class="loading-state">Ebben a hónapban nincs futam.</div>';$('calendarMonthEvents').querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>cselect(b.dataset.cr));}
@@ -2105,17 +2105,16 @@ async function loadStatsGroups() {
     }
 
     statsGroups = groups;
-    select.innerHTML = groups.length
-      ? groups.map(group => `
-          <option value="${safeText(group.id)}">${safeText(group.name)}</option>
-        `).join('')
-      : '<option value="">Nincs elérhető csoport</option>';
-    // A statisztika mindig csoportnézetben indul. Saját nézet nincs:
-    // a játékos a csoporttáblákban a saját sorát is megtalálja.
-    select.value = groups.some(group => group.id === previousValue)
+    select.innerHTML = `
+      <option value="personal">Saját statisztikám</option>
+      <option value="all">Összes csoportom</option>
+      ${groups.map(group => `
+        <option value="${safeText(group.id)}">${safeText(group.name)}</option>
+      `).join('')}
+    `;
+    select.value = [...select.options].some(option => option.value === previousValue)
       ? previousValue
-      : (groups[0]?.id || '');
-    select.disabled = groups.length === 0;
+      : 'personal';
 
     if (hint) {
       hint.textContent = groups.length
@@ -2159,18 +2158,17 @@ async function syncMyHistoricalTipsToGroups() {
         const groupTipRef = doc(
           db, 'groups', group.id, 'tips', `${currentUser.uid}_${tipDoc.id}`
         );
-        const personalTip = tipDoc.data() || {};
-        // A személyes tipp az elsődleges adatforrás. Minden statisztika-betöltéskor
-        // egyeztetjük a csoportmásolatot is, hogy egy korábban elavult csoporttipp
-        // ne maradjon bent. A merge megőrzi a csoporthoz tartozó egyéb metaadatokat.
+        const groupTipSnap = await getDoc(groupTipRef);
+        // A már meglévő csoporttippet nem írjuk felül automatikusan.
+        if (groupTipSnap.exists()) continue;
+
         await setDoc(groupTipRef, {
-          ...personalTip,
+          ...(tipDoc.data() || {}),
           uid: currentUser.uid,
           username: memberData.username || memberData.displayName || currentUser.displayName || 'Versenyző',
           groupId: group.id,
-          season: Number(personalTip.season || personalTip.year || tipSeason),
-          syncedFromPersonalAt: serverTimestamp()
-        }, { merge: true });
+          season: tipSeason
+        });
       }
     }
   } catch (error) {
@@ -2180,18 +2178,46 @@ async function syncMyHistoricalTipsToGroups() {
 
 async function applyStatsGroupSelection() {
   const select = $('statsGroupSelect');
-  const selected = select?.value || '';
+  const selected = select?.value || 'personal';
 
   statsSelectedMembers = [];
-  statsGroupMode = 'group';
-  statsSelectedGroupId = selected;
 
-  if (!currentUser || !selected) {
-    statsGroupMemberUids = new Set();
+  if (!currentUser) {
+    statsGroupMode = 'all';
+    statsSelectedGroupId = '';
+    statsGroupMemberUids = null;
     return;
   }
 
-  const selectedGroups = statsGroups.filter(group => group.id === selected);
+  if (selected === 'personal') {
+    statsGroupMode = 'personal';
+    statsSelectedGroupId = '';
+    statsGroupMemberUids = new Set([currentUser.uid]);
+
+    let profile = {};
+    try {
+      const profileSnap = await getDoc(doc(db, 'users', currentUser.uid));
+      if (profileSnap.exists()) profile = profileSnap.data() || {};
+    } catch (error) {
+      console.warn('A saját profiladatok nem tölthetők be a statisztikához:', error.message);
+    }
+
+    statsSelectedMembers = [{
+      ...profile,
+      uid: currentUser.uid,
+      username: profile.username || profile.displayName || currentUser.displayName || 'Saját profil',
+      team: profile.team || 'ferrari'
+    }];
+    return;
+  }
+
+  const selectedGroups = selected === 'all'
+    ? statsGroups
+    : statsGroups.filter(group => group.id === selected);
+
+  statsGroupMode = selected === 'all' ? 'all' : 'group';
+  statsSelectedGroupId = selected === 'all' ? '' : selected;
+
   const membersByUid = new Map();
   for (const group of selectedGroups) {
     const membersSnap = await getDocs(collection(db, 'groups', group.id, 'members'));
@@ -2267,7 +2293,7 @@ async function loadOfficialStatsData() {
       officialEvents.push(event);
     }
        const tipsByEvent = {};
-    const selected = $('statsGroupSelect')?.value || '';
+    const selected = $('statsGroupSelect')?.value || 'personal';
 
     function addTip(tip, docId, fallbackUid = '') {
       const uid = tip.uid || fallbackUid;
@@ -2299,170 +2325,32 @@ async function loadOfficialStatsData() {
       }
     }
 
-    const selectedGroups = statsGroups.filter(group => group.id === selected);
-    for (const group of selectedGroups) {
-      const tipsSnap = await getDocs(
-        collection(db, 'groups', group.id, 'tips')
-      );
-      tipsSnap.forEach(d => addTip(d.data() || {}, d.id));
+    if (selected === 'personal') {
+      if (currentUser) {
+        const snap = await getDocs(
+          collection(db, 'users', currentUser.uid, 'tips')
+        );
+
+        snap.forEach(d => addTip(d.data() || {}, d.id, currentUser.uid));
+      }
+    } else {
+      const selectedGroups = selected === 'all'
+        ? statsGroups
+        : statsGroups.filter(group => group.id === selected);
+
+      for (const group of selectedGroups) {
+        const tipsSnap = await getDocs(
+          collection(db, 'groups', group.id, 'tips')
+        );
+
+        tipsSnap.forEach(d => addTip(d.data() || {}, d.id));
+      }
     }
     return { officialEvents, tipsByEvent };
   })().catch(error => { officialStatsPromise = null; throw error; });
   return officialStatsPromise;
 }
 let activeStatsTab = 'overview';
-
-function statsTimeToMs(value) {
-  const match = String(value || '').trim().match(/^(?:(\d+):)?(\d{1,2})\.(\d{3})$/);
-  return match ? ((Number(match[1] || 0) * 60 + Number(match[2])) * 1000 + Number(match[3])) : null;
-}
-
-function statsNormalizeText(value) {
-  return String(value || '').trim().toLocaleLowerCase('hu')
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
-}
-
-function statsGetEventTips(ev, tipsByEvent) {
-  const allTips = Object.values(tipsByEvent || {}).flat();
-  const normalizeKey = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  const aliases = new Set([
-    normalizeKey(ev.key), normalizeKey(String(ev.round)),
-    normalizeKey(`${ev.round}${ev.sprint ? '-sprint' : ''}`),
-    normalizeKey(ev.raceName), normalizeKey(`${ev.raceName}${ev.sprint ? ' sprint' : ''}`)
-  ]);
-  const raceName = normalizeKey(ev.raceName || '');
-  return allTips.filter(tip => {
-    if (statsGroupMemberUids && !statsGroupMemberUids.has(tip.uid)) return false;
-    const keys = [tip.raceId, tip._tipDocId, tip.eventId, tip.raceName].map(normalizeKey).filter(Boolean);
-    if (keys.some(key => aliases.has(key))) return true;
-    const tipName = normalizeKey(tip.raceName || '');
-    const tipSprint = String(tip.eventType || '').toLowerCase() === 'sprint' ||
-      keys.some(key => key.includes('sprint')) || tipName.includes('sprint');
-    const sameType = tip.eventType
-      ? (String(tip.eventType).toLowerCase() === 'sprint') === Boolean(ev.sprint)
-      : tipSprint === Boolean(ev.sprint);
-    if (tipName && raceName && sameType && (tipName.includes(raceName) || raceName.includes(tipName))) return true;
-    const numericId = keys.find(key => /^\d+$/.test(key));
-    return Boolean(numericId && Number(numericId) === Number(ev.round) && sameType);
-  });
-}
-
-function buildStatsPerformanceData(officialEvents, tipsByEvent) {
-  const members = statsSnapshotData.users || [];
-  const byUid = new Map(members.map(member => [member.uid, {
-    uid: member.uid,
-    name: member.username || member.displayName || member.name || 'Játékos',
-    poleAttempts: 0, poleHits: 0,
-    winnerAttempts: 0, winnerHits: 0,
-    timeAttempts: 0, timeDeltaTotal: 0, fastTimeCount: 0, fastTimeDeltaTotal: 0, slowTimeCount: 0, slowTimeDeltaTotal: 0, exactTimeCount: 0, bestTimeDelta: null, bestTimeEvent: '', bestTimeGuess: '', bestTimeSignedDelta: null,
-    eventPoints: []
-  }]));
-  let bestOverall = null;
-  const eventRows = [];
-
-  const driverMatches = (guess, officialId, officialName, officialCode) => {
-    if (!guess || (!officialId && !officialName)) return false;
-    const key = statsNormalizeText(guess);
-    return [officialId, officialName, officialCode, String(officialName || '').split(' ').slice(-1)[0]].filter(Boolean).some(value => statsNormalizeText(value) === key);
-  };
-
-  for (const event of officialEvents || []) {
-    const hasPole = Boolean(event.poleDriverId || event.poleDriver);
-    const hasWinner = Boolean(event.winnerDriverId || event.winner);
-    const officialMs = statsTimeToMs(event.poleTime);
-    const eventTips = statsGetEventTips(event, tipsByEvent);
-    const uniqueTips = new Map();
-    for (const tip of eventTips) {
-      if (!tip.uid || !byUid.has(tip.uid)) continue;
-      const previous = uniqueTips.get(tip.uid);
-      const rank = item => {
-        let value = 0;
-        if (String(item._tipDocId || '') === `${item.uid}_${event.key}`) value += 1000;
-        if (String(item.raceId || '') === String(event.key)) value += 500;
-        if (String(item.eventType || '').toLowerCase() === (event.sprint ? 'sprint' : 'gp')) value += 100;
-        if (item.manuallyCorrected === true) value += 50;
-        const updated = item.updatedAt?.toMillis?.() || (item.updatedAt?.seconds ? item.updatedAt.seconds * 1000 : 0);
-        return [value, updated];
-      };
-      if (!previous || rank(tip)[0] > rank(previous)[0] ||
-          (rank(tip)[0] === rank(previous)[0] && rank(tip)[1] > rank(previous)[1])) uniqueTips.set(tip.uid, tip);
-    }
-
-    const eventTimes = [];
-    for (const [uid, tip] of uniqueTips) {
-      const row = byUid.get(uid);
-      const poleGuess = tip.poleDriver || '';
-      const winnerGuess = tip.winnerDriver || '';
-      const timeGuess = statsTimeToMs(tip.poleTime);
-
-      if (hasPole && poleGuess) {
-        row.poleAttempts++;
-        if (driverMatches(poleGuess, event.poleDriverId, event.poleDriver, event.poleCode)) row.poleHits++;
-      }
-      if (hasWinner && winnerGuess) {
-        row.winnerAttempts++;
-        if (driverMatches(winnerGuess, event.winnerDriverId, event.winner, event.winnerCode)) row.winnerHits++;
-      }
-      if (officialMs !== null && timeGuess !== null) {
-        // Előjeles eltérés: tippelt idő - hivatalos pole-idő.
-        // Negatív = gyorsabbra, pozitív = lassabbra becsült idő.
-        const signedDelta = timeGuess - officialMs;
-        const delta = Math.abs(signedDelta);
-        row.timeAttempts++;
-        row.timeDeltaTotal += delta;
-        if (signedDelta < 0) {
-          row.fastTimeCount++;
-          row.fastTimeDeltaTotal += signedDelta;
-        } else if (signedDelta > 0) {
-          row.slowTimeCount++;
-          row.slowTimeDeltaTotal += signedDelta;
-        } else {
-          row.exactTimeCount++;
-        }
-        eventTimes.push({ uid, name: row.name, delta, signedDelta, guess: tip.poleTime, event: event.raceName, sprint: Boolean(event.sprint) });
-        if (row.bestTimeDelta === null || delta < row.bestTimeDelta) {
-          row.bestTimeDelta = delta;
-          row.bestTimeSignedDelta = signedDelta;
-          row.bestTimeGuess = tip.poleTime;
-          row.bestTimeEvent = `${event.raceName}${event.sprint ? ' – Sprint' : ''}`;
-        }
-      }
-    }
-    if (eventTimes.length) {
-      eventTimes.sort((a, b) => a.delta - b.delta);
-      const best = eventTimes[0];
-      eventRows.push({ event: `${event.raceName}${event.sprint ? ' – Sprint' : ''}`, best });
-      if (!bestOverall || best.delta < bestOverall.delta) bestOverall = best;
-    }
-  }
-
-  const scoresByUid = new Map();
-  for (const score of statsSnapshotData.scores || []) {
-    if (!byUid.has(score.uid)) continue;
-    if (!scoresByUid.has(score.uid)) scoresByUid.set(score.uid, []);
-    scoresByUid.get(score.uid).push(scoreNum(score, 'total'));
-  }
-  for (const [uid, row] of byUid) {
-    const values = scoresByUid.get(uid) || [];
-    row.scoreEvents = values.length;
-    row.averagePoints = values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
-    row.scoreStdDev = values.length > 1
-      ? Math.sqrt(values.reduce((sum, value) => sum + Math.pow(value - row.averagePoints, 2), 0) / values.length)
-      : null;
-    row.scoreMin = values.length ? Math.min(...values) : null;
-    row.scoreMax = values.length ? Math.max(...values) : null;
-    row.discreteAttempts = row.poleAttempts + row.winnerAttempts;
-    row.discreteHits = row.poleHits + row.winnerHits;
-    row.accuracy = row.discreteAttempts ? row.discreteHits / row.discreteAttempts * 100 : null;
-    row.poleAccuracy = row.poleAttempts ? row.poleHits / row.poleAttempts * 100 : null;
-    row.winnerAccuracy = row.winnerAttempts ? row.winnerHits / row.winnerAttempts * 100 : null;
-    row.averageTimeDelta = row.timeAttempts ? row.timeDeltaTotal / row.timeAttempts : null;
-    row.averageFastTimeDelta = row.fastTimeCount ? row.fastTimeDeltaTotal / row.fastTimeCount : null;
-    row.averageSlowTimeDelta = row.slowTimeCount ? row.slowTimeDeltaTotal / row.slowTimeCount : null;
-  }
-  return { players: [...byUid.values()], bestOverall, eventRows };
-}
 
 function renderStatsDetail() {
   const root = $('statsDetailView'); if (!root) return;
@@ -2583,15 +2471,6 @@ const components = [
   const table = (headers, rows) => `<div style="overflow-x:auto"><table class="stats-data-table"><thead><tr>${headers.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.join(''):`<tr><td colspan="${headers.length}">Ehhez a nézethez még nincs elegendő adat.</td></tr>`}</tbody></table></div>`;
   root.classList.remove('hidden');
   if(activeStatsTab==='overview'){root.classList.add('hidden');return;}
-  const loadPerformanceData = () => {
-    if (base.officialEvents) return Promise.resolve({ officialEvents: base.officialEvents, tipsByEvent: base.tipsByEvent || {} });
-    root.innerHTML = '<p class="stats-empty">A hivatalos eredmények és csoporttippek betöltése…</p>';
-    return loadOfficialStatsData().then(data => {
-      statsSnapshotData.officialEvents = data.officialEvents;
-      statsSnapshotData.tipsByEvent = data.tipsByEvent;
-      return data;
-    });
-  };
   if(activeStatsTab==='events'){
     root.innerHTML = head('Futamonkénti eredmények','Hivatalos időmérő- és futameredmények, a játékosok mentett tippjei és a Firestore-ban tárolt pontok.') + '<div class="stats-events-toolbar"><label>Szezon <select id="statsEventSeason" class="stats-control"><option value="2026" selected>2026</option></select></label><label>Típus <select id="statsEventType" class="stats-control"><option value="all">Összes esemény</option><option value="gp">Nagydíj</option><option value="sprint">Sprint</option></select></label><span id="statsOfficialStatus" role="status">Hivatalos eredmények betöltése…</span></div><div id="statsOfficialEvents" class="stats-official-events"><p class="stats-empty">Eseményadatok betöltése…</p></div>';
     loadOfficialStatsData().then(({officialEvents,tipsByEvent})=>{
@@ -2667,22 +2546,9 @@ const components = [
           for (const p of playerTotals) {
             const key = playerNameKey(p) || p.uid;
             const existing = canonicalByName.get(key);
-            const hasTip = candidate => eventTips.some(t => t.uid === candidate.uid);
+            const hasTip = candidate => tips.some(t => t.uid === candidate.uid && [t.raceId,t._tipDocId,t.eventId,t.raceName].some(v => [ev.key,String(ev.round),`${ev.round}-sprint`,ev.raceName,`${ev.raceName} sprint`].some(k => normalizedEventKey(v) === normalizedEventKey(k))));
             const hasScore = candidate => eventScores.some(score => score.uid === candidate.uid);
             if (!existing || (hasTip(p) && !hasTip(existing)) || (hasTip(p) === hasTip(existing) && hasScore(p) && !hasScore(existing))) canonicalByName.set(key,p);
-          }
-          // A csoporttippek a csoport tagjainak forrásai. Ne dobjuk el azokat a
-          // játékosokat, akiknek van eseménytippjük, de hiányzik/eltér a leaderboard
-          // vagy az összesített users rekordjuk (ez okozta, hogy Geri nem jelent meg).
-          for (const tip of eventTips) {
-            const key = playerNameKey(tip) || tip.uid;
-            if (!canonicalByName.has(key)) {
-              canonicalByName.set(key, {
-                uid: tip.uid,
-                name: tip.name || tip.username || 'Játékos',
-                username: tip.username || tip.name || 'Játékos'
-              });
-            }
           }
           const canonicalPlayers = [...canonicalByName.values()];
           // Több, ugyanarra az eseményre illeszkedő régi tipp esetén
@@ -2741,153 +2607,19 @@ const components = [
       };
       $('statsEventType')?.addEventListener('change',renderEvents);renderEvents();
     }).catch(error=>{const target=$('statsOfficialEvents');if(target)target.innerHTML=`<p class="stats-empty">A hivatalos F1-adatok most nem tölthetők be. ${statsEsc(error.message)}</p>`;const status=$('statsOfficialStatus');if(status)status.textContent='Adatbetöltési hiba';console.error('Hivatalos futameredmények:',error);});
-  } else if(['accuracy','poleTime','performance','stability'].includes(activeStatsTab)) {
-    loadPerformanceData().then(({officialEvents,tipsByEvent}) => {
-      if (activeStatsTab !== document.querySelector('#statsSectionTabs [aria-selected="true"]')?.dataset.statsTab) return;
-      const data = buildStatsPerformanceData(officialEvents, tipsByEvent);
-      const players = data.players;
-      const pct = value => value === null ? '—' : `${value.toLocaleString('hu-HU',{maximumFractionDigits:1})}%`;
-      const ms = value => value === null ? '—' : `${(value / 1000).toLocaleString('hu-HU',{minimumFractionDigits:3,maximumFractionDigits:3})} mp`;
-      const count = (hits, attempts) => `${hits}/${attempts}`;
-      if (activeStatsTab === 'accuracy') {
-        const attempts = players.reduce((sum,p)=>sum+p.discreteAttempts,0);
-        const hits = players.reduce((sum,p)=>sum+p.discreteHits,0);
-        const overall = attempts ? hits/attempts*100 : null;
-        root.innerHTML = head('Találati arány','A helyes pole- és futamgyőztes-tippek aránya. Csak olyan esemény és kategória számít, ahol van hivatalos eredmény és leadott tipp; a hiányzó tippek kimaradnak.') +
-          `<div class="stats-metric-grid"><article class="stats-metric-card"><small>Összesített találati arány</small><strong>${pct(overall)}</strong><span>${count(hits,attempts)} helyes tipp</span></article><article class="stats-metric-card"><small>Pole találati arány</small><strong>${pct(players.reduce((n,p)=>n+p.poleAttempts,0)?players.reduce((n,p)=>n+p.poleHits,0)/players.reduce((n,p)=>n+p.poleAttempts,0)*100:null)}</strong><span>${players.reduce((n,p)=>n+p.poleHits,0)}/${players.reduce((n,p)=>n+p.poleAttempts,0)} helyes</span></article><article class="stats-metric-card"><small>Futamgyőztes találati arány</small><strong>${pct(players.reduce((n,p)=>n+p.winnerAttempts,0)?players.reduce((n,p)=>n+p.winnerHits,0)/players.reduce((n,p)=>n+p.winnerAttempts,0)*100:null)}</strong><span>${players.reduce((n,p)=>n+p.winnerHits,0)}/${players.reduce((n,p)=>n+p.winnerAttempts,0)} helyes</span></article></div>` +
-          table(['Játékos','Pole','Pole %','Győztes','Győztes %','Összesített %'],players.slice().sort((a,b)=>(b.accuracy??-1)-(a.accuracy??-1)).map(p=>`<tr><td>${statsEsc(p.name)}</td><td>${count(p.poleHits,p.poleAttempts)}</td><td>${pct(p.poleAccuracy)}</td><td>${count(p.winnerHits,p.winnerAttempts)}</td><td>${pct(p.winnerAccuracy)}</td><td><b>${pct(p.accuracy)}</b></td></tr>`));
-      } else if (activeStatsTab === 'poleTime') {
-        const fastCount = players.reduce((n,p)=>n+p.fastTimeCount,0);
-        const slowCount = players.reduce((n,p)=>n+p.slowTimeCount,0);
-        const exactCount = players.reduce((n,p)=>n+p.exactTimeCount,0);
-        const signedMs = value => value === null ? '—' : `${value > 0 ? '+' : value < 0 ? '−' : ''}${(Math.abs(value)/1000).toLocaleString('hu-HU',{minimumFractionDigits:3,maximumFractionDigits:3})} mp`;
-        root.innerHTML = head('Pole-idő pontosság','A negatív eltérés gyorsabbra, a pozitív eltérés lassabbra becsült időt jelent. Az átlagok külön készülnek a gyorsabb és lassabb tippekből. A pontos tippek külön kategóriába kerülnek.') +
-          `<div class="stats-metric-grid"><article class="stats-metric-card"><small>Csoport legjobb időtippje</small><strong>${data.bestOverall ? ms(data.bestOverall.delta) : '—'}</strong><span>${data.bestOverall ? `${statsEsc(data.bestOverall.name)} · ${statsEsc(data.bestOverall.event)} · ${statsEsc(data.bestOverall.guess)} · ${signedMs(data.bestOverall.signedDelta)}` : 'Nincs összehasonlítható időtipp'}</span></article><article class="stats-metric-card"><small>Gyorsabb tippek</small><strong>${fastCount}</strong><span>Átlag: ${signedMs(players.reduce((n,p)=>n+p.fastTimeDeltaTotal,0) / (fastCount || 1) || (fastCount ? 0 : null))}</span></article><article class="stats-metric-card"><small>Lassabb tippek</small><strong>${slowCount}</strong><span>Átlag: ${slowCount ? signedMs(players.reduce((n,p)=>n+p.slowTimeDeltaTotal,0)/slowCount) : '—'}</span></article><article class="stats-metric-card"><small>Pontos tippek</small><strong>${exactCount}</strong><span>Értékelt időtippek: ${players.reduce((n,p)=>n+p.timeAttempts,0)}</span></article></div>` +
-          table(['Játékos','Értékelt','Gyorsabb tippek','Gyorsabb átlag','Lassabb tippek','Lassabb átlag','Legjobb tipp','Legjobb futam'],players.filter(p=>p.timeAttempts).sort((a,b)=>(a.bestTimeDelta??Infinity)-(b.bestTimeDelta??Infinity)).map(p=>`<tr><td>${statsEsc(p.name)}</td><td>${p.timeAttempts}</td><td>${p.fastTimeCount}</td><td>${signedMs(p.averageFastTimeDelta)}</td><td>${p.slowTimeCount}</td><td>${signedMs(p.averageSlowTimeDelta)}</td><td><b>${ms(p.bestTimeDelta)}</b></td><td>${statsEsc(p.bestTimeEvent)}</td></tr>`));
-      } else if (activeStatsTab === 'performance') {
-        root.innerHTML = head('Kategóriánkénti teljesítmény','A találati arányt a tényleges tippek és hivatalos eredmények alapján számoljuk. A pontok külön, a Firestore-ban tárolt pontrekordokból származnak.') +
-          `<div class="stats-category-list">${components.map(c=>`<div><div class="stats-category-label"><span>${statsEsc(c.label)}</span><b>${fmt(c.points)} pont</b></div><div class="stats-category-track"><i class="tone-${c.color}" style="width:${Math.min(100,c.points/Math.max(1,components.reduce((n,x)=>n+x.points,0))*100)}%"></i></div></div>`).join('')}</div>` +
-          table(['Játékos','Pole találat','Időtipp átlagos eltérés','Győztes találat','Összpont'],players.map(p=>`<tr><td>${statsEsc(p.name)}</td><td>${count(p.poleHits,p.poleAttempts)} <small>(${pct(p.poleAccuracy)})</small></td><td>${ms(p.averageTimeDelta)}</td><td>${count(p.winnerHits,p.winnerAttempts)} <small>(${pct(p.winnerAccuracy)})</small></td><td><b>${fmt((filteredTotals.get(p.uid)||{}).total||0)}</b></td></tr>`));
-      } else {
-        const stable = players.filter(p=>p.scoreEvents>1).slice().sort((a,b)=>a.scoreStdDev-b.scoreStdDev);
-        root.innerHTML = head('Teljesítmény stabilitása','A stabilitást az eseményenkénti pontszámok szórása mutatja. Kisebb szórás kiegyensúlyozottabb teljesítményt jelent; legalább két pontozott esemény szükséges.') +
-          `<div class="stats-metric-grid"><article class="stats-metric-card"><small>Legkiegyensúlyozottabb játékos</small><strong>${stable.length?statsEsc(stable[0].name):'—'}</strong><span>${stable.length?`Szórás: ${fmt(stable[0].scoreStdDev)} pont`:'Még nincs elég adat'}</span></article><article class="stats-metric-card"><small>Értékelhető játékosok</small><strong>${stable.length}</strong><span>Legalább két pontozott eseménnyel</span></article><article class="stats-metric-card"><small>Vizsgált pontrekordok</small><strong>${players.reduce((n,p)=>n+p.scoreEvents,0)}</strong><span>Csak meglévő Firestore-pontrekordok</span></article></div>` +
-          table(['Játékos','Pontozott esemény','Átlagpont','Szórás','Minimum – maximum'],players.slice().sort((a,b)=>(a.scoreStdDev??Infinity)-(b.scoreStdDev??Infinity)).map(p=>`<tr><td>${statsEsc(p.name)}</td><td>${p.scoreEvents}</td><td>${p.averagePoints===null?'—':fmt(p.averagePoints)}</td><td><b>${p.scoreStdDev===null?'—':fmt(p.scoreStdDev)}</b></td><td>${p.scoreMin===null?'—':`${fmt(p.scoreMin)} – ${fmt(p.scoreMax)}`}</td></tr>`));
-      }
-    }).catch(error => {
-      if (activeStatsTab === document.querySelector('#statsSectionTabs [aria-selected="true"]')?.dataset.statsTab) {
-        root.innerHTML = `<p class="stats-empty">A teljesítménystatisztikák nem tölthetők be: ${statsEsc(error.message)}</p>`;
-      }
-    });
+  } else if(activeStatsTab==='categories'){
+    const total=Math.max(1,scores.reduce((n,s)=>n+points(s),0));
+    root.innerHTML=head('Kategóriák és pontforrások','Csak a pontdokumentumokban ténylegesen tárolt kategóriapontok jelennek meg. A hiányzó mezőket nem tekintjük találatnak.')+`<div class="stats-category-list">${components.map(c=>`<div><div class="stats-category-label"><span>${statsEsc(c.label)}</span><b>${fmt(c.points)} pont · ${Math.round(c.points/total*100)}%</b></div><div class="stats-category-track"><i class="tone-${c.color}" style="width:${Math.min(100,c.points/total*100)}%"></i></div></div>`).join('')}</div>`+table(['Játékos','Pole pont','Időtipp pont','Győztes pont','Bónusz','Összesen'],playerTotals.map(p=>`<tr><td>${statsEsc(p.name)}</td><td>${fmt(p.pole)}</td><td>${fmt(p.time)}</td><td>${fmt(p.winner)}</td><td>${fmt(p.bonus)}</td><td><b>${fmt(p.total)}</b></td></tr>`));
+  } else if(activeStatsTab==='players'){
+    root.innerHTML=head('Játékosok teljesítménye','Rangsor összpontszám alapján. Az átlag a játékoshoz tartozó pontrekordok számával osztva értendő.')+table(['Hely','Játékos','Összpont','Rekordok','Átlag','Nagydíj','Sprint'],playerTotals.map((p,i)=>`<tr><td>${i+1}</td><td>${statsEsc(p.name)}</td><td><b>${fmt(p.total)}</b></td><td>${p.events}</td><td>${fmt(p.events?p.total/p.events:0)}</td><td>${fmt(p.gp)}</td><td>${fmt(p.sprint)}</td></tr>`));
+  } else if(activeStatsTab==='compare'){
+    const opts=playerTotals.map(p=>`<option value="${statsEsc(p.uid)}">${statsEsc(p.name)}</option>`).join('');
+    root.innerHTML=head('Játékos-összehasonlítás','Válassz két játékost. Az összevetés az azonos adatforrásból számolt pontokra épül.')+`<label>Első játékos <select class="stats-control" id="statsCompareA">${opts}</select></label><label>Második játékos <select class="stats-control" id="statsCompareB">${opts}</select></label><div id="statsCompareResults"></div>`;
+    const update=()=>{const a=playerTotals.find(p=>p.uid===$('statsCompareA')?.value)||playerTotals[0], b=playerTotals.find(p=>p.uid===$('statsCompareB')?.value)||playerTotals[1]||playerTotals[0];const target=$('statsCompareResults');if(!target||!a||!b){if(target)target.innerHTML='<p>Nincs összehasonlítható játékosadat.</p>';return;}target.innerHTML=`<div class="stats-compare-grid"><div class="stats-compare-card"><strong>${statsEsc(a.name)}</strong><div>Összpontszám: <b>${fmt(a.total)}</b></div><div>Átlag / rekord: <b>${fmt(a.events?a.total/a.events:0)}</b></div><div>Nagydíj: ${fmt(a.gp)} · Sprint: ${fmt(a.sprint)}</div></div><div class="stats-compare-card"><strong>${statsEsc(b.name)}</strong><div>Összpontszám: <b>${fmt(b.total)}</b></div><div>Átlag / rekord: <b>${fmt(b.events?b.total/b.events:0)}</b></div><div>Nagydíj: ${fmt(b.gp)} · Sprint: ${fmt(b.sprint)}</div></div></div><p>Pontkülönbség: <b>${fmt(Math.abs(a.total-b.total))}</b> · ${a.total===b.total?'Döntetlen':a.total>b.total?statsEsc(a.name)+' vezet':statsEsc(b.name)+' vezet'}</p>`;};
+    $('statsCompareA')?.addEventListener('change',update);$('statsCompareB')?.addEventListener('change',update);update();
   }
 }
 document.addEventListener('click', event=>{const button=event.target.closest('#statsSectionTabs [data-stats-tab]');if(!button)return;event.preventDefault();activeStatsTab=button.dataset.statsTab;document.querySelectorAll('#statsSectionTabs [data-stats-tab]').forEach(b=>{const active=b===button;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active));});renderStatsDetail();});
-
-// APEX statisztikai súgók: egyetlen viewport-portál, az aktiváló ikonhoz igazítva.
-let statsTooltipPortal = null;
-let statsTooltipAnchor = null;
-let statsTooltipHideTimer = null;
-
-function ensureStatsTooltipPortal() {
-  if (statsTooltipPortal?.isConnected) return statsTooltipPortal;
-  const node = document.createElement('div');
-  node.id = 'statsTooltipPortal';
-  node.className = 'stats-tooltip-portal';
-  node.setAttribute('role', 'tooltip');
-  node.hidden = true;
-  document.body.appendChild(node);
-  statsTooltipPortal = node;
-  return node;
-}
-
-function positionStatsTooltip() {
-  if (!statsTooltipAnchor?.isConnected || !statsTooltipPortal || statsTooltipPortal.hidden) return;
-  const anchorRect = statsTooltipAnchor.getBoundingClientRect();
-  const tip = statsTooltipPortal;
-  const gap = 10;
-  const edge = 12;
-  // Először mérhetővé tesszük, de láthatatlanul.
-  tip.style.left = '0px';
-  tip.style.top = '0px';
-  const tipRect = tip.getBoundingClientRect();
-  const vw = document.documentElement.clientWidth;
-  const vh = document.documentElement.clientHeight;
-  const width = Math.min(tipRect.width || 260, vw - edge * 2);
-  let left = anchorRect.left + anchorRect.width / 2 - width / 2;
-  left = Math.max(edge, Math.min(left, vw - width - edge));
-  const roomAbove = anchorRect.top - edge;
-  const roomBelow = vh - anchorRect.bottom - edge;
-  const placeAbove = roomAbove >= tipRect.height + gap || roomAbove >= roomBelow;
-  let top = placeAbove
-    ? anchorRect.top - tipRect.height - gap
-    : anchorRect.bottom + gap;
-  top = Math.max(edge, Math.min(top, vh - tipRect.height - edge));
-  tip.dataset.placement = placeAbove ? 'top' : 'bottom';
-  tip.style.left = `${Math.round(left)}px`;
-  tip.style.top = `${Math.round(top)}px`;
-}
-
-function closeStatsTooltip() {
-  if (statsTooltipAnchor) {
-    statsTooltipAnchor.classList.remove('is-open');
-    statsTooltipAnchor.setAttribute('aria-expanded', 'false');
-  }
-  if (statsTooltipPortal) {
-    statsTooltipPortal.hidden = true;
-    statsTooltipPortal.textContent = '';
-  }
-  statsTooltipAnchor = null;
-}
-
-function openStatsTooltip(button) {
-  window.clearTimeout(statsTooltipHideTimer);
-  if (!button?.dataset.tooltip) return;
-  if (statsTooltipAnchor && statsTooltipAnchor !== button) closeStatsTooltip();
-  const tip = ensureStatsTooltipPortal();
-  statsTooltipAnchor = button;
-  tip.textContent = button.dataset.tooltip;
-  tip.hidden = false;
-  button.classList.add('is-open');
-  button.setAttribute('aria-expanded', 'true');
-  // A következő frame-ben már mérhető a valódi buborékmagasság.
-  requestAnimationFrame(positionStatsTooltip);
-}
-
-document.addEventListener('click', event => {
-  const button = event.target.closest('.stats-info');
-  if (button) {
-    event.preventDefault();
-    if (statsTooltipAnchor === button && !statsTooltipPortal?.hidden) closeStatsTooltip();
-    else openStatsTooltip(button);
-    return;
-  }
-  if (!event.target.closest('#statsTooltipPortal')) closeStatsTooltip();
-});
-
-// Súgó: kizárólag kattintásra/érintésre nyílik. Nincs hover-alapú automatikus nyitás,
-// így a pointerover nem tudja a kattintás utáni állapotot azonnal visszaváltani.
-window.addEventListener('resize', () => {
-  if (statsTooltipAnchor && statsTooltipPortal && !statsTooltipPortal.hidden) {
-    requestAnimationFrame(positionStatsTooltip);
-  }
-});
-window.addEventListener('scroll', () => {
-  if (statsTooltipAnchor && statsTooltipPortal && !statsTooltipPortal.hidden) {
-    requestAnimationFrame(positionStatsTooltip);
-  }
-}, true);
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape') {
-    closeStatsTooltip();
-    return;
-  }
-  if ((event.key === 'Enter' || event.key === ' ') && event.target.matches?.('.stats-info')) {
-    event.preventDefault();
-    event.target.click();
-  }
-});
-window.addEventListener('resize', positionStatsTooltip, { passive: true });
-window.addEventListener('scroll', positionStatsTooltip, { passive: true, capture: true });
 
 async function loadScoreboard() {
   const rankingStatus = $('rankingStatus');
@@ -2903,8 +2635,6 @@ async function loadScoreboard() {
       statsGroupMemberUids = null;
     }
     officialStatsPromise = null;
-    statsSnapshotData.officialEvents = null;
-    statsSnapshotData.tipsByEvent = {};
     // Tesztprojekt: ne olvassuk le a teljes /users gyűjteményt,
     // mert az privát profiladatokat tartalmaz. A tesztfelhasználók UID-jeit
     // explicit listából használjuk, és csak a scores alkollekciót kérjük le.
@@ -3117,7 +2847,7 @@ async function loadScoreboard() {
     renderStatsDetail();
     if ($('statsGroupSelect')) $('statsGroupSelect').disabled = false;
     if (statsStatus) {
-      const scopeLabel = statsGroups.find(group => group.id === statsSelectedGroupId)?.name || 'Nincs kiválasztott csoport';
+      const scopeLabel = statsGroupMode === 'personal' ? 'Saját statisztika' : statsGroupMode === 'all' ? 'Összes csoportom' : (statsGroups.find(group => group.id === statsSelectedGroupId)?.name || 'Kiválasztott csoport');
       statsStatus.textContent = statsScores.length
         ? `${statsUsers.length} játékos · ${statsScores.length} Firestore-pontrekord · ${scopeLabel} · 2026`
         : `${scopeLabel}: még nincs megjeleníthető pontadat, vagy a tagokhoz nem tartozik 2026-os pontrekord.`;
@@ -3132,7 +2862,7 @@ async function loadScoreboard() {
         {label:'Pontozott események',info:'Az adatbázisban talált különálló sprint- és nagydíj-események száma.',value:statsEvents.length,sub:`${statsEvents.filter(e=>!e.sprint).length} nagydíj · ${statsEvents.filter(e=>e.sprint).length} sprint`,icon:'▦',tone:'blue'},
         {label:'Átlagos pont / rekord',info:'Az összes pont osztva a betöltött pontrekordok számával; nem futamonkénti játékosátlag.',value:avg.toLocaleString('hu-HU',{maximumFractionDigits:1}),sub:best?`Legjobb egyéni eredmény: ${best.points} pont`:'A pontok alapján számítva',icon:'↗',tone:'green'}
       ];
-      $('statsOverviewCards').innerHTML=kpis.map(k=>`<article class="stats-kpi stats-tone-${k.tone}"><span class="stats-kpi-icon">${k.icon}</span><div><small>${safeText(k.label)} <button class="stats-info" type="button" aria-label="${safeText(k.label)}: ${safeText(k.info||'A mutató a betöltött Firestore-adatokból számolódik.')}" aria-expanded="false" data-tooltip="${safeText(k.info||'A mutató a betöltött Firestore-adatokból számolódik.')}">i</button></small><strong>${safeText(k.value)}</strong><span>${safeText(k.sub)}</span></div></article>`).join('');
+      $('statsOverviewCards').innerHTML=kpis.map(k=>`<article class="stats-kpi stats-tone-${k.tone}"><span class="stats-kpi-icon">${k.icon}</span><div><small>${safeText(k.label)} <button class="stats-info" type="button" aria-label="${safeText(k.label)} magyarázata" data-tooltip="${safeText(k.info||'A mutató a betöltött Firestore-adatokból számolódik.')}">i</button></small><strong>${safeText(k.value)}</strong><span>${safeText(k.sub)}</span></div></article>`).join('');
     }
     if ($('statsCards')) {
       const max = Math.max(1, ...statsLeaderboard.map(p => p.total));
@@ -3145,7 +2875,7 @@ async function loadScoreboard() {
       const palette={red:'#ff3157',blue:'#328cff',gold:'#ffc247',green:'#24d6a0'};
       let angle=0;
       const stops=statsComponentTotals.map(c=>{const share=totalComponents?c.points/totalComponents*360:0;const start=angle;angle+=share;return `${palette[c.color]} ${start}deg ${angle}deg`;}).join(', ');
-      $('statsCategories').innerHTML=`<div class="stats-donut-wrap"><div class="stats-donut" style="background:conic-gradient(${stops || '#24313d 0deg 360deg'})"><div class="stats-donut-center"><strong>${totalComponents}</strong><span>pont</span></div></div><div class="stats-donut-legend">${statsComponentTotals.map(c=>`<div><i class="tone-${c.color}"></i><span>${safeText(c.label)} <button class="stats-info" type="button" aria-label="${safeText(c.label)} magyarázata" aria-expanded="false" data-tooltip="${safeText(({ 'Pole pozíció':'A pole pozícióhoz kapcsolódó pontok összege.','Időtipp':'A pole-időre adott tippért kapott pontok összege.','Futamgyőztes':'A futamgyőztesre adott tipp pontjai.','Bónuszpontok':'A külön bónuszként tárolt pontok összege.'})[c.label]||'Az adott kategóriához rendelt pontok összege.')}">i</button></span><b>${c.points}</b></div>`).join('')}</div></div><div class="stats-category-list">${statsComponentTotals.map(c=>`<div class="stats-category"><div class="stats-category-label"><span>${safeText(c.label)}</span><b>${c.points} <small>pont</small></b></div><div class="stats-category-track"><i class="tone-${c.color}" style="width:${Math.min(100,c.points/maxComp*100)}%"></i></div></div>`).join('')}</div>`;
+      $('statsCategories').innerHTML=`<div class="stats-donut-wrap"><div class="stats-donut" style="background:conic-gradient(${stops || '#24313d 0deg 360deg'})"><div class="stats-donut-center"><strong>${totalComponents}</strong><span>pont</span></div></div><div class="stats-donut-legend">${statsComponentTotals.map(c=>`<div><i class="tone-${c.color}"></i><span>${safeText(c.label)} <button class="stats-info" type="button" aria-label="${safeText(c.label)} magyarázata" data-tooltip="${safeText(({ 'Pole pozíció':'A pole pozícióhoz kapcsolódó pontok összege.','Időtipp':'A pole-időre adott tippért kapott pontok összege.','Futamgyőztes':'A futamgyőztesre adott tipp pontjai.','Bónuszpontok':'A külön bónuszként tárolt pontok összege.'})[c.label]||'Az adott kategóriához rendelt pontok összege.')}">i</button></span><b>${c.points}</b></div>`).join('')}</div></div><div class="stats-category-list">${statsComponentTotals.map(c=>`<div class="stats-category"><div class="stats-category-label"><span>${safeText(c.label)}</span><b>${c.points} <small>pont</small></b></div><div class="stats-category-track"><i class="tone-${c.color}" style="width:${Math.min(100,c.points/maxComp*100)}%"></i></div></div>`).join('')}</div>`;
     }
     if ($('pointsChart')) {
       const chartEvents=statsEvents.slice(-24);
