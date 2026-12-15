@@ -2698,7 +2698,40 @@ const components = [
     const total=Math.max(1,scores.reduce((n,s)=>n+points(s),0));
     root.innerHTML=head('Kategóriák és pontforrások','Csak a pontdokumentumokban ténylegesen tárolt kategóriapontok jelennek meg. A hiányzó mezőket nem tekintjük találatnak.')+`<div class="stats-category-list">${components.map(c=>`<div><div class="stats-category-label"><span>${statsEsc(c.label)}</span><b>${fmt(c.points)} pont · ${Math.round(c.points/total*100)}%</b></div><div class="stats-category-track"><i class="tone-${c.color}" style="width:${Math.min(100,c.points/total*100)}%"></i></div></div>`).join('')}</div>`+table(['Játékos','Pole pont','Időtipp pont','Győztes pont','Bónusz','Összesen'],playerTotals.map(p=>`<tr><td>${statsEsc(p.name)}</td><td>${fmt(p.pole)}</td><td>${fmt(p.time)}</td><td>${fmt(p.winner)}</td><td>${fmt(p.bonus)}</td><td><b>${fmt(p.total)}</b></td></tr>`));
   } else if(activeStatsTab==='players'){
-    root.innerHTML=head('Játékosok teljesítménye','Rangsor összpontszám alapján. A részletes oszlopok a játékosok pontforrásait is megmutatják.')+table(['Hely','Játékos','Összpont','Pole','Időtipp','Futamgyőztes','Bónusz','Rekordok','Átlag','Nagydíj','Sprint'],playerTotals.map((p,i)=>`<tr><td>${i+1}</td><td>${statsEsc(p.name)}</td><td><b>${fmt(p.total)}</b></td><td>${fmt(p.pole)}</td><td>${fmt(p.time)}</td><td>${fmt(p.winner)}</td><td>${fmt(p.bonus)}</td><td>${p.events}</td><td>${fmt(p.events?p.total/p.events:0)}</td><td>${fmt(p.gp)}</td><td>${fmt(p.sprint)}</td></tr>`));
+    root.innerHTML=head('Játékosok teljesítménye','Pontozás, pole-időtipp pontossága és találati statisztikák játékosonként.')+
+  table(['Hely','Játékos','Összpont','Pole pont','Időtipp pont','Győztes pont','Bónusz','Rekordok','Átlag pont/rekord','Nagydíj','Sprint'],playerTotals.map((p,i)=>`<tr><td>${i+1}</td><td>${statsEsc(p.name)}</td><td><b>${fmt(p.total)}</b></td><td>${fmt(p.pole)}</td><td>${fmt(p.time)}</td><td>${fmt(p.winner)}</td><td>${fmt(p.bonus)}</td><td>${p.events}</td><td>${fmt(p.events?p.total/p.events:0)}</td><td>${fmt(p.gp)}</td><td>${fmt(p.sprint)}</td></tr>`))+
+  '<h3 style="margin-top:24px">Tippelési pontosság</h3><p>A hivatalos időmérő- és futameredményekkel összevetett tippek alapján.</p><div id="statsPlayerAccuracy"><p class="stats-empty">Tippelési statisztikák betöltése…</p></div>';
+  loadOfficialStatsData().then(({officialEvents,tipsByEvent})=>{
+    const target=$('statsPlayerAccuracy'); if(!target||activeStatsTab!=='players')return;
+    const allTips=Object.values(tipsByEvent).flat();
+    const rows=playerTotals.map(player=>{
+      let poleCorrect=0,poleCount=0,winnerCorrect=0,winnerCount=0,deltaSum=0,absDeltaSum=0,timeCount=0,closest=0;
+      const toMs=value=>{const m=String(value||'').trim().match(/^(?:(\\d+):)?(\\d{1,2})\\.(\\d{3})$/);return m?((Number(m[1]||0)*60+Number(m[2]))*1000+Number(m[3])):null;};
+      for(const ev of officialEvents){
+        if(!ev.poleDriver&&!ev.winner)continue;
+        const norm=value=>String(value||'').toLocaleLowerCase('hu').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+        const eventKeys=[ev.key,String(ev.round),ev.raceName,ev.sprint?`${ev.raceName} sprint`:ev.raceName].map(norm);
+        const eventTips=allTips.filter(t=>{
+          if(t.uid!==player.uid)return false;
+          const keys=[t.raceId,t._tipDocId,t.eventId,t.raceName].map(norm);
+          const type=t.eventType==='sprint'||keys.some(k=>k.includes('sprint'));
+          if(Boolean(type)!==Boolean(ev.sprint))return false;
+          return keys.some(k=>k&&eventKeys.some(e=>e&&(k===e||k.includes(e)||e.includes(k))));
+        });
+        if(!eventTips.length)continue;
+        eventTips.sort((a,b)=>Number(Boolean(b.manuallyCorrected))-Number(Boolean(a.manuallyCorrected)));
+        const tip=eventTips[0];
+        if(tip.poleDriver&&ev.poleDriver){poleCount++;if(norm(tip.poleDriver)===norm(ev.poleDriver)||norm(ev.poleDriverId)===norm(tip.poleDriver))poleCorrect++;}
+        if(tip.winnerDriver&&ev.winner){winnerCount++;if(norm(tip.winnerDriver)===norm(ev.winner)||norm(ev.winnerDriverId)===norm(tip.winnerDriver))winnerCorrect++;}
+        const guess=toMs(tip.poleTime),official=toMs(ev.poleTime);
+        if(guess!==null&&official!==null){const delta=guess-official;deltaSum+=delta;absDeltaSum+=Math.abs(delta);timeCount++;}
+      }
+      return {uid:player.uid,name:player.name,poleCorrect,poleCount,winnerCorrect,winnerCount,delta:timeCount?deltaSum/timeCount/1000:null,absDelta:timeCount?absDeltaSum/timeCount/1000:null,timeCount};
+    });
+    const timeRanks=rows.filter(x=>x.absDelta!==null).sort((a,b)=>a.absDelta-b.absDelta);
+    if(timeRanks.length)timeRanks[0].closest=true;
+    target.innerHTML=`<div class="stats-accuracy-table">${table(['Játékos','Pole-találat','Győztes-találat','Pole-idő átlagos eltérése','Átlagos abszolút eltérés','Legközelebbi tippek'],rows.map(x=>`<tr><td>${statsEsc(x.name)}</td><td>${x.poleCount?`${x.poleCorrect}/${x.poleCount} · ${Math.round(x.poleCorrect/x.poleCount*100)}%`:'—'}</td><td>${x.winnerCount?`${x.winnerCorrect}/${x.winnerCount} · ${Math.round(x.winnerCorrect/x.winnerCount*100)}%`:'—'}</td><td>${x.delta===null?'—':(x.delta>0?'+':'')+x.delta.toFixed(3)+' mp'}</td><td>${x.absDelta===null?'—':x.absDelta.toFixed(3)+' mp'}</td><td>${x.closest?'★ Legpontosabb átlag':'—'}</td></tr>`))}</div>`;
+  }).catch(error=>{const target=$('statsPlayerAccuracy');if(target)target.innerHTML='<p class="stats-empty">A tippelési pontosság most nem tölthető be. Ellenőrizd a Firestore-jogosultságokat és a hivatalos eredményeket.</p>';console.warn('Játékos tippstatisztika betöltése sikertelen:',error);});
   } else if(activeStatsTab==='compare'){
     const opts=playerTotals.map(p=>`<option value="${statsEsc(p.uid)}">${statsEsc(p.name)}</option>`).join('');
     root.innerHTML=head('Játékos-összehasonlítás','Válassz két játékost. Az összevetés az azonos adatforrásból számolt pontokra épül.')+`<label>Első játékos <select class="stats-control" id="statsCompareA">${opts}</select></label><label>Második játékos <select class="stats-control" id="statsCompareB">${opts}</select></label><div id="statsCompareResults"></div>`;
