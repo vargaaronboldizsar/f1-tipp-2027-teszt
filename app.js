@@ -796,10 +796,57 @@ async function loadRace() {
     circuitId
   };
   race = { ...race, ...profileFor(upcoming) };
+  // A kezdőlap is a szezonverziós Firestore-pályaadatokat használja.
+  const homeCircuitAliases = {
+    albert_park:'australia',shanghai:'china',suzuka:'japan',jeddah:'saudi-arabia',
+    villeneuve:'canada',catalunya:'barcelona',red_bull_ring:'austria',
+    silverstone:'great-britain',spa:'belgium',hungaroring:'hungary',zandvoort:'netherlands',
+    monza:'italy',madring:'madrid',baku:'azerbaijan',marina_bay:'singapore',
+    americas:'united-states',rodriguez:'mexico',interlagos:'brazil',vegas:'las-vegas',
+    losail:'qatar',yas_marina:'abu-dhabi'
+  };
+  const normHomeCircuit = value => String(value||'').toLowerCase().normalize('NFD')
+    .replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+  const catalogCircuitId = homeCircuitAliases[circuitId] || circuitId;
+  const seedCircuit = CIRCUIT_SEED.circuits.find(item =>
+    Number(item.season)===Number(chosenYear) &&
+    (normHomeCircuit(item.circuitId)===normHomeCircuit(catalogCircuitId) ||
+     normHomeCircuit(item.circuitId)===normHomeCircuit(circuitId))
+  );
+  if (seedCircuit) race = {
+    ...race,
+    length: race.length ?? seedCircuit.lengthKm,
+    corners: race.corners ?? seedCircuit.corners,
+    laps: race.laps ?? seedCircuit.laps,
+    drsZones: race.drsZones ?? seedCircuit.drsZones,
+    circuitType: race.circuitType ?? seedCircuit.customFields?.circuitType
+  };
+  try {
+    const versions = await getDocs(collection(db, 'circuitVersions'));
+    let version = null;
+    versions.forEach(item => {
+      if (version) return;
+      const data = item.data() || {};
+      if (Number(data.season) !== Number(chosenYear)) return;
+      const ids = [item.id,data.circuitId,data.slug,data.id].map(normHomeCircuit);
+      const names = [data.name,data.circuitName,data.trackName,data.title].map(normHomeCircuit);
+      const wantedIds = [circuitId,catalogCircuitId].map(normHomeCircuit);
+      const wantedName = normHomeCircuit(upcoming.Circuit?.circuitName);
+      if (ids.some(id => wantedIds.some(wanted => id===wanted || id.endsWith(wanted))) ||
+          (wantedName && names.some(name => name && (name===wantedName || name.includes(wantedName) || wantedName.includes(name))))) version=data;
+    });
+    if (version) race = {
+      ...race, ...version,
+      length: version.lengthKm ?? version.trackLengthKm ?? version.length ?? race.length,
+      corners: version.corners ?? version.cornerCount ?? version.turns ?? race.corners,
+      laps: version.laps ?? version.lapCount ?? version.raceLaps ?? race.laps,
+      drsZones: version.drsZones ?? version.drs_zones ?? race.drsZones
+    };
+  } catch (e) { console.info('Firestore circuitVersions nem érhető el; helyi pályaadatok használata.', e); }
   try {
     const snap = await getDoc(doc(db, 'races', `${chosenYear}-${circuitId}`));
     if (snap.exists()) race = { ...race, ...snap.data() };
-  } catch (e) { console.info('Race override nem érhető el; API-adatok használata.', e); }
+  } catch (e) { console.info('Race override nem érhető el; korábbi pályaadatok használata.', e); }
 
   const hero = document.querySelector('.hero');
   if (hero) hero.dataset.seasonYear = String(chosenYear);
