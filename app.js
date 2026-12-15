@@ -956,7 +956,7 @@ async function loadCircuitSvg(circuitId, circuitName, raceDate, hostOverride = n
   svg.setAttribute('aria-label', `${circuitName || circuitId} pályarajza (${season})`);
   svg.style.width = '100%'; svg.style.height = 'auto'; svg.style.maxHeight = '190px'; svg.style.objectFit = 'contain'; svg.style.display = 'block';
   const importedSvg = document.importNode(svg, true);
-  const caption = document.createElement('div'); caption.className = 'track-caption';
+  const caption = document.createElement('div'); caption.className = 'track-caption'; if (!hostOverride) caption.id = 'trackCaption';
   caption.textContent = `${String(match.name || match.circuitName || match.trackName || circuitName || circuitId)} · ${season}`;
   host.replaceChildren(importedSvg, caption);
   const cornerCount = match.corners ?? match.cornerCount ?? match.turns ?? match.numberOfCorners;
