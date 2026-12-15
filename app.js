@@ -2546,9 +2546,22 @@ const components = [
           for (const p of playerTotals) {
             const key = playerNameKey(p) || p.uid;
             const existing = canonicalByName.get(key);
-            const hasTip = candidate => tips.some(t => t.uid === candidate.uid && [t.raceId,t._tipDocId,t.eventId,t.raceName].some(v => [ev.key,String(ev.round),`${ev.round}-sprint`,ev.raceName,`${ev.raceName} sprint`].some(k => normalizedEventKey(v) === normalizedEventKey(k))));
+            const hasTip = candidate => eventTips.some(t => t.uid === candidate.uid);
             const hasScore = candidate => eventScores.some(score => score.uid === candidate.uid);
             if (!existing || (hasTip(p) && !hasTip(existing)) || (hasTip(p) === hasTip(existing) && hasScore(p) && !hasScore(existing))) canonicalByName.set(key,p);
+          }
+          // A csoporttippek a csoport tagjainak forrásai. Ne dobjuk el azokat a
+          // játékosokat, akiknek van eseménytippjük, de hiányzik/eltér a leaderboard
+          // vagy az összesített users rekordjuk (ez okozta, hogy Geri nem jelent meg).
+          for (const tip of eventTips) {
+            const key = playerNameKey(tip) || tip.uid;
+            if (!canonicalByName.has(key)) {
+              canonicalByName.set(key, {
+                uid: tip.uid,
+                name: tip.name || tip.username || 'Játékos',
+                username: tip.username || tip.name || 'Játékos'
+              });
+            }
           }
           const canonicalPlayers = [...canonicalByName.values()];
           // Több, ugyanarra az eseményre illeszkedő régi tipp esetén

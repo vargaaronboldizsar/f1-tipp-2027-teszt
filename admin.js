@@ -160,6 +160,27 @@ async function recalculate(ev,official,seasonOverride){
   const roster=[...rosterByUid.values()];
   if(!roster.length)throw Error('Nem található játékos a users vagy leaderboard gyűjteményben.');
   const tips=await Promise.all(roster.map(async p=>{const s=await getDoc(doc(db,'users',p.uid,'tips',eventKey));return{p,t:s.exists()?s.data():null};}));
+  // Régi/importált adatoknál előfordulhat, hogy a tipp csak a csoport
+  // alkollekciójában van meg. Ilyenkor ezt használjuk személyes tipp helyett.
+  const groupsSnap=await getDocs(collection(db,'groups'));
+  const groupTipByUid=new Map();
+  const normalizeKey=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const eventAliases=new Set([normalizeKey(eventKey),normalizeKey(ev.round),normalizeKey(`${ev.round}${ev.sprint?'-sprint':''}`),normalizeKey(ev.name||ev.raceName||'')]);
+  for(const groupDoc of groupsSnap.docs){
+    const group=groupDoc.data()||{};
+    if(Number(group.season||season)!==season)continue;
+    const memberSnap=await getDocs(collection(db,'groups',groupDoc.id,'members'));
+    const memberUids=new Set(memberSnap.docs.map(d=>d.id));
+    const groupTips=await getDocs(collection(db,'groups',groupDoc.id,'tips'));
+    for(const tipDoc of groupTips.docs){
+      const tip=tipDoc.data()||{},uid=tip.uid||String(tipDoc.id).split('_')[0];
+      if(!uid||!memberUids.has(uid))continue;
+      const keys=[tip.raceId,tip.eventId,tip.raceName,tipDoc.id].map(normalizeKey).filter(Boolean);
+      const matches=keys.some(k=>eventAliases.has(k)) || (tip.raceName&&normalizeKey(tip.raceName).includes(normalizeKey(ev.name||ev.raceName||'')));
+      if(matches&&!groupTipByUid.has(uid))groupTipByUid.set(uid,tip);
+    }
+  }
+  for(const entry of tips)if(!entry.t&&groupTipByUid.has(entry.p.uid))entry.t=groupTipByUid.get(entry.p.uid);
   const actual=parseTime(official.poleTime);if(actual===null)throw Error('Hibás pole idő.');
   const valid=tips.map(x=>parseTime(x.t?.poleTime)).filter(x=>x!==null);
   const closest=valid.length?Math.min(...valid.map(x=>Math.abs(x-actual))):null;
