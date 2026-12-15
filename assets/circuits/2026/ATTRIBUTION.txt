@@ -1,0 +1,33 @@
+F1DB / f1-circuits-svg — APEX 2026 circuit SVG assets
+Creator: Jules Roy (GitHub: julesr0y)
+Source repository: https://github.com/f1db/f1-circuits-svg
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+License URL: https://creativecommons.org/licenses/by/4.0/
+
+Original SVG geometry is retained without edits. The files are downloaded into assets/circuits/2026/ using the F1DB 2026 layout assignments:
+australia: australia.svg — melbourne-2
+china: china.svg — shanghai-1
+japan: japan.svg — suzuka-2
+bahrain: bahrain.svg — bahrain-1
+saudi-arabia: saudi-arabia.svg — jeddah-1
+miami: miami.svg — miami-1
+canada: canada.svg — montreal-6
+monaco: monaco.svg — monaco-6
+barcelona: barcelona.svg — catalunya-6
+austria: austria.svg — spielberg-3
+great-britain: great-britain.svg — silverstone-8
+belgium: belgium.svg — spa-francorchamps-4
+hungary: hungary.svg — hungaroring-3
+netherlands: netherlands.svg — zandvoort-5
+italy: italy.svg — monza-7
+madrid: madrid.svg — madring-1
+azerbaijan: azerbaijan.svg — baku-1
+singapore: singapore.svg — marina-bay-4
+united-states: united-states.svg — austin-1
+mexico: mexico.svg — mexico-city-3
+brazil: brazil.svg — interlagos-2
+las-vegas: las-vegas.svg — las-vegas-1
+qatar: qatar.svg — lusail-1
+abu-dhabi: abu-dhabi.svg — yas-marina-2
+
+Sepang is intentionally not imported: the available Sepang SVG is not assigned to the 2026 season in F1DB. Its mapAssetPath remains empty until the exact 2026 layout is independently verified.
