@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'apex-shell-';
-const CACHE_VERSION = 'apex-shell-20261215-remove-source-links-v1';
-const SHELL = ['./', './index.html', './app.js?v=20261215-remove-source-links-v1', './styles.css?v=20261215-circuit-svg-v1', './site.webmanifest'];
+const CACHE_VERSION = 'apex-shell-20261215-las-vegas-flag-v1';
+const SHELL = ['./', './index.html', './app.js?v=20261215-las-vegas-flag-v1', './styles.css?v=20261215-circuit-svg-v1', './site.webmanifest'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_VERSION).then(cache => cache.addAll(SHELL)).catch(() => {}));
 });
