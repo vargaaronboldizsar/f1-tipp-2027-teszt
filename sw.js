@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'apex-shell-';
-const CACHE_VERSION = 'apex-shell-20261211-spark-stable-v5';
-const SHELL = ['./', './index.html', './app.js?v=20261211-spark-stable-v5', './styles.css?v=20261210-stats-light-info-v6', './site.webmanifest'];
+const CACHE_VERSION = 'apex-shell-20261215-circuit-svg-v1';
+const SHELL = ['./', './index.html', './app.js?v=20261215-circuit-svg-v1', './styles.css?v=20261215-circuit-svg-v1', './site.webmanifest'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_VERSION).then(cache => cache.addAll(SHELL)).catch(() => {}));
 });
