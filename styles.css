@@ -2301,3 +2301,85 @@ html[data-appearance="dark"] #statsTooltipPortal.stats-tooltip-portal {
   color: #edf4fa !important;
   box-shadow: 0 10px 30px rgba(0,0,0,.42) !important;
 }
+
+
+/* APEX statisztikai nézetek – összesítő kártyák és mérőszámok helyreállítása */
+#statsPage .stats-metric-grid,
+.stats-detail-view .stats-metric-grid,
+#statsDetailView .stats-metric-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-items: stretch;
+  gap: 14px;
+  width: 100%;
+  margin: 18px 0 22px;
+}
+#statsPage .stats-metric-card,
+.stats-detail-view .stats-metric-card,
+#statsDetailView .stats-metric-card {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 132px;
+  padding: 18px 20px;
+  border: 1px solid var(--line, #dce3e8);
+  border-radius: 16px;
+  background: var(--surface-raised, var(--panel, #fff));
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+}
+#statsPage .stats-metric-card small,
+.stats-detail-view .stats-metric-card small,
+#statsDetailView .stats-metric-card small {
+  display: block;
+  color: var(--muted, #71808d);
+  font-size: .84rem;
+  line-height: 1.4;
+}
+#statsPage .stats-metric-card strong,
+.stats-detail-view .stats-metric-card strong,
+#statsDetailView .stats-metric-card strong {
+  display: block;
+  color: var(--text, #18232d);
+  font-size: clamp(1.45rem, 2.2vw, 2rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+#statsPage .stats-metric-card span,
+.stats-detail-view .stats-metric-card span,
+#statsDetailView .stats-metric-card span {
+  display: block;
+  color: var(--muted, #71808d);
+  font-size: .84rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#statsPage .stats-category-list,
+.stats-detail-view .stats-category-list,
+#statsDetailView .stats-category-list {
+  display: grid;
+  gap: 16px;
+  margin: 18px 0 22px;
+}
+#statsPage .stats-category-label,
+.stats-detail-view .stats-category-label,
+#statsDetailView .stats-category-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+#statsPage .stats-category-track,
+.stats-detail-view .stats-category-track,
+#statsDetailView .stats-category-track { display:block; height:9px; overflow:hidden; border-radius:999px; }
+@media (max-width: 760px) {
+  #statsPage .stats-metric-grid,
+  .stats-detail-view .stats-metric-grid,
+  #statsDetailView .stats-metric-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  #statsPage .stats-metric-card,
+  .stats-detail-view .stats-metric-card,
+  #statsDetailView .stats-metric-card { min-height: 0; padding: 15px 16px; }
+}
