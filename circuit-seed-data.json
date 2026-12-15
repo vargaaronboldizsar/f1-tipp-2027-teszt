@@ -540,12 +540,13 @@
       "laps": null,
       "drsZones": null,
       "flagAssetPath": "assets/flags/au.svg",
-      "mapAssetPath": "",
-      "mapVersion": "2026 layout – helyi SVG még nincs importálva",
+      "mapAssetPath": "assets/circuits/2026/australia.svg",
+      "mapVersion": "2026 F1DB layout melbourne-2",
       "sourceUrls": [
         "https://api.openf1.org/v1/meetings?year=2026",
         "https://www.formula1.com/en/racing/2026",
-        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf"
+        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf",
+        "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/melbourne-2.svg"
       ],
       "eventKey": "australia",
       "copyStatus": "needs_source_verification",
@@ -555,12 +556,14 @@
         "eventEndDate": "2026-03-08",
         "eventStatus": "scheduled",
         "round": 1,
-        "mapAssetStatus": "pending_local_svg",
-        "mapSource": "https://github.com/f1db/f1-circuits-svg",
+        "mapAssetStatus": "downloaded_local_svg",
+        "mapSource": "F1DB · Jules Roy",
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "au",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "mapLayoutId": "melbourne-2",
+        "mapSourceAssetUrl": "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/melbourne-2.svg"
       }
     },
     {
@@ -574,12 +577,13 @@
       "laps": null,
       "drsZones": null,
       "flagAssetPath": "assets/flags/cn.svg",
-      "mapAssetPath": "",
-      "mapVersion": "2026 layout – helyi SVG még nincs importálva",
+      "mapAssetPath": "assets/circuits/2026/china.svg",
+      "mapVersion": "2026 F1DB layout shanghai-1",
       "sourceUrls": [
         "https://api.openf1.org/v1/meetings?year=2026",
         "https://www.formula1.com/en/racing/2026",
-        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf"
+        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf",
+        "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/shanghai-1.svg"
       ],
       "eventKey": "china",
       "copyStatus": "needs_source_verification",
@@ -589,12 +593,14 @@
         "eventEndDate": "2026-03-15",
         "eventStatus": "scheduled",
         "round": 2,
-        "mapAssetStatus": "pending_local_svg",
-        "mapSource": "https://github.com/f1db/f1-circuits-svg",
+        "mapAssetStatus": "downloaded_local_svg",
+        "mapSource": "F1DB · Jules Roy",
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "cn",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "mapLayoutId": "shanghai-1",
+        "mapSourceAssetUrl": "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/shanghai-1.svg"
       }
     },
     {
@@ -608,12 +614,13 @@
       "laps": null,
       "drsZones": null,
       "flagAssetPath": "assets/flags/jp.svg",
-      "mapAssetPath": "",
-      "mapVersion": "2026 layout – helyi SVG még nincs importálva",
+      "mapAssetPath": "assets/circuits/2026/japan.svg",
+      "mapVersion": "2026 F1DB layout suzuka-2",
       "sourceUrls": [
         "https://api.openf1.org/v1/meetings?year=2026",
         "https://www.formula1.com/en/racing/2026",
-        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf"
+        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf",
+        "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/suzuka-2.svg"
       ],
       "eventKey": "japan",
       "copyStatus": "needs_source_verification",
@@ -623,12 +630,14 @@
         "eventEndDate": "2026-03-29",
         "eventStatus": "scheduled",
         "round": 3,
-        "mapAssetStatus": "pending_local_svg",
-        "mapSource": "https://github.com/f1db/f1-circuits-svg",
+        "mapAssetStatus": "downloaded_local_svg",
+        "mapSource": "F1DB · Jules Roy",
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "jp",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "mapLayoutId": "suzuka-2",
+        "mapSourceAssetUrl": "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/suzuka-2.svg"
       }
     },
     {
@@ -642,12 +651,13 @@
       "laps": null,
       "drsZones": null,
       "flagAssetPath": "assets/flags/bh.svg",
-      "mapAssetPath": "",
-      "mapVersion": "2026 layout – helyi SVG még nincs importálva",
+      "mapAssetPath": "assets/circuits/2026/bahrain.svg",
+      "mapVersion": "2026 F1DB layout bahrain-1",
       "sourceUrls": [
         "https://api.openf1.org/v1/meetings?year=2026",
         "https://www.formula1.com/en/racing/2026",
-        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf"
+        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf",
+        "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/bahrain-1.svg"
       ],
       "eventKey": "bahrain",
       "copyStatus": "needs_source_verification",
@@ -657,12 +667,14 @@
         "eventEndDate": "2026-04-12",
         "eventStatus": "cancelled",
         "round": null,
-        "mapAssetStatus": "pending_local_svg",
-        "mapSource": "https://github.com/f1db/f1-circuits-svg",
+        "mapAssetStatus": "downloaded_local_svg",
+        "mapSource": "F1DB · Jules Roy",
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "bh",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "mapLayoutId": "bahrain-1",
+        "mapSourceAssetUrl": "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/bahrain-1.svg"
       }
     },
     {
@@ -676,12 +688,13 @@
       "laps": null,
       "drsZones": null,
       "flagAssetPath": "assets/flags/sa.svg",
-      "mapAssetPath": "",
-      "mapVersion": "2026 layout – helyi SVG még nincs importálva",
+      "mapAssetPath": "assets/circuits/2026/saudi-arabia.svg",
+      "mapVersion": "2026 F1DB layout jeddah-1",
       "sourceUrls": [
         "https://api.openf1.org/v1/meetings?year=2026",
         "https://www.formula1.com/en/racing/2026",
-        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf"
+        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf",
+        "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/jeddah-1.svg"
       ],
       "eventKey": "saudi-arabia",
       "copyStatus": "needs_source_verification",
@@ -691,12 +704,14 @@
         "eventEndDate": "2026-04-19",
         "eventStatus": "cancelled",
         "round": null,
-        "mapAssetStatus": "pending_local_svg",
-        "mapSource": "https://github.com/f1db/f1-circuits-svg",
+        "mapAssetStatus": "downloaded_local_svg",
+        "mapSource": "F1DB · Jules Roy",
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "sa",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "street"
+        "circuitType": "street",
+        "mapLayoutId": "jeddah-1",
+        "mapSourceAssetUrl": "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/jeddah-1.svg"
       }
     },
     {
@@ -710,12 +725,13 @@
       "laps": null,
       "drsZones": null,
       "flagAssetPath": "assets/flags/us.svg",
-      "mapAssetPath": "",
-      "mapVersion": "2026 layout – helyi SVG még nincs importálva",
+      "mapAssetPath": "assets/circuits/2026/miami.svg",
+      "mapVersion": "2026 F1DB layout miami-1",
       "sourceUrls": [
         "https://api.openf1.org/v1/meetings?year=2026",
         "https://www.formula1.com/en/racing/2026",
-        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf"
+        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf",
+        "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/miami-1.svg"
       ],
       "eventKey": "miami",
       "copyStatus": "needs_source_verification",
@@ -725,12 +741,14 @@
         "eventEndDate": "2026-05-03",
         "eventStatus": "scheduled",
         "round": 4,
-        "mapAssetStatus": "pending_local_svg",
-        "mapSource": "https://github.com/f1db/f1-circuits-svg",
+        "mapAssetStatus": "downloaded_local_svg",
+        "mapSource": "F1DB · Jules Roy",
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "us",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "street"
+        "circuitType": "street",
+        "mapLayoutId": "miami-1",
+        "mapSourceAssetUrl": "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/miami-1.svg"
       }
     },
     {
@@ -744,12 +762,13 @@
       "laps": null,
       "drsZones": null,
       "flagAssetPath": "assets/flags/ca.svg",
-      "mapAssetPath": "",
-      "mapVersion": "2026 layout – helyi SVG még nincs importálva",
+      "mapAssetPath": "assets/circuits/2026/canada.svg",
+      "mapVersion": "2026 F1DB layout montreal-6",
       "sourceUrls": [
         "https://api.openf1.org/v1/meetings?year=2026",
         "https://www.formula1.com/en/racing/2026",
-        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf"
+        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf",
+        "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/montreal-6.svg"
       ],
       "eventKey": "canada",
       "copyStatus": "needs_source_verification",
@@ -759,12 +778,14 @@
         "eventEndDate": "2026-05-24",
         "eventStatus": "scheduled",
         "round": 5,
-        "mapAssetStatus": "pending_local_svg",
-        "mapSource": "https://github.com/f1db/f1-circuits-svg",
+        "mapAssetStatus": "downloaded_local_svg",
+        "mapSource": "F1DB · Jules Roy",
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "ca",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "mapLayoutId": "montreal-6",
+        "mapSourceAssetUrl": "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/montreal-6.svg"
       }
     },
     {
@@ -778,12 +799,13 @@
       "laps": null,
       "drsZones": null,
       "flagAssetPath": "assets/flags/mc.svg",
-      "mapAssetPath": "",
-      "mapVersion": "2026 layout – helyi SVG még nincs importálva",
+      "mapAssetPath": "assets/circuits/2026/monaco.svg",
+      "mapVersion": "2026 F1DB layout monaco-6",
       "sourceUrls": [
         "https://api.openf1.org/v1/meetings?year=2026",
         "https://www.formula1.com/en/racing/2026",
-        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf"
+        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf",
+        "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/monaco-6.svg"
       ],
       "eventKey": "monaco",
       "copyStatus": "needs_source_verification",
@@ -793,12 +815,14 @@
         "eventEndDate": "2026-06-07",
         "eventStatus": "scheduled",
         "round": 6,
-        "mapAssetStatus": "pending_local_svg",
-        "mapSource": "https://github.com/f1db/f1-circuits-svg",
+        "mapAssetStatus": "downloaded_local_svg",
+        "mapSource": "F1DB · Jules Roy",
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "mc",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "street"
+        "circuitType": "street",
+        "mapLayoutId": "monaco-6",
+        "mapSourceAssetUrl": "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/monaco-6.svg"
       }
     },
     {
@@ -812,12 +836,13 @@
       "laps": null,
       "drsZones": null,
       "flagAssetPath": "assets/flags/es.svg",
-      "mapAssetPath": "",
-      "mapVersion": "2026 layout – helyi SVG még nincs importálva",
+      "mapAssetPath": "assets/circuits/2026/barcelona.svg",
+      "mapVersion": "2026 F1DB layout catalunya-6",
       "sourceUrls": [
         "https://api.openf1.org/v1/meetings?year=2026",
         "https://www.formula1.com/en/racing/2026",
-        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf"
+        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf",
+        "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/catalunya-6.svg"
       ],
       "eventKey": "barcelona",
       "copyStatus": "needs_source_verification",
@@ -827,12 +852,14 @@
         "eventEndDate": "2026-06-14",
         "eventStatus": "scheduled",
         "round": 7,
-        "mapAssetStatus": "pending_local_svg",
-        "mapSource": "https://github.com/f1db/f1-circuits-svg",
+        "mapAssetStatus": "downloaded_local_svg",
+        "mapSource": "F1DB · Jules Roy",
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "es",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "mapLayoutId": "catalunya-6",
+        "mapSourceAssetUrl": "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/catalunya-6.svg"
       }
     },
     {
@@ -846,12 +873,13 @@
       "laps": null,
       "drsZones": null,
       "flagAssetPath": "assets/flags/at.svg",
-      "mapAssetPath": "",
-      "mapVersion": "2026 layout – helyi SVG még nincs importálva",
+      "mapAssetPath": "assets/circuits/2026/austria.svg",
+      "mapVersion": "2026 F1DB layout spielberg-3",
       "sourceUrls": [
         "https://api.openf1.org/v1/meetings?year=2026",
         "https://www.formula1.com/en/racing/2026",
-        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf"
+        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf",
+        "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/spielberg-3.svg"
       ],
       "eventKey": "austria",
       "copyStatus": "needs_source_verification",
@@ -861,12 +889,14 @@
         "eventEndDate": "2026-06-28",
         "eventStatus": "scheduled",
         "round": 8,
-        "mapAssetStatus": "pending_local_svg",
-        "mapSource": "https://github.com/f1db/f1-circuits-svg",
+        "mapAssetStatus": "downloaded_local_svg",
+        "mapSource": "F1DB · Jules Roy",
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "at",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "mapLayoutId": "spielberg-3",
+        "mapSourceAssetUrl": "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/spielberg-3.svg"
       }
     },
     {
@@ -880,12 +910,13 @@
       "laps": null,
       "drsZones": null,
       "flagAssetPath": "assets/flags/gb.svg",
-      "mapAssetPath": "",
-      "mapVersion": "2026 layout – helyi SVG még nincs importálva",
+      "mapAssetPath": "assets/circuits/2026/great-britain.svg",
+      "mapVersion": "2026 F1DB layout silverstone-8",
       "sourceUrls": [
         "https://api.openf1.org/v1/meetings?year=2026",
         "https://www.formula1.com/en/racing/2026",
-        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf"
+        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf",
+        "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/silverstone-8.svg"
       ],
       "eventKey": "great-britain",
       "copyStatus": "needs_source_verification",
@@ -895,12 +926,14 @@
         "eventEndDate": "2026-07-05",
         "eventStatus": "scheduled",
         "round": 9,
-        "mapAssetStatus": "pending_local_svg",
-        "mapSource": "https://github.com/f1db/f1-circuits-svg",
+        "mapAssetStatus": "downloaded_local_svg",
+        "mapSource": "F1DB · Jules Roy",
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "gb",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "mapLayoutId": "silverstone-8",
+        "mapSourceAssetUrl": "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/silverstone-8.svg"
       }
     },
     {
@@ -914,12 +947,13 @@
       "laps": null,
       "drsZones": null,
       "flagAssetPath": "assets/flags/be.svg",
-      "mapAssetPath": "",
-      "mapVersion": "2026 layout – helyi SVG még nincs importálva",
+      "mapAssetPath": "assets/circuits/2026/belgium.svg",
+      "mapVersion": "2026 F1DB layout spa-francorchamps-4",
       "sourceUrls": [
         "https://api.openf1.org/v1/meetings?year=2026",
         "https://www.formula1.com/en/racing/2026",
-        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf"
+        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf",
+        "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/spa-francorchamps-4.svg"
       ],
       "eventKey": "belgium",
       "copyStatus": "needs_source_verification",
@@ -929,12 +963,14 @@
         "eventEndDate": "2026-07-19",
         "eventStatus": "scheduled",
         "round": 10,
-        "mapAssetStatus": "pending_local_svg",
-        "mapSource": "https://github.com/f1db/f1-circuits-svg",
+        "mapAssetStatus": "downloaded_local_svg",
+        "mapSource": "F1DB · Jules Roy",
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "be",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "mapLayoutId": "spa-francorchamps-4",
+        "mapSourceAssetUrl": "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/spa-francorchamps-4.svg"
       }
     },
     {
@@ -948,12 +984,13 @@
       "laps": null,
       "drsZones": null,
       "flagAssetPath": "assets/flags/hu.svg",
-      "mapAssetPath": "",
-      "mapVersion": "2026 layout – helyi SVG még nincs importálva",
+      "mapAssetPath": "assets/circuits/2026/hungary.svg",
+      "mapVersion": "2026 F1DB layout hungaroring-3",
       "sourceUrls": [
         "https://api.openf1.org/v1/meetings?year=2026",
         "https://www.formula1.com/en/racing/2026",
-        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf"
+        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf",
+        "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/hungaroring-3.svg"
       ],
       "eventKey": "hungary",
       "copyStatus": "needs_source_verification",
@@ -963,12 +1000,14 @@
         "eventEndDate": "2026-07-26",
         "eventStatus": "scheduled",
         "round": 11,
-        "mapAssetStatus": "pending_local_svg",
-        "mapSource": "https://github.com/f1db/f1-circuits-svg",
+        "mapAssetStatus": "downloaded_local_svg",
+        "mapSource": "F1DB · Jules Roy",
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "hu",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "mapLayoutId": "hungaroring-3",
+        "mapSourceAssetUrl": "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/hungaroring-3.svg"
       }
     },
     {
@@ -982,12 +1021,13 @@
       "laps": null,
       "drsZones": null,
       "flagAssetPath": "assets/flags/nl.svg",
-      "mapAssetPath": "",
-      "mapVersion": "2026 layout – helyi SVG még nincs importálva",
+      "mapAssetPath": "assets/circuits/2026/netherlands.svg",
+      "mapVersion": "2026 F1DB layout zandvoort-5",
       "sourceUrls": [
         "https://api.openf1.org/v1/meetings?year=2026",
         "https://www.formula1.com/en/racing/2026",
-        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf"
+        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf",
+        "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/zandvoort-5.svg"
       ],
       "eventKey": "netherlands",
       "copyStatus": "needs_source_verification",
@@ -997,12 +1037,14 @@
         "eventEndDate": "2026-08-23",
         "eventStatus": "scheduled",
         "round": 12,
-        "mapAssetStatus": "pending_local_svg",
-        "mapSource": "https://github.com/f1db/f1-circuits-svg",
+        "mapAssetStatus": "downloaded_local_svg",
+        "mapSource": "F1DB · Jules Roy",
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "nl",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "mapLayoutId": "zandvoort-5",
+        "mapSourceAssetUrl": "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/zandvoort-5.svg"
       }
     },
     {
@@ -1016,12 +1058,13 @@
       "laps": null,
       "drsZones": null,
       "flagAssetPath": "assets/flags/it.svg",
-      "mapAssetPath": "",
-      "mapVersion": "2026 layout – helyi SVG még nincs importálva",
+      "mapAssetPath": "assets/circuits/2026/italy.svg",
+      "mapVersion": "2026 F1DB layout monza-7",
       "sourceUrls": [
         "https://api.openf1.org/v1/meetings?year=2026",
         "https://www.formula1.com/en/racing/2026",
-        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf"
+        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf",
+        "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/monza-7.svg"
       ],
       "eventKey": "italy",
       "copyStatus": "needs_source_verification",
@@ -1031,12 +1074,14 @@
         "eventEndDate": "2026-09-06",
         "eventStatus": "scheduled",
         "round": 13,
-        "mapAssetStatus": "pending_local_svg",
-        "mapSource": "https://github.com/f1db/f1-circuits-svg",
+        "mapAssetStatus": "downloaded_local_svg",
+        "mapSource": "F1DB · Jules Roy",
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "it",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "mapLayoutId": "monza-7",
+        "mapSourceAssetUrl": "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/monza-7.svg"
       }
     },
     {
@@ -1050,12 +1095,13 @@
       "laps": null,
       "drsZones": null,
       "flagAssetPath": "assets/flags/es.svg",
-      "mapAssetPath": "",
-      "mapVersion": "2026 layout – helyi SVG még nincs importálva",
+      "mapAssetPath": "assets/circuits/2026/madrid.svg",
+      "mapVersion": "2026 F1DB layout madring-1",
       "sourceUrls": [
         "https://api.openf1.org/v1/meetings?year=2026",
         "https://www.formula1.com/en/racing/2026",
-        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf"
+        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf",
+        "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/madring-1.svg"
       ],
       "eventKey": "madrid",
       "copyStatus": "needs_source_verification",
@@ -1065,12 +1111,14 @@
         "eventEndDate": "2026-09-13",
         "eventStatus": "scheduled",
         "round": 14,
-        "mapAssetStatus": "pending_local_svg",
-        "mapSource": "https://github.com/f1db/f1-circuits-svg",
+        "mapAssetStatus": "downloaded_local_svg",
+        "mapSource": "F1DB · Jules Roy",
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "es",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "street"
+        "circuitType": "street",
+        "mapLayoutId": "madring-1",
+        "mapSourceAssetUrl": "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/madring-1.svg"
       }
     },
     {
@@ -1084,12 +1132,13 @@
       "laps": null,
       "drsZones": null,
       "flagAssetPath": "assets/flags/az.svg",
-      "mapAssetPath": "",
-      "mapVersion": "2026 layout – helyi SVG még nincs importálva",
+      "mapAssetPath": "assets/circuits/2026/azerbaijan.svg",
+      "mapVersion": "2026 F1DB layout baku-1",
       "sourceUrls": [
         "https://api.openf1.org/v1/meetings?year=2026",
         "https://www.formula1.com/en/racing/2026",
-        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf"
+        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf",
+        "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/baku-1.svg"
       ],
       "eventKey": "azerbaijan",
       "copyStatus": "needs_source_verification",
@@ -1099,12 +1148,14 @@
         "eventEndDate": "2026-09-26",
         "eventStatus": "scheduled",
         "round": 15,
-        "mapAssetStatus": "pending_local_svg",
-        "mapSource": "https://github.com/f1db/f1-circuits-svg",
+        "mapAssetStatus": "downloaded_local_svg",
+        "mapSource": "F1DB · Jules Roy",
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "az",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "street"
+        "circuitType": "street",
+        "mapLayoutId": "baku-1",
+        "mapSourceAssetUrl": "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/baku-1.svg"
       }
     },
     {
@@ -1119,7 +1170,7 @@
       "drsZones": null,
       "flagAssetPath": "assets/flags/my.svg",
       "mapAssetPath": "",
-      "mapVersion": "2026 layout – helyi SVG még nincs importálva",
+      "mapVersion": "2026 layout pending verification",
       "sourceUrls": [
         "https://api.openf1.org/v1/meetings?year=2026",
         "https://www.formula1.com/en/racing/2026",
@@ -1134,12 +1185,14 @@
         "eventEndDate": "2026-10-04",
         "eventStatus": "scheduled",
         "round": 16,
-        "mapAssetStatus": "pending_local_svg",
-        "mapSource": "https://github.com/f1db/f1-circuits-svg",
+        "mapAssetStatus": "pending_layout_verification",
+        "mapSource": "F1DB · Jules Roy",
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "my",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "mapLayoutId": null,
+        "mapSourceAssetUrl": null
       }
     },
     {
@@ -1153,12 +1206,13 @@
       "laps": null,
       "drsZones": null,
       "flagAssetPath": "assets/flags/sg.svg",
-      "mapAssetPath": "",
-      "mapVersion": "2026 layout – helyi SVG még nincs importálva",
+      "mapAssetPath": "assets/circuits/2026/singapore.svg",
+      "mapVersion": "2026 F1DB layout marina-bay-4",
       "sourceUrls": [
         "https://api.openf1.org/v1/meetings?year=2026",
         "https://www.formula1.com/en/racing/2026",
-        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf"
+        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf",
+        "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/marina-bay-4.svg"
       ],
       "eventKey": "singapore",
       "copyStatus": "needs_source_verification",
@@ -1168,12 +1222,14 @@
         "eventEndDate": "2026-10-11",
         "eventStatus": "scheduled",
         "round": 17,
-        "mapAssetStatus": "pending_local_svg",
-        "mapSource": "https://github.com/f1db/f1-circuits-svg",
+        "mapAssetStatus": "downloaded_local_svg",
+        "mapSource": "F1DB · Jules Roy",
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "sg",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "street"
+        "circuitType": "street",
+        "mapLayoutId": "marina-bay-4",
+        "mapSourceAssetUrl": "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/marina-bay-4.svg"
       }
     },
     {
@@ -1187,12 +1243,13 @@
       "laps": null,
       "drsZones": null,
       "flagAssetPath": "assets/flags/us.svg",
-      "mapAssetPath": "",
-      "mapVersion": "2026 layout – helyi SVG még nincs importálva",
+      "mapAssetPath": "assets/circuits/2026/united-states.svg",
+      "mapVersion": "2026 F1DB layout austin-1",
       "sourceUrls": [
         "https://api.openf1.org/v1/meetings?year=2026",
         "https://www.formula1.com/en/racing/2026",
-        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf"
+        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf",
+        "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/austin-1.svg"
       ],
       "eventKey": "united-states",
       "copyStatus": "needs_source_verification",
@@ -1202,12 +1259,14 @@
         "eventEndDate": "2026-10-25",
         "eventStatus": "scheduled",
         "round": 18,
-        "mapAssetStatus": "pending_local_svg",
-        "mapSource": "https://github.com/f1db/f1-circuits-svg",
+        "mapAssetStatus": "downloaded_local_svg",
+        "mapSource": "F1DB · Jules Roy",
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "us",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "street"
+        "circuitType": "street",
+        "mapLayoutId": "austin-1",
+        "mapSourceAssetUrl": "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/austin-1.svg"
       }
     },
     {
@@ -1221,12 +1280,13 @@
       "laps": null,
       "drsZones": null,
       "flagAssetPath": "assets/flags/mx.svg",
-      "mapAssetPath": "",
-      "mapVersion": "2026 layout – helyi SVG még nincs importálva",
+      "mapAssetPath": "assets/circuits/2026/mexico.svg",
+      "mapVersion": "2026 F1DB layout mexico-city-3",
       "sourceUrls": [
         "https://api.openf1.org/v1/meetings?year=2026",
         "https://www.formula1.com/en/racing/2026",
-        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf"
+        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf",
+        "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/mexico-city-3.svg"
       ],
       "eventKey": "mexico",
       "copyStatus": "needs_source_verification",
@@ -1236,12 +1296,14 @@
         "eventEndDate": "2026-11-01",
         "eventStatus": "scheduled",
         "round": 19,
-        "mapAssetStatus": "pending_local_svg",
-        "mapSource": "https://github.com/f1db/f1-circuits-svg",
+        "mapAssetStatus": "downloaded_local_svg",
+        "mapSource": "F1DB · Jules Roy",
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "mx",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "mapLayoutId": "mexico-city-3",
+        "mapSourceAssetUrl": "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/mexico-city-3.svg"
       }
     },
     {
@@ -1255,12 +1317,13 @@
       "laps": null,
       "drsZones": null,
       "flagAssetPath": "assets/flags/br.svg",
-      "mapAssetPath": "",
-      "mapVersion": "2026 layout – helyi SVG még nincs importálva",
+      "mapAssetPath": "assets/circuits/2026/brazil.svg",
+      "mapVersion": "2026 F1DB layout interlagos-2",
       "sourceUrls": [
         "https://api.openf1.org/v1/meetings?year=2026",
         "https://www.formula1.com/en/racing/2026",
-        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf"
+        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf",
+        "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/interlagos-2.svg"
       ],
       "eventKey": "brazil",
       "copyStatus": "needs_source_verification",
@@ -1270,12 +1333,14 @@
         "eventEndDate": "2026-11-08",
         "eventStatus": "scheduled",
         "round": 20,
-        "mapAssetStatus": "pending_local_svg",
-        "mapSource": "https://github.com/f1db/f1-circuits-svg",
+        "mapAssetStatus": "downloaded_local_svg",
+        "mapSource": "F1DB · Jules Roy",
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "br",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "mapLayoutId": "interlagos-2",
+        "mapSourceAssetUrl": "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/interlagos-2.svg"
       }
     },
     {
@@ -1289,12 +1354,13 @@
       "laps": null,
       "drsZones": null,
       "flagAssetPath": "assets/flags/us.svg",
-      "mapAssetPath": "",
-      "mapVersion": "2026 layout – helyi SVG még nincs importálva",
+      "mapAssetPath": "assets/circuits/2026/las-vegas.svg",
+      "mapVersion": "2026 F1DB layout las-vegas-1",
       "sourceUrls": [
         "https://api.openf1.org/v1/meetings?year=2026",
         "https://www.formula1.com/en/racing/2026",
-        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf"
+        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf",
+        "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/las-vegas-1.svg"
       ],
       "eventKey": "las-vegas",
       "copyStatus": "needs_source_verification",
@@ -1304,12 +1370,14 @@
         "eventEndDate": "2026-11-22",
         "eventStatus": "scheduled",
         "round": 21,
-        "mapAssetStatus": "pending_local_svg",
-        "mapSource": "https://github.com/f1db/f1-circuits-svg",
+        "mapAssetStatus": "downloaded_local_svg",
+        "mapSource": "F1DB · Jules Roy",
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "us",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "street"
+        "circuitType": "street",
+        "mapLayoutId": "las-vegas-1",
+        "mapSourceAssetUrl": "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/las-vegas-1.svg"
       }
     },
     {
@@ -1323,12 +1391,13 @@
       "laps": null,
       "drsZones": null,
       "flagAssetPath": "assets/flags/qa.svg",
-      "mapAssetPath": "",
-      "mapVersion": "2026 layout – helyi SVG még nincs importálva",
+      "mapAssetPath": "assets/circuits/2026/qatar.svg",
+      "mapVersion": "2026 F1DB layout lusail-1",
       "sourceUrls": [
         "https://api.openf1.org/v1/meetings?year=2026",
         "https://www.formula1.com/en/racing/2026",
-        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf"
+        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf",
+        "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/lusail-1.svg"
       ],
       "eventKey": "qatar",
       "copyStatus": "needs_source_verification",
@@ -1338,12 +1407,14 @@
         "eventEndDate": "2026-11-29",
         "eventStatus": "scheduled",
         "round": 22,
-        "mapAssetStatus": "pending_local_svg",
-        "mapSource": "https://github.com/f1db/f1-circuits-svg",
+        "mapAssetStatus": "downloaded_local_svg",
+        "mapSource": "F1DB · Jules Roy",
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "qa",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "mapLayoutId": "lusail-1",
+        "mapSourceAssetUrl": "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/lusail-1.svg"
       }
     },
     {
@@ -1357,12 +1428,13 @@
       "laps": null,
       "drsZones": null,
       "flagAssetPath": "assets/flags/ae.svg",
-      "mapAssetPath": "",
-      "mapVersion": "2026 layout – helyi SVG még nincs importálva",
+      "mapAssetPath": "assets/circuits/2026/abu-dhabi.svg",
+      "mapVersion": "2026 F1DB layout yas-marina-2",
       "sourceUrls": [
         "https://api.openf1.org/v1/meetings?year=2026",
         "https://www.formula1.com/en/racing/2026",
-        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf"
+        "https://www.fia.com/sites/default/files/circuits_fia20261104.pdf",
+        "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/yas-marina-2.svg"
       ],
       "eventKey": "abu-dhabi",
       "copyStatus": "needs_source_verification",
@@ -1372,12 +1444,14 @@
         "eventEndDate": "2026-12-06",
         "eventStatus": "scheduled",
         "round": 23,
-        "mapAssetStatus": "pending_local_svg",
-        "mapSource": "https://github.com/f1db/f1-circuits-svg",
+        "mapAssetStatus": "downloaded_local_svg",
+        "mapSource": "F1DB · Jules Roy",
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "ae",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "mapLayoutId": "yas-marina-2",
+        "mapSourceAssetUrl": "https://raw.githubusercontent.com/f1db/f1-circuits-svg/main/circuits/detailed/white-outline/yas-marina-2.svg"
       }
     },
     {
