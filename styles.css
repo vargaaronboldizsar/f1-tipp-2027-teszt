@@ -2346,3 +2346,7 @@ html[data-appearance="dark"] #calendarPage .race-history-card small{color:#aab8c
 html[data-appearance="dark"] #calendarPage .race-history-card strong{color:#ff8177}
 html[data-appearance="dark"] #calendarPage .race-history-card span,html[data-appearance="dark"] #calendarPage .race-history-card em{color:#b6c4d2}
 @media(max-width:600px){#calendarPage .race-history-grid{grid-template-columns:1fr}}
+
+.stats-kpi small,.stats-donut-legend span{position:relative}
+.stats-info-popover{position:absolute;z-index:1000;left:0;top:calc(100% + 8px);display:block;width:230px;max-width:min(230px,75vw);padding:10px 12px;border:1px solid #8a9baa;border-radius:9px;background:#fff;color:#243342;font-size:12px;font-weight:500;line-height:1.45;white-space:normal;text-align:left;box-shadow:0 8px 24px #172b3b35}
+.stats-info[aria-expanded="true"]{background:#e10600!important;border-color:#e10600!important;color:#fff!important}
