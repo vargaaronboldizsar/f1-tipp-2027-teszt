@@ -2310,3 +2310,15 @@ html[data-appearance="dark"] #calendarPage .calendar-next-premium .status-pill {
 .track-svg-placeholder { width: 100%; min-height: 95px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 10px; text-align: center; }
 .track-map-wrap > .track-stats { flex: 1; min-width: 0; }
 @media(max-width:600px) { .track-map-host { width: 48%; } }
+
+/* Pályarajz és statisztikák: szűkebb, kiegyensúlyozott kétoszlopos elrendezés. */
+.track-map-wrap,
+#calendarPage .calendar-inline-detail .track-map-wrap { grid-template-columns: minmax(0, 1fr) minmax(280px, .95fr); gap: 18px; align-items: center; }
+.track-map-host { width: 100%; max-width: 430px; min-width: 0; justify-self: start; }
+.track-map-host .track-svg { width: 100%; max-width: 430px; max-height: 210px; }
+.track-map-wrap > .track-stats { width: 100%; }
+@media (max-width: 900px) {
+  .track-map-wrap,
+  #calendarPage .calendar-inline-detail .track-map-wrap { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .track-map-host { width: 100%; max-width: 430px; justify-self: center; }
+}
