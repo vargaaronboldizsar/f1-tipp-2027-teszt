@@ -18,6 +18,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-functions.js';
 import { buildLeaderboard, getPlayerSeasonStats } from './scoring.js';
+import { CIRCUIT_SEED } from './circuit-seed-data.js';
 
 const firebaseConfig = {
   apiKey: "AIzaSyC-QBlvnLLWjajTbu02zINRYT-b-mnKH-I",
@@ -948,12 +949,15 @@ async function loadCircuitSvg(circuitId, circuitName, raceDate, hostOverride = n
   if (!match) throw new Error(`Nem található ${season}-es pályarajz: ${circuitId} / ${circuitName}`);
   // A szezonverziós Firestore-rekordból töltjük a négy alap pályaadatot is,
   // akkor is, ha a helyi SVG hiányzik vagy még nem ellenőrzött.
-  const circuitLength = Number(match.lengthKm ?? match.trackLengthKm ?? match.length);
-  const circuitLaps = Number(match.laps ?? match.lapCount ?? match.raceLaps);
-  const circuitCorners = match.corners ?? match.cornerCount ?? match.turns ?? match.numberOfCorners;
+  const seedId = circuitAliases[wantedId] || wantedId;
+  const seedProfile = CIRCUIT_SEED.circuits.find(x => Number(x.season) === season && norm(x.circuitId) === norm(seedId)) || null;
+  const circuitLength = Number(match.lengthKm ?? match.trackLengthKm ?? match.length ?? seedProfile?.lengthKm);
+  const rawLaps = match.laps ?? match.lapCount ?? match.raceLaps ?? seedProfile?.laps;
+  const circuitLaps = rawLaps == null || rawLaps === '' ? NaN : Number(rawLaps);
+  const circuitCorners = match.corners ?? match.cornerCount ?? match.turns ?? match.numberOfCorners ?? seedProfile?.corners;
   const statEls = host.parentElement?.querySelectorAll('.track-stats .track-stat strong') || [];
   if (Number.isFinite(circuitLength) && circuitLength > 0 && statEls[0]) statEls[0].textContent = circuitLength.toLocaleString('hu-HU', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' km';
-  if (Number.isFinite(circuitLaps) && circuitLaps > 0 && statEls[1]) statEls[1].textContent = String(circuitLaps);
+  if (Number.isFinite(circuitLaps) && circuitLaps > 0 && statEls[1]) statEls[1].textContent = String(circuitLaps) + ' kör';
   if (circuitCorners != null && statEls[2]) statEls[2].textContent = String(circuitCorners);
   if (Number.isFinite(circuitLength) && circuitLength > 0 && Number.isFinite(circuitLaps) && circuitLaps > 0 && statEls[3]) statEls[3].textContent = (circuitLength * circuitLaps).toLocaleString('hu-HU', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' km';
   const assetPath = match.mapAssetPath || '';
@@ -982,7 +986,7 @@ async function loadCircuitSvg(circuitId, circuitName, raceDate, hostOverride = n
   if (cornerCount != null && $('trackCorners')) $('trackCorners').textContent = cornerCount;
   const lapCount = match.laps ?? match.lapCount ?? match.raceLaps;
   if (lapCount != null && $('trackLaps')) {
-    $('trackLaps').textContent = lapCount;
+    $('trackLaps').textContent = String(lapCount) + ' kör';
     const lengthText = $('trackLength')?.textContent || '';
     const length = Number(lengthText.replace(/\s*km/i, '').replace(/\./g, '').replace(',', '.').trim());
     if (Number.isFinite(length) && length > 0) $('raceDistance').textContent = (length * Number(lapCount)).toLocaleString('hu-HU', { maximumFractionDigits: 3 }) + ' km';
