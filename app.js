@@ -951,10 +951,11 @@ async function loadCircuitSvg(circuitId, circuitName, raceDate, hostOverride = n
   const circuitLength = Number(match.lengthKm ?? match.trackLengthKm ?? match.length);
   const circuitLaps = Number(match.laps ?? match.lapCount ?? match.raceLaps);
   const circuitCorners = match.corners ?? match.cornerCount ?? match.turns ?? match.numberOfCorners;
-  if (Number.isFinite(circuitLength) && circuitLength > 0 && $('trackLength')) $('trackLength').textContent = circuitLength.toLocaleString('hu-HU', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' km';
-  if (Number.isFinite(circuitLaps) && circuitLaps > 0 && $('trackLaps')) $('trackLaps').textContent = String(circuitLaps);
-  if (circuitCorners != null && $('trackCorners')) $('trackCorners').textContent = String(circuitCorners);
-  if (Number.isFinite(circuitLength) && circuitLength > 0 && Number.isFinite(circuitLaps) && circuitLaps > 0 && $('raceDistance')) $('raceDistance').textContent = (circuitLength * circuitLaps).toLocaleString('hu-HU', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' km';
+  const statEls = host.parentElement?.querySelectorAll('.track-stats .track-stat strong') || [];
+  if (Number.isFinite(circuitLength) && circuitLength > 0 && statEls[0]) statEls[0].textContent = circuitLength.toLocaleString('hu-HU', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' km';
+  if (Number.isFinite(circuitLaps) && circuitLaps > 0 && statEls[1]) statEls[1].textContent = String(circuitLaps);
+  if (circuitCorners != null && statEls[2]) statEls[2].textContent = String(circuitCorners);
+  if (Number.isFinite(circuitLength) && circuitLength > 0 && Number.isFinite(circuitLaps) && circuitLaps > 0 && statEls[3]) statEls[3].textContent = (circuitLength * circuitLaps).toLocaleString('hu-HU', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' km';
   const assetPath = match.mapAssetPath || '';
   if (!assetPath) throw new Error('Ehhez a szezonverzióhoz nincs ellenőrzött, helyi SVG-asset.');
   const response = await fetch(assetPath);
