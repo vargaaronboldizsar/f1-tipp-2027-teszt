@@ -3054,6 +3054,32 @@ async function loadLeaderboardData() {
   }
 }
 
+// Statisztikai súgók: kattintásra megjelenő, mobilon is használható buborék.
+document.addEventListener('click', event => {
+  const button = event.target.closest('.stats-info');
+  document.querySelectorAll('.stats-info-popover').forEach(node => {
+    if (!button || !button.parentElement?.contains(node)) node.remove();
+  });
+  document.querySelectorAll('.stats-info[aria-expanded="true"]').forEach(node => {
+    if (node !== button) node.setAttribute('aria-expanded', 'false');
+  });
+  if (!button) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const existing = button.parentElement.querySelector('.stats-info-popover');
+  if (existing) {
+    existing.remove();
+    button.setAttribute('aria-expanded', 'false');
+    return;
+  }
+  const popover = document.createElement('span');
+  popover.className = 'stats-info-popover';
+  popover.setAttribute('role', 'tooltip');
+  popover.textContent = button.dataset.tooltip || button.title || 'A mutató a betöltött adatokból számolódik.';
+  button.parentElement.appendChild(popover);
+  button.setAttribute('aria-expanded', 'true');
+});
+
 // -----------------------------------------------------------------------------
 // Csoport létrehozása és csatlakozás meghívókóddal
 // -----------------------------------------------------------------------------
