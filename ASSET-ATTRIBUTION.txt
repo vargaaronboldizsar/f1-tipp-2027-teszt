@@ -8,3 +8,6 @@ Zászló SVG-k: ebben a csomagban egyszerűsített, saját készítésű vektoro
 Pályarajzok: nincsenek hamisított/sematikus rajzok beállítva. Javasolt forrás: F1DB f1-circuits-svg, CC BY 4.0; a letöltött SVG-khez meg kell őrizni az attribúciót.
 
 A hiányzó pályarajzokat a megfelelő szezonlayout kiválasztása után kell letölteni és a mapAssetPath mezőben beállítani.
+
+
+2026 circuit SVG assets: Jules Roy (julesr0y), F1DB / f1-circuits-svg. CC BY 4.0: https://creativecommons.org/licenses/by/4.0/. Original geometry retained without edits. See assets/circuits/2026/ATTRIBUTION.txt and assets/circuits/2026/LICENSE.txt.
