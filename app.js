@@ -935,14 +935,12 @@ async function loadCircuitSvg(circuitId, circuitName, raceDate, hostOverride = n
     });
   }
   if (!match) throw new Error(`Nem található ${season}-es pályarajz: ${circuitId} / ${circuitName}`);
-  let svgText = match.trackSvg || match.svg || match.svgContent || '';
-  const assetPath = match.mapAssetPath || match.trackMapUrl || '';
-  if (!svgText && assetPath) {
-    const response = await fetch(assetPath);
-    if (!response.ok) throw new Error(`A pályarajz asset nem tölthető be (${response.status}): ${assetPath}`);
-    svgText = await response.text();
-  }
-  if (!svgText || typeof svgText !== 'string') throw new Error('A szezonverzióban nincs trackSvg vagy mapAssetPath mező.');
+  const assetPath = match.mapAssetPath || '';
+  if (!assetPath) throw new Error('Ehhez a szezonverzióhoz nincs ellenőrzött, helyi SVG-asset.');
+  const response = await fetch(assetPath);
+  if (!response.ok) throw new Error(`A helyi pályarajz asset nem tölthető be (${response.status}): ${assetPath}`);
+  const svgText = await response.text();
+  if (!svgText || typeof svgText !== 'string') throw new Error('A helyi SVG-asset üres vagy nem olvasható.');
   const parsed = new DOMParser().parseFromString(svgText, 'image/svg+xml');
   const svg = parsed.documentElement;
   if (svg.localName !== 'svg' || parsed.querySelector('parsererror')) throw new Error('A Firestore pályarajz nem érvényes SVG.');
