@@ -912,6 +912,17 @@ async function loadCircuitSvg(circuitId, circuitName, raceDate, hostOverride = n
   if (!host) return;
   const norm = value => String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
   const wantedId = norm(circuitId), wantedName = norm(circuitName);
+  const circuitAliases = {
+    albertpark: 'australia', shanghai: 'china', suzuka: 'japan',
+    bahrain: 'bahrain', jeddah: 'saudi-arabia', miami: 'miami',
+    villeneuve: 'canada', monaco: 'monaco', catalunya: 'barcelona',
+    redbullring: 'austria', silverstone: 'great-britain', spa: 'belgium',
+    hungaroring: 'hungary', zandvoort: 'netherlands', monza: 'italy',
+    madring: 'madrid', baku: 'azerbaijan', marinabay: 'singapore',
+    americas: 'united-states', rodriguez: 'mexico', interlagos: 'brazil',
+    vegas: 'las-vegas', losail: 'qatar', yasmarina: 'abu-dhabi'
+  };
+  const wantedCatalogId = norm(circuitAliases[wantedId] || '');
   const season = Number(String(raceDate || '').slice(0, 4)) || new Date().getUTCFullYear();
   let match = null;
   // Elsődlegesen az adott év saját pályaállapotát használjuk.
@@ -921,7 +932,7 @@ async function loadCircuitSvg(circuitId, circuitName, raceDate, hostOverride = n
     const d = item.data() || {};
     const ids = [item.id, d.circuitId, d.slug, d.id].map(norm);
     const names = [d.name, d.circuitName, d.trackName, d.title, d.location].map(norm);
-    if ((wantedId && ids.includes(wantedId)) || (wantedName && names.some(n => n && (n === wantedName || n.includes(wantedName) || wantedName.includes(n))))) match = d;
+    if ((wantedId && (ids.includes(wantedId) || ids.some(id => id.endsWith(wantedId)))) || (wantedCatalogId && ids.some(id => id.endsWith(wantedCatalogId))) || (wantedName && names.some(n => n && (n === wantedName || n.includes(wantedName) || wantedName.includes(n))))) match = d;
   });
   // Visszafelé kompatibilitás a korábbi circuits kollekcióval.
   if (!match) {
@@ -931,7 +942,7 @@ async function loadCircuitSvg(circuitId, circuitName, raceDate, hostOverride = n
       const d = item.data() || {};
       const ids = [item.id, d.circuitId, d.slug, d.id, d.circuit_id].map(norm);
       const names = [d.name, d.circuitName, d.trackName, d.title, d.locality].map(norm);
-      if ((wantedId && ids.includes(wantedId)) || (wantedName && names.some(n => n && (n === wantedName || n.includes(wantedName) || wantedName.includes(n))))) match = d;
+      if ((wantedId && (ids.includes(wantedId) || ids.some(id => id.endsWith(wantedId)))) || (wantedCatalogId && ids.some(id => id.endsWith(wantedCatalogId))) || (wantedName && names.some(n => n && (n === wantedName || n.includes(wantedName) || wantedName.includes(n))))) match = d;
     });
   }
   if (!match) throw new Error(`Nem található ${season}-es pályarajz: ${circuitId} / ${circuitName}`);
