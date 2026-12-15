@@ -951,7 +951,7 @@ async function loadCircuitSvg(circuitId, circuitName, raceDate, hostOverride = n
     if (/^on/i.test(attr.name) || ((attr.name === 'href' || attr.name.endsWith(':href')) && !attr.value.startsWith('#'))) el.removeAttribute(attr.name);
   }));
   svg.setAttribute('class', 'track-svg');
-  if (!svg.getAttribute('viewBox')) svg.setAttribute('viewBox', '0 0 260 140');
+  if (!svg.getAttribute('viewBox')) { const w = Number.parseFloat(svg.getAttribute('width')) || 500; const h = Number.parseFloat(svg.getAttribute('height')) || 500; svg.setAttribute('viewBox', `0 0 ${w} ${h}`); }
   svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label', `${circuitName || circuitId} pályarajza (${season})`);
   svg.style.width = '100%'; svg.style.height = 'auto'; svg.style.maxHeight = '190px'; svg.style.objectFit = 'contain'; svg.style.display = 'block';
