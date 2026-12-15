@@ -2168,59 +2168,136 @@ html[data-appearance="light"] #statsDetailView .stats-detail-toggle:hover {color
 }
 
 
-/* APEX pole-idő statisztika – egységes kártyarács és olvasható legjobb tipp */
-#statsDetailView .stats-metric-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  align-items: stretch;
-  margin: 18px 0 24px;
+/* APEX statisztika – kattintásra nyíló, mobilon is használható súgók */
+#statsPage .stats-info {
+  position:relative!important; z-index:2; display:inline-grid!important; place-items:center!important;
+  width:22px!important; height:22px!important; min-width:22px!important; min-height:22px!important;
+  margin:0 0 0 6px!important; padding:0!important; flex:0 0 22px!important;
+  border:1px solid #8da2b4!important; border-radius:50%!important;
+  background:#edf3f8!important; color:#30495e!important; font:800 12px/1 system-ui,sans-serif!important;
+  cursor:pointer!important; touch-action:manipulation; vertical-align:middle!important;
 }
-#statsDetailView .stats-metric-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  gap: 9px;
-  min-width: 0;
-  min-height: 132px;
-  padding: 22px 24px;
-  border: 1px solid var(--border-color, #dfe5e9);
-  border-radius: 20px;
-  background: var(--card-bg, transparent);
+#statsPage .stats-info:hover,#statsPage .stats-info:focus-visible,#statsPage .stats-info.is-open {
+  background:#dcebf7!important; color:#174f7b!important; border-color:#4f8fbd!important; outline:2px solid #4f8fbd33!important; outline-offset:2px;
 }
-#statsDetailView .stats-metric-card > small {
-  display: block;
-  color: var(--muted-text, #687783);
-  font-size: 14px;
-  line-height: 1.4;
+#statsPage .stats-info::after {
+  content:attr(data-tooltip); position:absolute!important; z-index:9999!important;
+  left:50%!important; bottom:calc(100% + 9px)!important; width:250px!important;
+  max-width:min(250px,calc(100vw - 36px))!important; padding:10px 12px!important;
+  border:1px solid #d5dfe8!important; border-radius:9px!important;
+  background:#fff!important; color:#263746!important; box-shadow:0 8px 24px rgba(22,39,55,.18)!important;
+  font:500 12px/1.5 system-ui,sans-serif!important; text-align:left!important; white-space:normal!important;
+  opacity:0!important; visibility:hidden!important; transform:translate(-50%,5px)!important;
+  transition:opacity .15s ease,transform .15s ease!important; pointer-events:none!important;
 }
-#statsDetailView .stats-metric-card > strong {
-  display: block;
-  font-size: clamp(26px, 2.2vw, 38px);
-  line-height: 1.15;
-  overflow-wrap: anywhere;
+#statsPage .stats-info:hover::after,#statsPage .stats-info:focus-visible::after,#statsPage .stats-info.is-open::after {
+  opacity:1!important; visibility:visible!important; transform:translate(-50%,0)!important;
 }
-#statsDetailView .stats-metric-card > span {
-  display: block;
-  color: var(--muted-text, #687783);
-  font-size: 14px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
+@media (hover:none) { #statsPage .stats-info:hover::after {opacity:0!important;visibility:hidden!important} #statsPage .stats-info.is-open::after {opacity:1!important;visibility:visible!important} }
+@media(max-width:650px) {
+  #statsPage .stats-info.is-open::after {position:fixed!important; left:50vw!important; bottom:18px!important; top:auto!important; width:min(280px,calc(100vw - 36px))!important; max-width:calc(100vw - 36px)!important; transform:translate(-50%,0)!important}
 }
-#statsDetailView .stats-data-table td .stats-cell-status {
-  display: block;
-  min-width: 0;
-  margin-top: 5px;
-  color: var(--muted-text, #687783);
-  font-size: 12px;
-  line-height: 1.45;
-  white-space: normal;
+
+
+/* APEX súgóbuborék – stabil viewport-pozíció, hogy kártyák/overflow ne vágják le */
+#statsPage .stats-info::after {
+  position:fixed !important;
+  left:50vw !important;
+  right:auto !important;
+  top:auto !important;
+  bottom:18px !important;
+  width:min(320px,calc(100vw - 32px)) !important;
+  max-width:calc(100vw - 32px) !important;
+  box-sizing:border-box !important;
+  transform:translate(-50%,6px) !important;
+  z-index:2147483000 !important;
 }
-#statsDetailView .stats-data-table td b { white-space: nowrap; }
-@media (max-width: 1050px) {
-  #statsDetailView .stats-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#statsPage .stats-info:hover::after,
+#statsPage .stats-info:focus-visible::after {
+  opacity:0 !important;
+  visibility:hidden !important;
 }
-@media (max-width: 600px) {
-  #statsDetailView .stats-metric-grid { grid-template-columns: 1fr; gap: 10px; }
-  #statsDetailView .stats-metric-card { min-height: 0; padding: 17px 18px; }
+#statsPage .stats-info.is-open::after {
+  opacity:1 !important;
+  visibility:visible !important;
+  transform:translate(-50%,0) !important;
+}
+
+
+/* APEX INFO TOOLTIP — single stable implementation (2026-12) */
+#statsPage .stats-info,
+.stats-info {
+  position: relative !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  flex: 0 0 20px !important;
+  width: 20px !important;
+  min-width: 20px !important;
+  max-width: 20px !important;
+  height: 20px !important;
+  min-height: 20px !important;
+  margin: 0 0 0 6px !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  vertical-align: middle !important;
+  border: 1px solid #91a5b6 !important;
+  border-radius: 50% !important;
+  background: #edf3f8 !important;
+  color: #344b5e !important;
+  font: 800 12px/1 Arial, sans-serif !important;
+  text-align: center !important;
+  cursor: pointer !important;
+  touch-action: manipulation !important;
+  transform: none !important;
+}
+#statsPage .stats-info:hover,
+#statsPage .stats-info:focus-visible,
+#statsPage .stats-info.is-open,
+.stats-info:hover,
+.stats-info:focus-visible,
+.stats-info.is-open {
+  background: #e2edf7 !important;
+  color: #174e7a !important;
+  border-color: #6f9bc1 !important;
+  outline: 2px solid #8bb9df !important;
+  outline-offset: 2px !important;
+}
+/* Disable every legacy pseudo-element tooltip. The only bubble is the body portal below. */
+#statsPage .stats-info::before,
+#statsPage .stats-info::after,
+.stats-info::before,
+.stats-info::after {
+  content: none !important;
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+#statsTooltipPortal.stats-tooltip-portal {
+  position: fixed !important;
+  z-index: 2147483000 !important;
+  display: block !important;
+  width: max-content !important;
+  max-width: min(300px, calc(100vw - 24px)) !important;
+  box-sizing: border-box !important;
+  padding: 11px 13px !important;
+  border: 1px solid #cbd7e1 !important;
+  border-radius: 10px !important;
+  background: #ffffff !important;
+  color: #263746 !important;
+  box-shadow: 0 10px 30px rgba(13, 30, 45, .22) !important;
+  font: 500 13px/1.5 system-ui, sans-serif !important;
+  text-align: left !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  pointer-events: auto !important;
+}
+#statsTooltipPortal.stats-tooltip-portal[hidden] { display: none !important; }
+#statsTooltipPortal.stats-tooltip-portal[data-placement="top"] { transform-origin: bottom center; }
+#statsTooltipPortal.stats-tooltip-portal[data-placement="bottom"] { transform-origin: top center; }
+html[data-appearance="dark"] #statsTooltipPortal.stats-tooltip-portal {
+  border-color: #344958 !important;
+  background: #14222e !important;
+  color: #edf4fa !important;
+  box-shadow: 0 10px 30px rgba(0,0,0,.42) !important;
 }

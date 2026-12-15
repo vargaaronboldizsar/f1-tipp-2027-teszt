@@ -2864,34 +2864,27 @@ document.addEventListener('click', event => {
   if (!event.target.closest('#statsTooltipPortal')) closeStatsTooltip();
 });
 
-document.addEventListener('pointerover', event => {
-  if (event.pointerType === 'touch') return;
-  const button = event.target.closest('.stats-info');
-  if (button) openStatsTooltip(button);
-});
-document.addEventListener('pointerout', event => {
-  if (event.pointerType === 'touch') return;
-  const button = event.target.closest('.stats-info');
-  if (!button || event.relatedTarget === statsTooltipPortal || statsTooltipPortal?.contains(event.relatedTarget)) return;
-  if (statsTooltipAnchor === button) {
-    statsTooltipHideTimer = window.setTimeout(() => {
-      if (!button.matches(':focus')) closeStatsTooltip();
-    }, 180);
+// Súgó: kizárólag kattintásra/érintésre nyílik. Nincs hover-alapú automatikus nyitás,
+// így a pointerover nem tudja a kattintás utáni állapotot azonnal visszaváltani.
+window.addEventListener('resize', () => {
+  if (statsTooltipAnchor && statsTooltipPortal && !statsTooltipPortal.hidden) {
+    requestAnimationFrame(positionStatsTooltip);
   }
 });
-document.addEventListener('focusin', event => {
-  const button = event.target.closest?.('.stats-info');
-  if (button) openStatsTooltip(button);
-});
-document.addEventListener('focusout', event => {
-  if (event.target.matches?.('.stats-info')) {
-    statsTooltipHideTimer = window.setTimeout(() => {
-      if (!statsTooltipPortal?.matches(':hover')) closeStatsTooltip();
-    }, 180);
+window.addEventListener('scroll', () => {
+  if (statsTooltipAnchor && statsTooltipPortal && !statsTooltipPortal.hidden) {
+    requestAnimationFrame(positionStatsTooltip);
   }
-});
+}, true);
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape') closeStatsTooltip();
+  if (event.key === 'Escape') {
+    closeStatsTooltip();
+    return;
+  }
+  if ((event.key === 'Enter' || event.key === ' ') && event.target.matches?.('.stats-info')) {
+    event.preventDefault();
+    event.target.click();
+  }
 });
 window.addEventListener('resize', positionStatsTooltip, { passive: true });
 window.addEventListener('scroll', positionStatsTooltip, { passive: true, capture: true });
