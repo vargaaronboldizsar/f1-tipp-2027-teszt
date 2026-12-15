@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'apex-shell-';
-const CACHE_VERSION = 'apex-shell-20261215-circuit-stats-v2';
+const CACHE_VERSION = 'apex-shell-20261215-circuit-type-hu-v1';
 const SHELL = ['./', './index.html', './app.js?v=20261215-circuit-svg-v1', './styles.css?v=20261215-circuit-svg-v1', './site.webmanifest'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_VERSION).then(cache => cache.addAll(SHELL)).catch(() => {}));
