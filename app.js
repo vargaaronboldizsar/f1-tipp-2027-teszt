@@ -845,7 +845,16 @@ async function loadRace() {
   } catch (e) { console.info('Firestore circuitVersions nem érhető el; helyi pályaadatok használata.', e); }
   try {
     const snap = await getDoc(doc(db, 'races', `${chosenYear}-${circuitId}`));
-    if (snap.exists()) race = { ...race, ...snap.data() };
+    if (snap.exists()) {
+      const storedRace = snap.data() || {};
+      race = {
+        ...race, ...storedRace,
+        length: storedRace.lengthKm ?? storedRace.trackLengthKm ?? storedRace.length ?? race.length,
+        corners: storedRace.corners ?? storedRace.cornerCount ?? storedRace.turns ?? race.corners,
+        laps: storedRace.laps ?? storedRace.lapCount ?? storedRace.raceLaps ?? race.laps,
+        drsZones: storedRace.drsZones ?? storedRace.drs_zones ?? race.drsZones
+      };
+    }
   } catch (e) { console.info('Race override nem érhető el; korábbi pályaadatok használata.', e); }
 
   const hero = document.querySelector('.hero');
