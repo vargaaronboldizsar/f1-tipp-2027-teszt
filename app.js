@@ -2482,7 +2482,10 @@ function buildStatsPerformanceData(officialEvents, tipsByEvent) {
     name: member.username || member.displayName || member.name || 'Játékos',
     poleAttempts: 0, poleHits: 0,
     winnerAttempts: 0, winnerHits: 0,
-    timeAttempts: 0, timeDeltaTotal: 0, bestTimeDelta: null, bestTimeEvent: '',
+    timeAttempts: 0, timeDeltaTotal: 0,
+    fasterTimeAttempts: 0, fasterTimeDeltaTotal: 0,
+    slowerTimeAttempts: 0, slowerTimeDeltaTotal: 0,
+    bestTimeDelta: null, bestTimeEvent: '',
     eventPoints: []
   }]));
   let bestOverall = null;
@@ -2532,10 +2535,18 @@ function buildStatsPerformanceData(officialEvents, tipsByEvent) {
         if (driverMatches(winnerGuess, event.winnerDriverId, event.winner, event.winnerCode)) row.winnerHits++;
       }
       if (officialMs !== null && timeGuess !== null) {
-        const delta = Math.abs(timeGuess - officialMs);
+        const signedDelta = timeGuess - officialMs;
+        const delta = Math.abs(signedDelta);
         row.timeAttempts++;
         row.timeDeltaTotal += delta;
-        eventTimes.push({ uid, name: row.name, delta, guess: tip.poleTime, event: event.raceName, sprint: Boolean(event.sprint) });
+        if (signedDelta < 0) {
+          row.fasterTimeAttempts++;
+          row.fasterTimeDeltaTotal += signedDelta;
+        } else if (signedDelta > 0) {
+          row.slowerTimeAttempts++;
+          row.slowerTimeDeltaTotal += signedDelta;
+        }
+        eventTimes.push({ uid, name: row.name, delta, signedDelta, guess: tip.poleTime, event: event.raceName, sprint: Boolean(event.sprint) });
         if (row.bestTimeDelta === null || delta < row.bestTimeDelta) {
           row.bestTimeDelta = delta;
           row.bestTimeEvent = `${event.raceName}${event.sprint ? ' – Sprint' : ''}`;
@@ -2571,6 +2582,8 @@ function buildStatsPerformanceData(officialEvents, tipsByEvent) {
     row.poleAccuracy = row.poleAttempts ? row.poleHits / row.poleAttempts * 100 : null;
     row.winnerAccuracy = row.winnerAttempts ? row.winnerHits / row.winnerAttempts * 100 : null;
     row.averageTimeDelta = row.timeAttempts ? row.timeDeltaTotal / row.timeAttempts : null;
+    row.averageFasterTimeDelta = row.fasterTimeAttempts ? row.fasterTimeDeltaTotal / row.fasterTimeAttempts : null;
+    row.averageSlowerTimeDelta = row.slowerTimeAttempts ? row.slowerTimeDeltaTotal / row.slowerTimeAttempts : null;
   }
   return { players: [...byUid.values()], bestOverall, eventRows };
 }
@@ -2846,9 +2859,15 @@ const components = [
           `<div class="stats-metric-grid"><article class="stats-metric-card"><small>Összesített találati arány</small><strong>${pct(overall)}</strong><span>${count(hits,attempts)} helyes tipp</span></article><article class="stats-metric-card"><small>Pole találati arány</small><strong>${pct(players.reduce((n,p)=>n+p.poleAttempts,0)?players.reduce((n,p)=>n+p.poleHits,0)/players.reduce((n,p)=>n+p.poleAttempts,0)*100:null)}</strong><span>${players.reduce((n,p)=>n+p.poleHits,0)}/${players.reduce((n,p)=>n+p.poleAttempts,0)} helyes</span></article><article class="stats-metric-card"><small>Futamgyőztes találati arány</small><strong>${pct(players.reduce((n,p)=>n+p.winnerAttempts,0)?players.reduce((n,p)=>n+p.winnerHits,0)/players.reduce((n,p)=>n+p.winnerAttempts,0)*100:null)}</strong><span>${players.reduce((n,p)=>n+p.winnerHits,0)}/${players.reduce((n,p)=>n+p.winnerAttempts,0)} helyes</span></article></div>` +
           table(['Játékos','Pole','Pole %','Győztes','Győztes %','Összesített %'],players.slice().sort((a,b)=>(b.accuracy??-1)-(a.accuracy??-1)).map(p=>`<tr><td>${statsEsc(p.name)}</td><td>${count(p.poleHits,p.poleAttempts)}</td><td>${pct(p.poleAccuracy)}</td><td>${count(p.winnerHits,p.winnerAttempts)}</td><td>${pct(p.winnerAccuracy)}</td><td><b>${pct(p.accuracy)}</b></td></tr>`));
       } else if (activeStatsTab === 'poleTime') {
-        root.innerHTML = head('Pole-idő pontosság','Az abszolút eltérés a hivatalos pole-idő és a játékos tippje között. Kisebb eltérés jelent pontosabb tippet. Csak érvényes időformátumú tippek szerepelnek.') +
-          `<div class="stats-metric-grid"><article class="stats-metric-card"><small>Csoport legjobb időtippje</small><strong>${data.bestOverall ? ms(data.bestOverall.delta) : '—'}</strong><span>${data.bestOverall ? `${statsEsc(data.bestOverall.name)} · ${statsEsc(data.bestOverall.event)} · ${statsEsc(data.bestOverall.guess)}` : 'Nincs összehasonlítható időtipp'}</span></article><article class="stats-metric-card"><small>Értékelt időtippek</small><strong>${players.reduce((n,p)=>n+p.timeAttempts,0)}</strong><span>Hivatalos pole-idővel összevetve</span></article><article class="stats-metric-card"><small>Játékosok</small><strong>${players.filter(p=>p.timeAttempts).length}</strong><span>Legalább egy értékelhető időtipp</span></article></div>` +
-          table(['Játékos','Értékelt tippek','Átlagos eltérés','Legjobb eltérés','Legjobb futam'],players.slice().filter(p=>p.timeAttempts).sort((a,b)=>a.averageTimeDelta-b.averageTimeDelta).map(p=>`<tr><td>${statsEsc(p.name)}</td><td>${p.timeAttempts}</td><td><b>${ms(p.averageTimeDelta)}</b></td><td>${ms(p.bestTimeDelta)}</td><td>${statsEsc(p.bestTimeEvent)}</td></tr>`));
+        const fasterAttempts = players.reduce((n,p)=>n+p.fasterTimeAttempts,0);
+        const slowerAttempts = players.reduce((n,p)=>n+p.slowerTimeAttempts,0);
+        const fasterDeltaTotal = players.reduce((n,p)=>n+(p.fasterTimeDeltaTotal||0),0);
+        const slowerDeltaTotal = players.reduce((n,p)=>n+(p.slowerTimeDeltaTotal||0),0);
+        const averageFasterDelta = fasterAttempts ? fasterDeltaTotal/fasterAttempts : null;
+        const averageSlowerDelta = slowerAttempts ? slowerDeltaTotal/slowerAttempts : null;
+        root.innerHTML = head('Pole-idő pontosság','A tippek előjeles eltérése a hivatalos pole-időhöz képest: a mínusz gyorsabb, a plusz lassabb tippet jelent. A legjobb eredmény a legkisebb abszolút eltérés. Csak érvényes időformátumú, hivatalos eredménnyel összevethető tippek szerepelnek.') +
+          `<div class="stats-metric-grid"><article class="stats-metric-card"><small>Gyorsabb tippek (−)</small><strong>${fasterAttempts}</strong><span>Átlagos eltérés: ${ms(averageFasterDelta)}</span></article><article class="stats-metric-card"><small>Lassabb tippek (+)</small><strong>${slowerAttempts}</strong><span>Átlagos eltérés: +${averageSlowerDelta===null?'—':ms(averageSlowerDelta)}</span></article><article class="stats-metric-card"><small>Legjobb időtipp</small><strong>${data.bestOverall ? ms(data.bestOverall.delta) : '—'}</strong><span>${data.bestOverall ? `${statsEsc(data.bestOverall.name)} · ${statsEsc(data.bestOverall.event)} · ${statsEsc(data.bestOverall.guess)}` : 'Nincs összehasonlítható időtipp'}</span></article><article class="stats-metric-card"><small>Értékelt időtippek</small><strong>${players.reduce((n,p)=>n+p.timeAttempts,0)}</strong><span>${players.filter(p=>p.timeAttempts).length} játékos · hivatalos pole-idővel összevetve</span></article></div>` +
+          table(['Játékos','Értékelt tippek','Gyorsabb (−)','Átlagos eltérés','Lassabb (+)','Átlagos eltérés','Legjobb eredmény','Legjobb futam'],players.slice().filter(p=>p.timeAttempts).sort((a,b)=>(a.bestTimeDelta??Infinity)-(b.bestTimeDelta??Infinity)).map(p=>`<tr><td>${statsEsc(p.name)}</td><td>${p.timeAttempts}</td><td>${p.fasterTimeAttempts}</td><td><b>${ms(p.averageFasterTimeDelta)}</b></td><td>${p.slowerTimeAttempts}</td><td><b>${p.averageSlowerTimeDelta===null?'—':'+'+ms(p.averageSlowerTimeDelta)}</b></td><td>${ms(p.bestTimeDelta)}</td><td>${statsEsc(p.bestTimeEvent)}</td></tr>`));
       } else if (activeStatsTab === 'performance') {
         root.innerHTML = head('Kategóriánkénti teljesítmény','A találati arányt a tényleges tippek és hivatalos eredmények alapján számoljuk. A pontok külön, a Firestore-ban tárolt pontrekordokból származnak.') +
           `<div class="stats-category-list">${components.map(c=>`<div><div class="stats-category-label"><span>${statsEsc(c.label)}</span><b>${fmt(c.points)} pont</b></div><div class="stats-category-track"><i class="tone-${c.color}" style="width:${Math.min(100,c.points/Math.max(1,components.reduce((n,x)=>n+x.points,0))*100)}%"></i></div></div>`).join('')}</div>` +
