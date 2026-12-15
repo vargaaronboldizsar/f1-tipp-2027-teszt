@@ -2168,7 +2168,9 @@ html[data-appearance="light"] #statsDetailView .stats-detail-toggle:hover {color
 }
 
 
-/* APEX statisztika – kattintásra nyíló, mobilon is használható súgók */
+
+
+/* APEX statisztikai súgó: body-portál, az ikonhoz pozicionálva */
 #statsPage .stats-info {
   position:relative!important; z-index:2; display:inline-grid!important; place-items:center!important;
   width:22px!important; height:22px!important; min-width:22px!important; min-height:22px!important;
@@ -2178,47 +2180,20 @@ html[data-appearance="light"] #statsDetailView .stats-detail-toggle:hover {color
   cursor:pointer!important; touch-action:manipulation; vertical-align:middle!important;
 }
 #statsPage .stats-info:hover,#statsPage .stats-info:focus-visible,#statsPage .stats-info.is-open {
-  background:#dcebf7!important; color:#174f7b!important; border-color:#4f8fbd!important; outline:2px solid #4f8fbd33!important; outline-offset:2px;
+  background:#dcebf7!important; color:#174f7b!important; border-color:#4f8fbd!important;
+  outline:2px solid #4f8fbd33!important; outline-offset:2px;
 }
-#statsPage .stats-info::after {
-  content:attr(data-tooltip); position:absolute!important; z-index:9999!important;
-  left:50%!important; bottom:calc(100% + 9px)!important; width:250px!important;
-  max-width:min(250px,calc(100vw - 36px))!important; padding:10px 12px!important;
-  border:1px solid #d5dfe8!important; border-radius:9px!important;
-  background:#fff!important; color:#263746!important; box-shadow:0 8px 24px rgba(22,39,55,.18)!important;
+#statsTooltipPortal {
+  position:fixed!important; z-index:2147483000!important; display:block!important;
+  box-sizing:border-box!important; width:max-content!important; max-width:min(280px,calc(100vw - 24px))!important;
+  padding:10px 12px!important; border:1px solid #d5dfe8!important; border-radius:9px!important;
+  background:#fff!important; color:#263746!important; box-shadow:0 8px 24px rgba(22,39,55,.22)!important;
   font:500 12px/1.5 system-ui,sans-serif!important; text-align:left!important; white-space:normal!important;
-  opacity:0!important; visibility:hidden!important; transform:translate(-50%,5px)!important;
-  transition:opacity .15s ease,transform .15s ease!important; pointer-events:none!important;
+  overflow-wrap:anywhere!important; pointer-events:auto!important;
 }
-#statsPage .stats-info:hover::after,#statsPage .stats-info:focus-visible::after,#statsPage .stats-info.is-open::after {
-  opacity:1!important; visibility:visible!important; transform:translate(-50%,0)!important;
+#statsTooltipPortal[hidden] { display:none!important; }
+html[data-appearance="dark"] #statsTooltipPortal {
+  border-color:#354a5b!important; background:#101c28!important; color:#eaf1f7!important;
+  box-shadow:0 8px 25px #0009!important;
 }
-@media (hover:none) { #statsPage .stats-info:hover::after {opacity:0!important;visibility:hidden!important} #statsPage .stats-info.is-open::after {opacity:1!important;visibility:visible!important} }
-@media(max-width:650px) {
-  #statsPage .stats-info.is-open::after {position:fixed!important; left:50vw!important; bottom:18px!important; top:auto!important; width:min(280px,calc(100vw - 36px))!important; max-width:calc(100vw - 36px)!important; transform:translate(-50%,0)!important}
-}
-
-
-/* APEX súgóbuborék – stabil viewport-pozíció, hogy kártyák/overflow ne vágják le */
-#statsPage .stats-info::after {
-  position:fixed !important;
-  left:50vw !important;
-  right:auto !important;
-  top:auto !important;
-  bottom:18px !important;
-  width:min(320px,calc(100vw - 32px)) !important;
-  max-width:calc(100vw - 32px) !important;
-  box-sizing:border-box !important;
-  transform:translate(-50%,6px) !important;
-  z-index:2147483000 !important;
-}
-#statsPage .stats-info:hover::after,
-#statsPage .stats-info:focus-visible::after {
-  opacity:0 !important;
-  visibility:hidden !important;
-}
-#statsPage .stats-info.is-open::after {
-  opacity:1 !important;
-  visibility:visible !important;
-  transform:translate(-50%,0) !important;
-}
+#statsPage .stats-info::after { content:none!important; display:none!important; }

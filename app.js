@@ -2634,34 +2634,118 @@ const components = [
 }
 document.addEventListener('click', event=>{const button=event.target.closest('#statsSectionTabs [data-stats-tab]');if(!button)return;event.preventDefault();activeStatsTab=button.dataset.statsTab;document.querySelectorAll('#statsSectionTabs [data-stats-tab]').forEach(b=>{const active=b===button;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active));});renderStatsDetail();});
 
-// A statisztikai információs buborékok egérrel és érintőképernyőn is kattintással működnek.
+// APEX statisztikai súgók: egyetlen viewport-portál, az aktiváló ikonhoz igazítva.
+let statsTooltipPortal = null;
+let statsTooltipAnchor = null;
+let statsTooltipHideTimer = null;
+
+function ensureStatsTooltipPortal() {
+  if (statsTooltipPortal?.isConnected) return statsTooltipPortal;
+  const node = document.createElement('div');
+  node.id = 'statsTooltipPortal';
+  node.className = 'stats-tooltip-portal';
+  node.setAttribute('role', 'tooltip');
+  node.hidden = true;
+  document.body.appendChild(node);
+  statsTooltipPortal = node;
+  return node;
+}
+
+function positionStatsTooltip() {
+  if (!statsTooltipAnchor?.isConnected || !statsTooltipPortal || statsTooltipPortal.hidden) return;
+  const anchorRect = statsTooltipAnchor.getBoundingClientRect();
+  const tip = statsTooltipPortal;
+  const gap = 10;
+  const edge = 12;
+  // Először mérhetővé tesszük, de láthatatlanul.
+  tip.style.left = '0px';
+  tip.style.top = '0px';
+  const tipRect = tip.getBoundingClientRect();
+  const vw = document.documentElement.clientWidth;
+  const vh = document.documentElement.clientHeight;
+  const width = Math.min(tipRect.width || 260, vw - edge * 2);
+  let left = anchorRect.left + anchorRect.width / 2 - width / 2;
+  left = Math.max(edge, Math.min(left, vw - width - edge));
+  const roomAbove = anchorRect.top - edge;
+  const roomBelow = vh - anchorRect.bottom - edge;
+  const placeAbove = roomAbove >= tipRect.height + gap || roomAbove >= roomBelow;
+  let top = placeAbove
+    ? anchorRect.top - tipRect.height - gap
+    : anchorRect.bottom + gap;
+  top = Math.max(edge, Math.min(top, vh - tipRect.height - edge));
+  tip.dataset.placement = placeAbove ? 'top' : 'bottom';
+  tip.style.left = `${Math.round(left)}px`;
+  tip.style.top = `${Math.round(top)}px`;
+}
+
+function closeStatsTooltip() {
+  if (statsTooltipAnchor) {
+    statsTooltipAnchor.classList.remove('is-open');
+    statsTooltipAnchor.setAttribute('aria-expanded', 'false');
+  }
+  if (statsTooltipPortal) {
+    statsTooltipPortal.hidden = true;
+    statsTooltipPortal.textContent = '';
+  }
+  statsTooltipAnchor = null;
+}
+
+function openStatsTooltip(button) {
+  window.clearTimeout(statsTooltipHideTimer);
+  if (!button?.dataset.tooltip) return;
+  if (statsTooltipAnchor && statsTooltipAnchor !== button) closeStatsTooltip();
+  const tip = ensureStatsTooltipPortal();
+  statsTooltipAnchor = button;
+  tip.textContent = button.dataset.tooltip;
+  tip.hidden = false;
+  button.classList.add('is-open');
+  button.setAttribute('aria-expanded', 'true');
+  // A következő frame-ben már mérhető a valódi buborékmagasság.
+  requestAnimationFrame(positionStatsTooltip);
+}
+
 document.addEventListener('click', event => {
-  const infoButton = event.target.closest('.stats-info');
-  if (infoButton) {
+  const button = event.target.closest('.stats-info');
+  if (button) {
     event.preventDefault();
-    const willOpen = !infoButton.classList.contains('is-open');
-    document.querySelectorAll('.stats-info.is-open').forEach(button => {
-      button.classList.remove('is-open');
-      button.setAttribute('aria-expanded', 'false');
-    });
-    if (willOpen) {
-      infoButton.classList.add('is-open');
-      infoButton.setAttribute('aria-expanded', 'true');
-    }
+    if (statsTooltipAnchor === button && !statsTooltipPortal?.hidden) closeStatsTooltip();
+    else openStatsTooltip(button);
     return;
   }
-  document.querySelectorAll('.stats-info.is-open').forEach(button => {
-    button.classList.remove('is-open');
-    button.setAttribute('aria-expanded', 'false');
-  });
+  if (!event.target.closest('#statsTooltipPortal')) closeStatsTooltip();
+});
+
+document.addEventListener('pointerover', event => {
+  if (event.pointerType === 'touch') return;
+  const button = event.target.closest('.stats-info');
+  if (button) openStatsTooltip(button);
+});
+document.addEventListener('pointerout', event => {
+  if (event.pointerType === 'touch') return;
+  const button = event.target.closest('.stats-info');
+  if (!button || event.relatedTarget === statsTooltipPortal || statsTooltipPortal?.contains(event.relatedTarget)) return;
+  if (statsTooltipAnchor === button) {
+    statsTooltipHideTimer = window.setTimeout(() => {
+      if (!button.matches(':focus')) closeStatsTooltip();
+    }, 180);
+  }
+});
+document.addEventListener('focusin', event => {
+  const button = event.target.closest?.('.stats-info');
+  if (button) openStatsTooltip(button);
+});
+document.addEventListener('focusout', event => {
+  if (event.target.matches?.('.stats-info')) {
+    statsTooltipHideTimer = window.setTimeout(() => {
+      if (!statsTooltipPortal?.matches(':hover')) closeStatsTooltip();
+    }, 180);
+  }
 });
 document.addEventListener('keydown', event => {
-  if (event.key !== 'Escape') return;
-  document.querySelectorAll('.stats-info.is-open').forEach(button => {
-    button.classList.remove('is-open');
-    button.setAttribute('aria-expanded', 'false');
-  });
+  if (event.key === 'Escape') closeStatsTooltip();
 });
+window.addEventListener('resize', positionStatsTooltip, { passive: true });
+window.addEventListener('scroll', positionStatsTooltip, { passive: true, capture: true });
 
 async function loadScoreboard() {
   const rankingStatus = $('rankingStatus');
