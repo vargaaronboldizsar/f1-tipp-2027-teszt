@@ -1,3 +1,12 @@
-A pályarajz SVG-k még nincsenek letöltve. Ne használj generált vagy közelítő rajzot valós pályarajzként.
-Javasolt adatforrás: https://github.com/f1db/f1-circuits-svg (CC BY 4.0).
-A pontos 2026/2027 layout kiválasztása után töltsd le a megfelelő SVG-t, add meg a forrás és licenc attribúcióját, majd frissítsd a circuitVersions/{season}_{circuitId}.mapAssetPath mezőt.
+2026 circuit SVG assets
+
+24 original SVG files downloaded from F1DB / f1-circuits-svg and stored locally under assets/circuits/2026/.
+Source: https://github.com/f1db/f1-circuits-svg
+Creator: Jules Roy (GitHub: julesr0y)
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+License text: assets/circuits/2026/LICENSE.txt
+Per-file layout IDs: assets/circuits/2026/ATTRIBUTION.txt
+
+Sepang is intentionally not assigned a map yet. F1DB does not list its available Sepang layout as a 2026 season layout. No generated or approximate map is used as a substitute.
+
+Firestore mapAssetPath fields are updated from the admin panel using “2026-os SVG-hivatkozások frissítése”.
