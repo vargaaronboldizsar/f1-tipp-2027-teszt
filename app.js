@@ -2844,7 +2844,7 @@ const components = [
       $('statsEventType')?.addEventListener('change',renderEvents);renderEvents();
     }).catch(error=>{const target=$('statsOfficialEvents');if(target)target.innerHTML=`<p class="stats-empty">A hivatalos F1-adatok most nem tölthetők be. ${statsEsc(error.message)}</p>`;const status=$('statsOfficialStatus');if(status)status.textContent='Adatbetöltési hiba';console.error('Hivatalos futameredmények:',error);});
   } else if(['accuracy','poleTime','performance','stability'].includes(activeStatsTab)) {
-    loadPerformanceData().then(({officialEvents,tipsByEvent}) => {
+    loadOfficialStatsData().then(({officialEvents,tipsByEvent}) => {
       if (activeStatsTab !== document.querySelector('#statsSectionTabs [aria-selected="true"]')?.dataset.statsTab) return;
       const data = buildStatsPerformanceData(officialEvents, tipsByEvent);
       const players = data.players;
