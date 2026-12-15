@@ -828,7 +828,7 @@ async function loadRace() {
   $('trackCorners').textContent = race.corners ?? '—';
   $('trackLaps').textContent = race.laps ?? '—';
   $('raceDistance').textContent = (race.length && race.laps) ? (race.length * race.laps).toLocaleString('hu-HU', { maximumFractionDigits: 3 }) + ' km' : '—';
-  loadCircuitSvg(circuitId, race.circuit).catch(error => {
+  loadCircuitSvg(circuitId, race.circuit, race.date).catch(error => {
     console.warn('Firestore pályarajz nem tölthető be:', error);
     const caption = document.querySelector('.track-panel .track-caption');
     if (caption) caption.textContent = race.circuit || 'Pályarajz nem érhető el';
@@ -907,27 +907,45 @@ function renderTyreShowcase(race, circuitId) {
     : 'A hivatalos hétvégi gumiválasztás még nem érhető el.';
 }
 
-async function loadCircuitSvg(circuitId, circuitName) {
+async function loadCircuitSvg(circuitId, circuitName, raceDate) {
   const host = document.querySelector('.track-panel .track-layout > div:first-child');
   if (!host) return;
-  const snapshot = await getDocs(collection(db, 'circuits'));
   const norm = value => String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
-  const wantedId = norm(circuitId);
-  const wantedName = norm(circuitName);
+  const wantedId = norm(circuitId), wantedName = norm(circuitName);
+  const season = Number(String(raceDate || '').slice(0, 4)) || new Date().getUTCFullYear();
   let match = null;
-  snapshot.forEach(item => {
-    if (match) return;
+  // Elsődlegesen az adott év saját pályaállapotát használjuk.
+  const versions = await getDocs(collection(db, 'circuitVersions'));
+  versions.forEach(item => {
+    if (match || Number(item.data()?.season) !== season) return;
     const d = item.data() || {};
-    const ids = [item.id, d.circuitId, d.slug, d.id, d.circuit_id].map(norm);
-    const names = [d.name, d.circuitName, d.trackName, d.title, d.locality].map(norm);
+    const ids = [item.id, d.circuitId, d.slug, d.id].map(norm);
+    const names = [d.name, d.circuitName, d.trackName, d.title, d.location].map(norm);
     if ((wantedId && ids.includes(wantedId)) || (wantedName && names.some(n => n && (n === wantedName || n.includes(wantedName) || wantedName.includes(n))))) match = d;
   });
-  if (!match) throw new Error(`Nem található pályarajz: ${circuitId} / ${circuitName}`);
-  const svgText = match.trackSvg || match.svg || match.svgContent;
-  if (!svgText || typeof svgText !== 'string') throw new Error('A circuits dokumentumban nincs trackSvg mező.');
+  // Visszafelé kompatibilitás a korábbi circuits kollekcióval.
+  if (!match) {
+    const legacy = await getDocs(collection(db, 'circuits'));
+    legacy.forEach(item => {
+      if (match) return;
+      const d = item.data() || {};
+      const ids = [item.id, d.circuitId, d.slug, d.id, d.circuit_id].map(norm);
+      const names = [d.name, d.circuitName, d.trackName, d.title, d.locality].map(norm);
+      if ((wantedId && ids.includes(wantedId)) || (wantedName && names.some(n => n && (n === wantedName || n.includes(wantedName) || wantedName.includes(n))))) match = d;
+    });
+  }
+  if (!match) throw new Error(`Nem található ${season}-es pályarajz: ${circuitId} / ${circuitName}`);
+  let svgText = match.trackSvg || match.svg || match.svgContent || '';
+  const assetPath = match.mapAssetPath || match.trackMapUrl || '';
+  if (!svgText && assetPath) {
+    const response = await fetch(assetPath);
+    if (!response.ok) throw new Error(`A pályarajz asset nem tölthető be (${response.status}): ${assetPath}`);
+    svgText = await response.text();
+  }
+  if (!svgText || typeof svgText !== 'string') throw new Error('A szezonverzióban nincs trackSvg vagy mapAssetPath mező.');
   const parsed = new DOMParser().parseFromString(svgText, 'image/svg+xml');
   const svg = parsed.documentElement;
-  if (svg.localName !== 'svg' || parsed.querySelector('parsererror')) throw new Error('A Firestore trackSvg mező nem érvényes SVG.');
+  if (svg.localName !== 'svg' || parsed.querySelector('parsererror')) throw new Error('A Firestore pályarajz nem érvényes SVG.');
   svg.querySelectorAll('script,foreignObject,iframe,object,embed').forEach(el => el.remove());
   svg.querySelectorAll('*').forEach(el => [...el.attributes].forEach(attr => {
     if (/^on/i.test(attr.name) || ((attr.name === 'href' || attr.name.endsWith(':href')) && !attr.value.startsWith('#'))) el.removeAttribute(attr.name);
@@ -935,22 +953,12 @@ async function loadCircuitSvg(circuitId, circuitName) {
   svg.setAttribute('class', 'track-svg');
   if (!svg.getAttribute('viewBox')) svg.setAttribute('viewBox', '0 0 260 140');
   svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', `${circuitName || circuitId} pályarajza`);
-  svg.style.width = '100%';
-  svg.style.height = 'auto';
-  svg.style.maxHeight = '190px';
-  svg.style.objectFit = 'contain';
-  svg.style.display = 'block';
-
-  // A pályadoboz teljes tartalmát újraépítjük, így a régi statikus SVG
-  // és a korábbi betöltési placeholder nem maradhat egymás alatt.
+  svg.setAttribute('aria-label', `${circuitName || circuitId} pályarajza (${season})`);
+  svg.style.width = '100%'; svg.style.height = 'auto'; svg.style.maxHeight = '190px'; svg.style.objectFit = 'contain'; svg.style.display = 'block';
   const importedSvg = document.importNode(svg, true);
-  const caption = document.createElement('div');
-  caption.className = 'track-caption';
-  caption.textContent = String(match.name || match.circuitName || match.trackName || circuitName || circuitId);
+  const caption = document.createElement('div'); caption.className = 'track-caption';
+  caption.textContent = `${String(match.name || match.circuitName || match.trackName || circuitName || circuitId)} · ${season}`;
   host.replaceChildren(importedSvg, caption);
-
-  // A pályarajz-dokumentum adataiból is próbáljuk feloldani a kanyarszámot.
   const cornerCount = match.corners ?? match.cornerCount ?? match.turns ?? match.numberOfCorners;
   if (cornerCount != null && $('trackCorners')) $('trackCorners').textContent = cornerCount;
   const lapCount = match.laps ?? match.lapCount ?? match.raceLaps;
