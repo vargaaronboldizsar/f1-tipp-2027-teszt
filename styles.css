@@ -2322,3 +2322,27 @@ html[data-appearance="dark"] #calendarPage .calendar-next-premium .status-pill {
   #calendarPage .calendar-inline-detail .track-map-wrap { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .track-map-host { width: 100%; max-width: 430px; justify-self: center; }
 }
+
+
+/* APEX historical race-control statistics */
+#calendarPage .race-history{margin-top:16px;padding:20px;border:1px solid #dce5ed;border-radius:15px;background:linear-gradient(135deg,#f8fafc,#eef3f8)}
+#calendarPage .race-history-heading{margin-bottom:13px}
+#calendarPage .race-history-heading h3{margin:0;color:#1b2b3a;font-size:19px}
+#calendarPage .race-history-heading p{margin:6px 0 0;color:#748394;font-size:11px;line-height:1.55}
+#calendarPage .race-history-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#calendarPage .race-history-card{padding:13px;border:1px solid #e0e7ee;border-radius:11px;background:#fff;min-width:0;display:flex;flex-direction:column;gap:5px}
+#calendarPage .race-history-card small{font-size:9px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;color:#7b8998}
+#calendarPage .race-history-card strong{font-size:27px;line-height:1.1;color:#d34b42}
+#calendarPage .race-history-card span,#calendarPage .race-history-card em{font-size:10px;color:#667789;font-style:normal}
+#calendarPage .race-history-bar{height:5px;border-radius:10px;background:#e8edf2;overflow:hidden;margin:3px 0}
+#calendarPage .race-history-bar i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#e10600,#f47b55)}
+#calendarPage .race-history-note{font-size:10px;line-height:1.55;color:#718092;margin:12px 0 5px}
+#calendarPage .race-history-source{font-size:10px;color:#c7443c;font-weight:750;text-decoration:none}
+html[data-appearance="dark"] #calendarPage .race-history{background:linear-gradient(135deg,#172434,#1d2c3d);border-color:#34485d}
+html[data-appearance="dark"] #calendarPage .race-history-heading h3{color:#eef4f9}
+html[data-appearance="dark"] #calendarPage .race-history-heading p,#calendarPage .race-history-note{color:#aab8c6}
+html[data-appearance="dark"] #calendarPage .race-history-card{background:#101c29;border-color:#304255}
+html[data-appearance="dark"] #calendarPage .race-history-card small{color:#aab8c6}
+html[data-appearance="dark"] #calendarPage .race-history-card strong{color:#ff8177}
+html[data-appearance="dark"] #calendarPage .race-history-card span,html[data-appearance="dark"] #calendarPage .race-history-card em{color:#b6c4d2}
+@media(max-width:600px){#calendarPage .race-history-grid{grid-template-columns:1fr}}
