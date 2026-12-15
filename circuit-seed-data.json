@@ -1462,7 +1462,7 @@
       "location": "Sakhir",
       "lengthKm": 5.412,
       "corners": 15,
-      "laps": null,
+      "laps": 57,
       "drsZones": null,
       "flagAssetPath": "assets/flags/bh.svg",
       "mapAssetPath": "",
@@ -1485,7 +1485,8 @@
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "bh",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "lapCountNote": "Becsült versenykörszám a 305 km-es minimális versenytáv alapján; Monaco 78 körös kivétel. A hivatalos 2027-es FIA eseményadat megjelenésekor ellenőrizendő."
       }
     },
     {
@@ -1496,7 +1497,7 @@
       "location": "Jeddah",
       "lengthKm": 6.174,
       "corners": 27,
-      "laps": null,
+      "laps": 50,
       "drsZones": null,
       "flagAssetPath": "assets/flags/sa.svg",
       "mapAssetPath": "",
@@ -1519,7 +1520,8 @@
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "sa",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "street"
+        "circuitType": "street",
+        "lapCountNote": "Becsült versenykörszám a 305 km-es minimális versenytáv alapján; Monaco 78 körös kivétel. A hivatalos 2027-es FIA eseményadat megjelenésekor ellenőrizendő."
       }
     },
     {
@@ -1530,7 +1532,7 @@
       "location": "Melbourne",
       "lengthKm": 5.278,
       "corners": 14,
-      "laps": null,
+      "laps": 58,
       "drsZones": null,
       "flagAssetPath": "assets/flags/au.svg",
       "mapAssetPath": "",
@@ -1553,7 +1555,8 @@
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "au",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "lapCountNote": "Becsült versenykörszám a 305 km-es minimális versenytáv alapján; Monaco 78 körös kivétel. A hivatalos 2027-es FIA eseményadat megjelenésekor ellenőrizendő."
       }
     },
     {
@@ -1564,7 +1567,7 @@
       "location": "Suzuka",
       "lengthKm": 5.807,
       "corners": 18,
-      "laps": null,
+      "laps": 53,
       "drsZones": null,
       "flagAssetPath": "assets/flags/jp.svg",
       "mapAssetPath": "",
@@ -1587,7 +1590,8 @@
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "jp",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "lapCountNote": "Becsült versenykörszám a 305 km-es minimális versenytáv alapján; Monaco 78 körös kivétel. A hivatalos 2027-es FIA eseményadat megjelenésekor ellenőrizendő."
       }
     },
     {
@@ -1598,7 +1602,7 @@
       "location": "Shanghai",
       "lengthKm": 5.451,
       "corners": 16,
-      "laps": null,
+      "laps": 56,
       "drsZones": null,
       "flagAssetPath": "assets/flags/cn.svg",
       "mapAssetPath": "",
@@ -1621,7 +1625,8 @@
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "cn",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "lapCountNote": "Becsült versenykörszám a 305 km-es minimális versenytáv alapján; Monaco 78 körös kivétel. A hivatalos 2027-es FIA eseményadat megjelenésekor ellenőrizendő."
       }
     },
     {
@@ -1632,7 +1637,7 @@
       "location": "Miami Gardens, Florida",
       "lengthKm": 5.412,
       "corners": 19,
-      "laps": null,
+      "laps": 57,
       "drsZones": null,
       "flagAssetPath": "assets/flags/us.svg",
       "mapAssetPath": "",
@@ -1655,7 +1660,8 @@
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "us",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "street"
+        "circuitType": "street",
+        "lapCountNote": "Becsült versenykörszám a 305 km-es minimális versenytáv alapján; Monaco 78 körös kivétel. A hivatalos 2027-es FIA eseményadat megjelenésekor ellenőrizendő."
       }
     },
     {
@@ -1666,7 +1672,7 @@
       "location": "Montréal, Québec",
       "lengthKm": 4.361,
       "corners": 14,
-      "laps": null,
+      "laps": 70,
       "drsZones": null,
       "flagAssetPath": "assets/flags/ca.svg",
       "mapAssetPath": "",
@@ -1689,7 +1695,8 @@
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "ca",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "lapCountNote": "Becsült versenykörszám a 305 km-es minimális versenytáv alapján; Monaco 78 körös kivétel. A hivatalos 2027-es FIA eseményadat megjelenésekor ellenőrizendő."
       }
     },
     {
@@ -1700,7 +1707,7 @@
       "location": "Monte Carlo",
       "lengthKm": 3.337,
       "corners": 19,
-      "laps": null,
+      "laps": 78,
       "drsZones": null,
       "flagAssetPath": "assets/flags/mc.svg",
       "mapAssetPath": "",
@@ -1723,7 +1730,8 @@
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "mc",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "street"
+        "circuitType": "street",
+        "lapCountNote": "Becsült versenykörszám a 305 km-es minimális versenytáv alapján; Monaco 78 körös kivétel. A hivatalos 2027-es FIA eseményadat megjelenésekor ellenőrizendő."
       }
     },
     {
@@ -1734,7 +1742,7 @@
       "location": "Portimão",
       "lengthKm": 4.653,
       "corners": 15,
-      "laps": null,
+      "laps": 66,
       "drsZones": null,
       "flagAssetPath": "assets/flags/pt.svg",
       "mapAssetPath": "",
@@ -1758,7 +1766,8 @@
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "pt",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "lapCountNote": "Becsült versenykörszám a 305 km-es minimális versenytáv alapján; Monaco 78 körös kivétel. A hivatalos 2027-es FIA eseményadat megjelenésekor ellenőrizendő."
       }
     },
     {
@@ -1769,7 +1778,7 @@
       "location": "Silverstone",
       "lengthKm": 5.891,
       "corners": 18,
-      "laps": null,
+      "laps": 52,
       "drsZones": null,
       "flagAssetPath": "assets/flags/gb.svg",
       "mapAssetPath": "",
@@ -1792,7 +1801,8 @@
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "gb",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "lapCountNote": "Becsült versenykörszám a 305 km-es minimális versenytáv alapján; Monaco 78 körös kivétel. A hivatalos 2027-es FIA eseményadat megjelenésekor ellenőrizendő."
       }
     },
     {
@@ -1803,7 +1813,7 @@
       "location": "Spielberg",
       "lengthKm": 4.318,
       "corners": 10,
-      "laps": null,
+      "laps": 71,
       "drsZones": null,
       "flagAssetPath": "assets/flags/at.svg",
       "mapAssetPath": "",
@@ -1826,7 +1836,8 @@
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "at",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "lapCountNote": "Becsült versenykörszám a 305 km-es minimális versenytáv alapján; Monaco 78 körös kivétel. A hivatalos 2027-es FIA eseményadat megjelenésekor ellenőrizendő."
       }
     },
     {
@@ -1837,7 +1848,7 @@
       "location": "Stavelot",
       "lengthKm": 7.004,
       "corners": 19,
-      "laps": null,
+      "laps": 44,
       "drsZones": null,
       "flagAssetPath": "assets/flags/be.svg",
       "mapAssetPath": "",
@@ -1860,7 +1871,8 @@
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "be",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "lapCountNote": "Becsült versenykörszám a 305 km-es minimális versenytáv alapján; Monaco 78 körös kivétel. A hivatalos 2027-es FIA eseményadat megjelenésekor ellenőrizendő."
       }
     },
     {
@@ -1871,7 +1883,7 @@
       "location": "Mogyoród, Budapest",
       "lengthKm": 4.381,
       "corners": 14,
-      "laps": null,
+      "laps": 70,
       "drsZones": null,
       "flagAssetPath": "assets/flags/hu.svg",
       "mapAssetPath": "",
@@ -1894,7 +1906,8 @@
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "hu",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "lapCountNote": "Becsült versenykörszám a 305 km-es minimális versenytáv alapján; Monaco 78 körös kivétel. A hivatalos 2027-es FIA eseményadat megjelenésekor ellenőrizendő."
       }
     },
     {
@@ -1905,7 +1918,7 @@
       "location": "Monza",
       "lengthKm": 5.793,
       "corners": 11,
-      "laps": null,
+      "laps": 53,
       "drsZones": null,
       "flagAssetPath": "assets/flags/it.svg",
       "mapAssetPath": "",
@@ -1928,7 +1941,8 @@
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "it",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "lapCountNote": "Becsült versenykörszám a 305 km-es minimális versenytáv alapján; Monaco 78 körös kivétel. A hivatalos 2027-es FIA eseményadat megjelenésekor ellenőrizendő."
       }
     },
     {
@@ -1939,7 +1953,7 @@
       "location": "Madrid",
       "lengthKm": 5.47,
       "corners": 20,
-      "laps": null,
+      "laps": 56,
       "drsZones": null,
       "flagAssetPath": "assets/flags/es.svg",
       "mapAssetPath": "",
@@ -1962,7 +1976,8 @@
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "es",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "street"
+        "circuitType": "street",
+        "lapCountNote": "Becsült versenykörszám a 305 km-es minimális versenytáv alapján; Monaco 78 körös kivétel. A hivatalos 2027-es FIA eseményadat megjelenésekor ellenőrizendő."
       }
     },
     {
@@ -1973,7 +1988,7 @@
       "location": "Baku",
       "lengthKm": 6.003,
       "corners": 20,
-      "laps": null,
+      "laps": 51,
       "drsZones": null,
       "flagAssetPath": "assets/flags/az.svg",
       "mapAssetPath": "",
@@ -1996,7 +2011,8 @@
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "az",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "street"
+        "circuitType": "street",
+        "lapCountNote": "Becsült versenykörszám a 305 km-es minimális versenytáv alapján; Monaco 78 körös kivétel. A hivatalos 2027-es FIA eseményadat megjelenésekor ellenőrizendő."
       }
     },
     {
@@ -2007,7 +2023,7 @@
       "location": "Istanbul",
       "lengthKm": 5.338,
       "corners": 14,
-      "laps": null,
+      "laps": 58,
       "drsZones": null,
       "flagAssetPath": "assets/flags/tr.svg",
       "mapAssetPath": "",
@@ -2031,7 +2047,8 @@
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "tr",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "lapCountNote": "Becsült versenykörszám a 305 km-es minimális versenytáv alapján; Monaco 78 körös kivétel. A hivatalos 2027-es FIA eseményadat megjelenésekor ellenőrizendő."
       }
     },
     {
@@ -2042,7 +2059,7 @@
       "location": "Marina Bay",
       "lengthKm": 4.927,
       "corners": 19,
-      "laps": null,
+      "laps": 62,
       "drsZones": null,
       "flagAssetPath": "assets/flags/sg.svg",
       "mapAssetPath": "",
@@ -2065,7 +2082,8 @@
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "sg",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "street"
+        "circuitType": "street",
+        "lapCountNote": "Becsült versenykörszám a 305 km-es minimális versenytáv alapján; Monaco 78 körös kivétel. A hivatalos 2027-es FIA eseményadat megjelenésekor ellenőrizendő."
       }
     },
     {
@@ -2076,7 +2094,7 @@
       "location": "Austin, Texas",
       "lengthKm": 5.513,
       "corners": 20,
-      "laps": null,
+      "laps": 56,
       "drsZones": null,
       "flagAssetPath": "assets/flags/us.svg",
       "mapAssetPath": "",
@@ -2099,7 +2117,8 @@
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "us",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "street"
+        "circuitType": "street",
+        "lapCountNote": "Becsült versenykörszám a 305 km-es minimális versenytáv alapján; Monaco 78 körös kivétel. A hivatalos 2027-es FIA eseményadat megjelenésekor ellenőrizendő."
       }
     },
     {
@@ -2110,7 +2129,7 @@
       "location": "Mexico City",
       "lengthKm": 4.304,
       "corners": 17,
-      "laps": null,
+      "laps": 71,
       "drsZones": null,
       "flagAssetPath": "assets/flags/mx.svg",
       "mapAssetPath": "",
@@ -2133,7 +2152,8 @@
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "mx",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "lapCountNote": "Becsült versenykörszám a 305 km-es minimális versenytáv alapján; Monaco 78 körös kivétel. A hivatalos 2027-es FIA eseményadat megjelenésekor ellenőrizendő."
       }
     },
     {
@@ -2144,7 +2164,7 @@
       "location": "São Paulo",
       "lengthKm": 4.309,
       "corners": 15,
-      "laps": null,
+      "laps": 71,
       "drsZones": null,
       "flagAssetPath": "assets/flags/br.svg",
       "mapAssetPath": "",
@@ -2167,7 +2187,8 @@
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "br",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "lapCountNote": "Becsült versenykörszám a 305 km-es minimális versenytáv alapján; Monaco 78 körös kivétel. A hivatalos 2027-es FIA eseményadat megjelenésekor ellenőrizendő."
       }
     },
     {
@@ -2178,7 +2199,7 @@
       "location": "Las Vegas, Nevada",
       "lengthKm": 6.201,
       "corners": 17,
-      "laps": null,
+      "laps": 50,
       "drsZones": null,
       "flagAssetPath": "assets/flags/us.svg",
       "mapAssetPath": "",
@@ -2201,7 +2222,8 @@
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "us",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "street"
+        "circuitType": "street",
+        "lapCountNote": "Becsült versenykörszám a 305 km-es minimális versenytáv alapján; Monaco 78 körös kivétel. A hivatalos 2027-es FIA eseményadat megjelenésekor ellenőrizendő."
       }
     },
     {
@@ -2212,7 +2234,7 @@
       "location": "Lusail",
       "lengthKm": 5.419,
       "corners": 16,
-      "laps": null,
+      "laps": 57,
       "drsZones": null,
       "flagAssetPath": "assets/flags/qa.svg",
       "mapAssetPath": "",
@@ -2235,7 +2257,8 @@
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "qa",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "lapCountNote": "Becsült versenykörszám a 305 km-es minimális versenytáv alapján; Monaco 78 körös kivétel. A hivatalos 2027-es FIA eseményadat megjelenésekor ellenőrizendő."
       }
     },
     {
@@ -2246,7 +2269,7 @@
       "location": "Abu Dhabi",
       "lengthKm": 5.281,
       "corners": 16,
-      "laps": null,
+      "laps": 58,
       "drsZones": null,
       "flagAssetPath": "assets/flags/ae.svg",
       "mapAssetPath": "",
@@ -2269,7 +2292,8 @@
         "mapSourceLicense": "CC BY 4.0",
         "flagCode": "ae",
         "dataQuality": "A hossz és kanyarszám tájékoztató; szezononkénti FIA/F1 ellenőrzés szükséges.",
-        "circuitType": "permanent"
+        "circuitType": "permanent",
+        "lapCountNote": "Becsült versenykörszám a 305 km-es minimális versenytáv alapján; Monaco 78 körös kivétel. A hivatalos 2027-es FIA eseményadat megjelenésekor ellenőrizendő."
       }
     }
   ],
