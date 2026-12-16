@@ -1876,7 +1876,7 @@ function ctoggleInline(round,eventType){
     el.offsetHeight;
     requestAnimationFrame(()=>{el.style.height='0px';el.classList.remove('is-opening');});
     const finish=e=>{
-      if(e.propertyName!=='height')return;
+      if(e.propertyName!=='height'||el.classList.contains('is-opening'))return;
       el.classList.add('hidden');el.style.height='';el.removeEventListener('transitionend',finish);
     };
     el.addEventListener('transitionend',finish);
