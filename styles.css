@@ -2400,3 +2400,10 @@ html[data-appearance="dark"] #calendarPage .race-history-card span,html[data-app
 #calendarPage #calendarRaceList{overflow-anchor:none}
 #calendarPage .calendar-race-wrap,
 #calendarPage .calendar-inline-detail{overflow-anchor:none}
+
+/* Sisakgyűjtemény: a teljes fotó látszódjon, ne vágja le a sisakot. */
+.helmet-art{height:190px}
+.helmet-art .helmet-image{width:100%;height:100%;object-fit:contain;padding:8px}
+.helmet-preview-art{height:300px}
+.helmet-preview-art .helmet-image-large{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;padding:12px}
+@media(max-width:720px){.helmet-art{height:170px}.helmet-preview-art{height:240px}}
