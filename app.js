@@ -17,6 +17,7 @@ import {
   onSnapshot
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-functions.js';
+import { getStorage, ref as storageRef, getDownloadURL } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js';
 import { buildLeaderboard, getPlayerSeasonStats } from './scoring.js';
 import { CIRCUIT_SEED } from './circuit-seed-data.js';
 
@@ -30,6 +31,7 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app), provider = new GoogleAuthProvider();
+const storage = getStorage(app);
 const functions = getFunctions(app, 'us-central1');
 const claim2026Import = httpsCallable(functions, 'claim2026Import');
 const claim2026Attempts = new Set();
@@ -1781,12 +1783,45 @@ let selectedHelmetId='schumacher-2000', previewHelmetId='schumacher-2000', helme
 const teamNames={ferrari:'Ferrari',mclaren:'McLaren',mercedes:'Mercedes',redbull:'Red Bull',williams:'Williams',astonmartin:'Aston Martin',alpine:'Alpine',racingbulls:'Racing Bulls',audi:'Audi',haas:'Haas'};
 const driverNames={leclerc:'Charles Leclerc',hamilton:'Lewis Hamilton',verstappen:'Max Verstappen',norris:'Lando Norris',piastri:'Oscar Piastri',russell:'George Russell',alonso:'Fernando Alonso',sainz:'Carlos Sainz'};
 function helmetFor(id){return helmetCatalog.find(h=>h.id===id)||helmetCatalog.find(h=>h.id==='schumacher-2000')||helmetCatalog[0];}
+let helmetCatalogLoadStarted = false;
+async function loadHelmetCatalogFromFirestore(){
+  if(helmetCatalogLoadStarted)return;
+  helmetCatalogLoadStarted=true;
+  try{
+    const snapshot=await getDocs(collection(db,'helmetCatalog'));
+    if(snapshot.empty)return;
+    const remoteEntries=await Promise.all(snapshot.docs.map(async docSnap=>{
+      const data=docSnap.data()||{};
+      if(String(data.year||'')!=='2026')return null;
+      const id=data.id||docSnap.id;
+      const existing=helmetCatalog.find(h=>h.id===id)||{};
+      const entry={...existing,...data,id,year:String(data.year||existing.year||'2026')};
+      const storagePath=data.storagePath||'';
+      if(storagePath){
+        try{entry.imageUrl=await getDownloadURL(storageRef(storage,storagePath));}
+        catch(error){console.info('Sisakkép Storage-képe még nem érhető el:',id,error?.message||error);}
+      }
+      if(!entry.imageUrl)entry.imageUrl=existing.imageUrl||'';
+      return entry;
+    }));
+    remoteEntries.filter(Boolean).forEach(entry=>{
+      const index=helmetCatalog.findIndex(h=>h.id===entry.id);
+      if(index>=0)helmetCatalog[index]={...helmetCatalog[index],...entry};
+      else helmetCatalog.push(entry);
+    });
+    if($('helmetGallery'))renderHelmetGallery();
+  }catch(error){
+    // A Firestore-katalógus hiánya vagy jogosultsági hibája nem akadályozhatja a statikus galéria használatát.
+    console.info('Firestore sisakkatalógus nem érhető el; a beépített katalógus marad aktív:',error?.message||error);
+  }
+}
 function updateProfileIdentity(d={}){const h=helmetFor(d.helmetId||selectedHelmetId);selectedHelmetId=d.helmetId||selectedHelmetId;const name=d.username||d.displayName||currentUser?.displayName||'Versenyző';$('profileDisplayName').textContent=name;$('profileMeta').textContent=`${teamNames[d.team]||'Ferrari'}-szurkoló · APEX F1 Tipp 2026`;$('profileUsername').textContent=d.username||'Nincs megadva';$('profileTeam').textContent=teamNames[d.team]||'Ferrari';$('profileDriver').textContent=driverNames[d.favoriteDriver]||'Charles Leclerc';$('profileAvatarLarge').className='helmet-avatar helmet-avatar-image';$('profileAvatarLarge').innerHTML=`<img src="${h.imageUrl}" alt="${h.name} ${h.year} sisak">`;const headerAvatar=$('headerAvatar');if(headerAvatar){headerAvatar.src=h.imageUrl;headerAvatar.classList.remove('hidden');headerAvatar.alt=`${h.name} sisak avatár`;}$('profileBadgeRow').innerHTML='<span class="profile-badge">🏁 APEX GRID MEMBER</span>';renderHelmetGallery();}
 function renderHelmetGallery(){const q=($('helmetSearch')?.value||'').toLocaleLowerCase('hu'),f=$('helmetYearFilter')?.value||helmetFilter;const list=helmetCatalog.filter(h=>{const y=Number(h.year);const inEra=f==='all'||f==='champion'||(f==='classic'&&y>=1950&&y<=1989)||(f==='modern'&&y>=1990&&y<=2023)||(f==='current'&&y>=2024);return inEra&&(`${h.name} ${h.year} ${h.team}`.toLocaleLowerCase('hu').includes(q));});$('helmetGallery').innerHTML=list.map(h=>`<button class="helmet-card ${h.id===previewHelmetId?'selected':''}" data-helmet-id="${h.id}"><span class="helmet-art"><img class="helmet-image" src="${h.imageUrl}" alt="${h.name} ${h.year} sisak" loading="lazy"></span><span class="helmet-card-copy"><strong>${h.name}</strong><small>${h.year} · ${h.team}</small><span class="helmet-tag">${h.tag}</span></span></button>`).join('')||'<p class="subtle">Nincs találat a keresésre.</p>';document.querySelectorAll('[data-helmet-id]').forEach(b=>b.addEventListener('click',()=>selectHelmet(b.dataset.helmetId)));const h=helmetFor(previewHelmetId);$('helmetPreviewArt').className='helmet-preview-art';$('helmetPreviewArt').innerHTML=`<img class="helmet-image helmet-image-large" src="${h.imageUrl}" alt="${h.name} ${h.year} sisak">`;$('helmetPreviewTag').textContent=h.tag;$('helmetPreviewName').textContent=`${h.name} · ${h.year}`;$('helmetPreviewMeta').textContent=`${h.team} · ${h.era==='champion'?'Világbajnoki szezon':h.era==='classic'?'Classic Legends':h.era==='current'?'Aktuális mezőny':'Modern Icons'}`;$('helmetPreviewDescription').textContent=h.desc;$('saveHelmetButton').textContent=h.id===selectedHelmetId?'✓ Ez a jelenlegi avatárod':'✓ Ezt az avatárt választom';}
 function selectHelmet(id){previewHelmetId=id;renderHelmetGallery();}
 document.querySelectorAll('[data-helmet-filter]').forEach(b=>b.addEventListener('click',()=>{helmetFilter=b.dataset.helmetFilter;document.querySelectorAll('[data-helmet-filter]').forEach(x=>x.classList.toggle('active',x===b));$('helmetYearFilter').value=helmetFilter;renderHelmetGallery();}));$('helmetSearch')?.addEventListener('input',renderHelmetGallery);$('helmetYearFilter')?.addEventListener('change',e=>{helmetFilter=e.target.value;document.querySelectorAll('[data-helmet-filter]').forEach(x=>x.classList.toggle('active',x.dataset.helmetFilter===helmetFilter));renderHelmetGallery();});
 $('saveHelmetButton')?.addEventListener('click',async()=>{if(!currentUser){$('helmetSaveStatus').textContent='A mentéshez jelentkezz be.';return;}selectedHelmetId=previewHelmetId;const b=$('saveHelmetButton');b.disabled=true;$('helmetSaveStatus').textContent='Mentés…';try{await setDoc(doc(db,'users',currentUser.uid),{helmetId:selectedHelmetId,updatedAt:serverTimestamp()},{merge:true});const h=helmetFor(selectedHelmetId);$('profileAvatarLarge').className='helmet-avatar helmet-avatar-image';$('profileAvatarLarge').innerHTML=`<img src="${h.imageUrl}" alt="${h.name} ${h.year} sisak">`;const av=$('headerAvatar');if(av){av.src=h.imageUrl;av.classList.remove('hidden');av.alt=`${h.name} sisak avatár`;} $('helmetSaveStatus').textContent='Az avatár elmentve a profilodba és a fejlécbe.';renderHelmetGallery();toast('Sisakavatár mentve.');}catch(e){$('helmetSaveStatus').textContent='Mentési hiba: '+e.message;}finally{b.disabled=false;}});
 $('profileEditButton')?.addEventListener('click',()=>{ $('accountSettingsPanel')?.scrollIntoView({behavior:'smooth',block:'start'}); });
+loadHelmetCatalogFromFirestore();
 async function loadProfileStats(){if(!currentUser)return;try{const snap=await getDoc(doc(db,'users',currentUser.uid));const d=snap.exists()?snap.data():{};updateProfileIdentity(d);const scoresSnap=await getDocs(collection(db,'users',currentUser.uid,'scores'));let total=0,hits=0,best=0; scoresSnap.forEach(x=>{const v=x.data();total+=Number(v.points||v.totalPoints||0);hits+=Number(v.hits||v.correctCount||0);best=Math.max(best,Number(v.points||v.totalPoints||0));});$('profilePoints').textContent=total||'—';$('profileHits').textContent=hits||'—';$('profileBest').textContent=best||'—';$('profileRank').textContent='—';}catch(e){console.info('Profilstatisztika nem elérhető',e);$('profilePoints').textContent='—';$('profileHits').textContent='—';$('profileBest').textContent='—';$('profileRank').textContent='—';}}
 
 function showOnlyPage(pageId) {
