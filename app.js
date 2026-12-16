@@ -1858,7 +1858,49 @@ function cn(r){return String(r.raceName||'Formula 1 futam').replace(/\s*Grand Pr
 function cmeta(r){const p=profileFor(r);return `<span class="meta-chip">▦ ${ce(cd(r))}</span><span class="meta-chip">⌁ ${p.length?p.length.toFixed(3).replace('.',',')+' km':'–'}</span><span class="meta-chip">◉ ${p.laps||'–'} kör</span>`;}
 function cnext(){const r=calRaces.filter(x=>new Date(`${x.date}T${x.time||'12:00:00Z'}`).getTime()>Date.now()).sort((a,b)=>a.date.localeCompare(b.date))[0]||calRaces.at(-1);if(!r)return;const sprint=cs(r),country=r.Circuit?.Location?.country||'',locality=r.Circuit?.Location?.locality||'';const date=cd(r,{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('calendarPageTitle').textContent=`${calSeasonYear}-os szezon naptár`;$('calendarNext').innerHTML=`<div class="calendar-next-copy"><span class="status-pill">KÖVETKEZŐ ESEMÉNY</span><div class="calendar-next-title-row"><span class="calendar-next-flag">${cf(r)}</span><div><h2>${ce(cn(r))}${sprint?' – Sprint':''}</h2><p>${ce(r.Circuit?.circuitName||'')} <span>·</span> ${ce(locality)}${locality?', ':''}${ce(country)}</p></div></div><div class="next-meta"><span class="meta-chip">▦ ${ce(date)}</span><span class="meta-chip">⌁ ${ce(profileFor(r).length?profileFor(r).length.toFixed(3).replace('.',',')+' km':'Pályaadat betöltés alatt')}</span><span class="meta-chip">${sprint?'SPRINT HÉTVÉGE':'FŐFUTAM'}</span></div></div><div class="calendar-next-art"><span class="calendar-next-round">${String(r.round).padStart(2,'0')}</span><span class="calendar-next-art-label">APEX <b>RACE WEEKEND</b></span></div>`;}
 function clist(){const rs=cv();$('calendarCount').textContent=`${calRaces.length} futamhétvége · ${calSeasonYear}`;$('calendarListCount').textContent=`${rs.length} esemény`;$('calendarRaceList').innerHTML=rs.map(r=>{let sp=cs(r),key=`${r.round}-${r._eventType||'gp'}`,opened=String(calSelected)===key;return `<div class="calendar-race-wrap"><button class="calendar-race ${sp?'sprint':''} ${opened?'expanded':''}" data-cr="${ce(r.round)}" data-event="${ce(r._eventType||'gp') }" aria-expanded="${opened}"><span class="race-number">${String(r.round).padStart(2,'0')}</span><span class="race-flag">${cf(r)}</span><span class="race-main"><strong>${ce(cn(r))}${sp?' – Sprint':''}</strong><small>${ce(r.Circuit?.circuitName||'')} · ${ce(r.Circuit?.Location?.locality||'')}, ${ce(r.Circuit?.Location?.country||'')}</small></span><span class="race-date"><small>${ce(cd(r,{weekday:'short',day:'numeric',month:'short'}))}</small></span><span class="race-type ${sp?'sprint':''}">${sp?'SPRINT':'NAGYDÍJ'}</span><span class="race-open">${opened?'Bezárás ↑':'Részletek ↓'}</span></button><div class="calendar-inline-detail ${opened?'':'hidden'}" id="inline-detail-${key}"></div></div>`}).join('')||'<div class="loading-state">Nincs esemény ebben a szűrésben.</div>';$('calendarRaceList').querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>ctoggleInline(b.dataset.cr,b.dataset.event));if(calSelected){const r=rs.find(x=>`${x.round}-${x._eventType||'gp'}`===String(calSelected));if(r)renderCircuitDetail(r,`inline-detail-${calSelected}`);}}
-function ctoggleInline(round,eventType){const key=`${round}-${eventType||'gp'}`;const oldButton=$('calendarRaceList')?.querySelector(`[data-cr="${round}"][data-event="${eventType||'gp'}"]`);const oldTop=oldButton?.getBoundingClientRect().top;if(String(calSelected)===key){calSelected=null;clist();return;}calSelected=key;clist();const newButton=$('calendarRaceList')?.querySelector(`[data-cr="${round}"][data-event="${eventType||'gp'}"]`);if(newButton&&Number.isFinite(oldTop)){const delta=newButton.getBoundingClientRect().top-oldTop;if(Math.abs(delta)>1)window.scrollBy({top:delta,behavior:'instant'});}const r=cv().find(x=>`${x.round}-${x._eventType||'gp'}`===key);if(r)renderCircuitDetail(r,`inline-detail-${key}`);}
+function ctoggleInline(round,eventType){
+  const key=String(round)+'-'+(eventType||'gp');
+  const list=$('calendarRaceList');
+  const button=list?.querySelector('[data-cr="'+round+'"][data-event="'+(eventType||'gp')+'"]');
+  const detail=$('inline-detail-'+key);
+  const setButton=(el,open)=>{
+    if(!el)return;
+    el.classList.toggle('expanded',open);
+    el.setAttribute('aria-expanded',String(open));
+    const label=el.querySelector('.race-open');
+    if(label)label.textContent=open?'Bezárás ↑':'Részletek ↓';
+  };
+  const closeDetail=(el)=>{
+    if(!el||el.classList.contains('hidden'))return;
+    el.style.height=el.scrollHeight+'px';
+    el.offsetHeight;
+    requestAnimationFrame(()=>{el.style.height='0px';el.classList.remove('is-opening');});
+    const finish=e=>{
+      if(e.propertyName!=='height')return;
+      el.classList.add('hidden');el.style.height='';el.removeEventListener('transitionend',finish);
+    };
+    el.addEventListener('transitionend',finish);
+  };
+  if(String(calSelected)===key){calSelected=null;setButton(button,false);closeDetail(detail);return;}
+  if(calSelected){
+    const previousKey=String(calSelected);
+    const parts=previousKey.split('-');
+    const previousButton=list?.querySelector('[data-cr="'+parts[0]+'"][data-event="'+(parts[1]||'gp')+'"]');
+    setButton(previousButton,false);
+    closeDetail($('inline-detail-'+previousKey));
+  }
+  calSelected=key;setButton(button,true);
+  if(!detail)return;
+  detail.classList.remove('hidden');detail.classList.add('is-opening');detail.style.height='0px';
+  const race=cv().find(x=>String(x.round)+'-'+(x._eventType||'gp')===key);
+  if(race)renderCircuitDetail(race,'inline-detail-'+key);
+  requestAnimationFrame(()=>{detail.style.height=detail.scrollHeight+'px';});
+  const finish=e=>{
+    if(e.propertyName!=='height'||String(calSelected)!==key)return;
+    detail.style.height='auto';detail.removeEventListener('transitionend',finish);
+  };
+  detail.addEventListener('transitionend',finish);
+}
 
 function cmonth(){let y=calMonth.getUTCFullYear(),m=calMonth.getUTCMonth(),off=(new Date(Date.UTC(y,m,1)).getUTCDay()+6)%7,days=new Date(Date.UTC(y,m+1,0)).getUTCDate(),prev=new Date(Date.UTC(y,m,0)).getUTCDate();$('calendarMonthTitle').textContent=calMonth.toLocaleDateString('hu-HU',{month:'long',year:'numeric',timeZone:'UTC'});let out=['H','K','SZE','CS','P','SZO','V'].map(n=>`<div class="month-day-name">${n}</div>`).join('');for(let i=0;i<42;i++){let d=i-off+1,inside=d>0&&d<=days,num=d<1?prev+d:d>days?d-days:d,key=`${y}-${String(m+1).padStart(2,'0')}-${String(num).padStart(2,'0')}`,ev=inside?cv().filter(r=>r.date===key):[];out+=`<div class="month-cell ${inside?'':'muted'}"><span class="day-num">${num}</span>${ev.map(r=>`<button class="month-event ${cs(r)?'sprint':''}" data-cm="${ce(r.round)}" data-event="${cs(r)?'sprint':'gp'}"><span>${cf(r)} ${ce(cn(r))}</span><span>${cs(r)?'Sprint':'Nagydíj'}</span></button>`).join('')}</div>`;}$('calendarMonthGrid').innerHTML=out;$('calendarMonthGrid').querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>cselect(b.dataset.cm,b.dataset.event));let ev=cv().filter(r=>{let d=new Date(r.date+'T12:00:00Z');return d.getUTCFullYear()===y&&d.getUTCMonth()===m});$('calendarMonthEvents').innerHTML=ev.map(r=>`<button class="calendar-race ${cs(r)?'sprint':''}" data-cr="${ce(r.round)}"><span class="race-number">${r.round}.</span><span class="race-flag">${cf(r)}</span><span class="race-main"><strong>${ce(cn(r))}${cs(r)?' – Sprint':''}</strong><small>${ce(r.Circuit?.circuitName||'')}</small></span><span class="race-date">${ce(cd(r))}</span><span class="race-type ${cs(r)?'sprint':''}">${cs(r)?'SPRINT':'NAGYDÍJ'}</span></button>`).join('')||'<div class="loading-state">Ebben a hónapban nincs futam.</div>';$('calendarMonthEvents').querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>cselect(b.dataset.cr));}
 function ctrack(){let rs=cv();$('calendarTrackPicker').innerHTML=rs.map(r=>`<button class="track-pick ${String(r.round)===String(calSelected)?'active':''}" data-ct="${ce(r.round)}"><span class="race-flag">${cf(r)}</span><span><strong>${ce(cn(r))}</strong><small>${ce(r.Circuit?.Location?.locality||'')} · ${ce(cd(r,{day:'numeric',month:'short'}))}</small></span></button>`).join('');$('calendarTrackPicker').querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{calSelected=b.dataset.ct;ctrack();});let r=rs.find(x=>String(x.round)===String(calSelected))||rs[0];if(!r){$('calendarTrackDetail').innerHTML='<div class="loading-state">Nincs pályaadat.</div>';return;}renderCircuitDetail(r,'calendarTrackDetail');}
