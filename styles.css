@@ -2379,3 +2379,11 @@ html[data-appearance="dark"] #calendarPage .race-history-card span,html[data-app
   .stats-metric-grid { grid-template-columns: 1fr; gap: 10px; }
   .stats-metric-card { padding: 15px 16px; }
 }
+
+
+/* Calendar accordion: animate the detail panel without rebuilding the list or shifting scroll. */
+#calendarPage .calendar-inline-detail{height:0;overflow:hidden;padding-top:0;padding-bottom:0;border-top-width:0;animation:none;transition:height .34s cubic-bezier(.22,.7,.25,1),padding .24s ease,border-color .24s ease}
+#calendarPage .calendar-inline-detail.is-opening{padding-top:18px;padding-bottom:18px;border-top-width:1px}
+@media(max-width:900px){#calendarPage .calendar-inline-detail.is-opening{padding-top:12px;padding-bottom:12px}}
+@media(max-width:560px){#calendarPage .calendar-inline-detail.is-opening{padding-top:9px;padding-bottom:9px}}
+@media(prefers-reduced-motion:reduce){#calendarPage .calendar-inline-detail{transition:none}}
