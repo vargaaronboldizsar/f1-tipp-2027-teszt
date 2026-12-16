@@ -2395,3 +2395,8 @@ html[data-appearance="dark"] #calendarPage .race-history-card span,html[data-app
 #calendarPage .track-map-host{min-height:210px}
 @media(max-width:900px){#calendarPage .calendar-inline-detail.is-opening{padding-top:12px;padding-bottom:12px}}
 @media(max-width:560px){#calendarPage .calendar-inline-detail.is-opening{padding-top:9px;padding-bottom:9px}}
+
+/* Prevent browser scroll anchoring from moving the calendar when an inline event opens/closes. */
+#calendarPage #calendarRaceList{overflow-anchor:none}
+#calendarPage .calendar-race-wrap,
+#calendarPage .calendar-inline-detail{overflow-anchor:none}
