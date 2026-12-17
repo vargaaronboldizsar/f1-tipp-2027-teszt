@@ -111,6 +111,35 @@ function driver(id,name){const p=name.trim().split(/\s+/),familyName=p.pop(),giv
 $('loginButton').onclick=async()=>{try{const r=await signInWithPopup(auth,provider);if(!admin(r.user)){msg('loginStatus',`Hozzáférés megtagadva. Csak ${ADMIN_EMAIL} használhatja.`,'warn');await signOut(auth);}}catch(e){msg('loginStatus','Belépési hiba: '+e.message,'warn');}};
 $('logoutButton').onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async u=>{user=u;if(!u){show(false);msg('loginStatus','Bejelentkezés szükséges.');return;}if(!admin(u)){show(false);msg('loginStatus',`Hozzáférés megtagadva. Csak ${ADMIN_EMAIL} használhatja.`,'warn');return;}show(true);$('accountEmail').textContent=u.email;try{await Promise.all([loadOverview(),loadPlayers(),loadGroups(),loadEvents(),loadBanners(),loadCircuits()]);}catch(e){console.error(e);msg('overviewStatus','Betöltési hiba: '+e.message,'warn');}});
+async function importHelmetCatalog(){
+  const status='helmetCatalogStatus';
+  if(!admin(user)){msg(status,'Hozzáférés megtagadva. Admin belépés szükséges.','warn');return;}
+  const button=$('importHelmetCatalog');if(button)button.disabled=true;
+  try{
+    msg(status,'A 22 sisakadat betöltése…');
+    const response=await fetch('./data/helmet-catalog-2026.json',{cache:'no-store'});
+    if(!response.ok)throw Error('A JSON-fájl nem tölthető be (HTTP '+response.status+').');
+    const entries=await response.json();
+    if(!Array.isArray(entries)||entries.length!==22)throw Error('A katalógus nem pontosan 22 rekordot tartalmaz.');
+    const ids=new Set();
+    for(const item of entries){if(!item.id||!item.name||String(item.year)!=='2026'||!item.imageUrl)throw Error('Hiányos rekord: '+(item.id||'ismeretlen'));if(ids.has(item.id))throw Error('Duplikált dokumentumazonosító: '+item.id);ids.add(item.id);}
+    const batch=writeBatch(db);
+    entries.forEach(({id,...data})=>batch.set(doc(db,'helmetCatalog',id),{id,...data,updatedAt:serverTimestamp()},{merge:true}));
+    await batch.commit();
+    msg(status,'Sikeres import: '+entries.length+' sisakdokumentum bekerült a helmetCatalog kollekcióba.','ok');
+  }catch(error){console.error('Sisakkatalógus-import hiba:',error);msg(status,'Importálási hiba: '+(error?.message||error),'warn');}
+  finally{if(button)button.disabled=false;}
+}
+async function checkHelmetCatalog(){
+  const status='helmetCatalogStatus';
+  if(!admin(user)){msg(status,'Hozzáférés megtagadva. Admin belépés szükséges.','warn');return;}
+  const button=$('checkHelmetCatalog');if(button)button.disabled=true;
+  try{const snap=await getDocs(collection(db,'helmetCatalog'));const current=snap.docs.filter(d=>String(d.data().year)==='2026');msg(status,'Firestore ellenőrzés: '+current.length+' darab 2026-os sisakdokumentum található a helmetCatalog kollekcióban.','ok');}
+  catch(error){msg(status,'Ellenőrzési hiba: '+(error?.message||error),'warn');}
+  finally{if(button)button.disabled=false;}
+}
+$('importHelmetCatalog')?.addEventListener('click',importHelmetCatalog);
+$('checkHelmetCatalog')?.addEventListener('click',checkHelmetCatalog);
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id==='tab-'+b.dataset.tab));});
 async function loadOverview(){const [p,g,e26,e27]=await Promise.all([getDocs(collection(db,'leaderboard')),getDocs(collection(db,'groups')),getDoc(doc(db,'officialSchedule','2026')),getDoc(doc(db,'officialSchedule','2027'))]);$('countPlayers').textContent=p.size;$('countGroups').textContent=g.size;$('countEvents').textContent=e27.exists()?(e27.data().events||[]).length:0;$('countEvents26').textContent=e26.exists()?(e26.data().events||[]).length:0;msg('overviewStatus','Az adatok sikeresen betöltődtek.');}
 async function loadPlayers(){
