@@ -2422,3 +2422,13 @@ html[data-appearance="dark"] #calendarPage .race-history-card span,html[data-app
 .app-update-banner.hidden{display:none!important}
 .app-update-banner button{flex:0 0 auto;padding:8px 12px;border:1px solid #f2b84b;border-radius:7px;background:#e6a52e;color:#17120a;font-weight:800;cursor:pointer}
 @media(max-width:700px){.app-update-banner{width:calc(100vw - 20px);max-width:calc(100vw - 20px);gap:9px;padding:9px 10px;font-size:11px}.app-update-banner button{padding:8px 9px;font-size:11px}}
+
+
+/* Pole-idő pontosság: a négy KPI-kártya egy sorban desktopon. */
+#statsDetailView .pole-time-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1050px) {
+  #statsDetailView .pole-time-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  #statsDetailView .pole-time-metrics { grid-template-columns: minmax(0, 1fr); }
+}
