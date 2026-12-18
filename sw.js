@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'apex-shell-';
-const CACHE_VERSION = 'apex-shell-20261218-calendar-selection-scroll-v1';
-const SHELL = ['./', './index.html', './app.js?v=20261218-calendar-selection-scroll-v1', './styles.css?v=20261218-calendar-selection-scroll-v1', './site.webmanifest'];
+const CACHE_VERSION = 'apex-shell-20261218-calendar-list-detail-scroll-v2';
+const SHELL = ['./', './index.html', './app.js?v=20261218-calendar-list-detail-scroll-v2', './styles.css?v=20261218-calendar-list-detail-scroll-v2', './site.webmanifest'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_VERSION).then(cache => cache.addAll(SHELL)).catch(() => {}));
 });
