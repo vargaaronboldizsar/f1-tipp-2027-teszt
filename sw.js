@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'apex-shell-';
-const CACHE_VERSION = 'apex-shell-20261218-calendar-list-stay-in-place-v1';
-const SHELL = ['./', './index.html', './app.js?v=20261218-calendar-list-stay-in-place-v1', './styles.css?v=20261218-calendar-list-stay-in-place-v1', './site.webmanifest'];
+const CACHE_VERSION = 'apex-shell-20261218-calendar-anchor-position-v2';
+const SHELL = ['./', './index.html', './app.js?v=20261218-calendar-anchor-position-v2', './styles.css?v=20261218-calendar-anchor-position-v2', './site.webmanifest'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_VERSION).then(cache => cache.addAll(SHELL)).catch(() => {}));
 });
