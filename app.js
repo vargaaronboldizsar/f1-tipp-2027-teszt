@@ -1825,6 +1825,10 @@ loadHelmetCatalogFromFirestore();
 async function loadProfileStats(){if(!currentUser)return;try{const snap=await getDoc(doc(db,'users',currentUser.uid));const d=snap.exists()?snap.data():{};updateProfileIdentity(d);const scoresSnap=await getDocs(collection(db,'users',currentUser.uid,'scores'));let total=0,hits=0,best=0; scoresSnap.forEach(x=>{const v=x.data();total+=Number(v.points||v.totalPoints||0);hits+=Number(v.hits||v.correctCount||0);best=Math.max(best,Number(v.points||v.totalPoints||0));});$('profilePoints').textContent=total||'—';$('profileHits').textContent=hits||'—';$('profileBest').textContent=best||'—';$('profileRank').textContent='—';}catch(e){console.info('Profilstatisztika nem elérhető',e);$('profilePoints').textContent='—';$('profileHits').textContent='—';$('profileBest').textContent='—';$('profileRank').textContent='—';}}
 
 function showOnlyPage(pageId) {
+  // Minden főmenü-váltás új nézetet nyit: ne örökölje az előző oldal görgetési pozícióját.
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
   const content = document.querySelector('.content');
   if (!content) return;
   [...content.children].forEach(el => {
@@ -1863,7 +1867,7 @@ function showNewsPage() {
 
 function openSection(key) {
   if (key === 'profile') { if (!currentUser) { $('loginOverlay').classList.remove('hidden'); $('loginStatus').textContent = 'A fiókod megtekintéséhez jelentkezz be.'; return; } showOnlyPage('profilePage'); loadProfileStats(); return; }
-  if (key === 'settings') { if (!currentUser) { $('loginOverlay').classList.remove('hidden'); $('loginStatus').textContent = 'A fiókbeállításokhoz jelentkezz be.'; return; } showOnlyPage('profilePage'); $('accountSettingsPanel')?.scrollIntoView({behavior:'smooth',block:'start'}); return; }
+  if (key === 'settings') { if (!currentUser) { $('loginOverlay').classList.remove('hidden'); $('loginStatus').textContent = 'A fiókbeállításokhoz jelentkezz be.'; return; } showOnlyPage('profilePage'); return; }
   if (key === 'tips') { goTips(); return; }
   if (key === 'home') { showHomePage(); return; }
   if (key === 'teams') { showGroupsPage(); return; }
@@ -1966,6 +1970,9 @@ document.querySelectorAll('[data-nav]').forEach(button => {
 // Kizárólag a teszt Firebase projektet használja.
 // -----------------------------------------------------------------------------
 function showGroupsPage() {
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
   const content = document.querySelector('.content');
   const page = $('groupsPage');
   if (!content || !page) return toast('A csoportoldal HTML-része hiányzik.');
