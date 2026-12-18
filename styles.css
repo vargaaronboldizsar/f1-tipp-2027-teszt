@@ -2415,3 +2415,10 @@ html[data-appearance="dark"] #calendarPage .race-history-card span,html[data-app
 .helmet-coming-soon strong{margin-top:8px;font-size:22px}
 .helmet-coming-soon p{max-width:440px;margin:7px 0 0;color:#91a2b1;line-height:1.6}
 .helmet-avatar-fallback{display:grid;place-items:center;width:100%;height:100%;color:#d8e2eb;font-weight:800;letter-spacing:.14em;background:radial-gradient(circle at 35% 30%,#24384a,#091119 70%)}
+
+/* PWA update notice anchored to the sticky application header. */
+.topbar{position:sticky;overflow:visible}
+.app-update-banner{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;justify-content:center;gap:14px;width:max-content;max-width:min(720px,calc(100vw - 28px));padding:10px 14px;border:1px solid #9a6b22;border-radius:10px;background:linear-gradient(110deg,#2b2110,#171d25);color:#fff2d6;box-shadow:0 10px 30px #0009;font-size:13px;font-weight:650}
+.app-update-banner.hidden{display:none!important}
+.app-update-banner button{flex:0 0 auto;padding:8px 12px;border:1px solid #f2b84b;border-radius:7px;background:#e6a52e;color:#17120a;font-weight:800;cursor:pointer}
+@media(max-width:700px){.app-update-banner{width:calc(100vw - 20px);max-width:calc(100vw - 20px);gap:9px;padding:9px 10px;font-size:11px}.app-update-banner button{padding:8px 9px;font-size:11px}}
