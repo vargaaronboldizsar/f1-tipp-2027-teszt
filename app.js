@@ -3462,7 +3462,10 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     let updateCheckTimer = null;
     const scheduleUpdateCheck = () => {
       if (updateCheckTimer) clearInterval(updateCheckTimer);
-      if (document.visibilityState === 'visible') updateCheckTimer = setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);
+      if (document.visibilityState === 'visible') {
+        reg.update().catch(() => {});
+        updateCheckTimer = setInterval(() => reg.update().catch(() => {}), 30 * 60 * 1000);
+      }
     };
     scheduleUpdateCheck();
     document.addEventListener('visibilitychange', scheduleUpdateCheck);
